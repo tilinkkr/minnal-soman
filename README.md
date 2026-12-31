@@ -2,6 +2,8 @@
 
 A Malayalam village superhero story in three.js. Soman is an ordinary, careful man in Nellikkavu. Then one lightning strike is split between two men.
 
+Play it: https://minnal-soman.vercel.app
+
 ```
 npm install
 npm run dev
@@ -23,7 +25,11 @@ Then open http://localhost:5199. `npm run build` makes the finished site in `dis
 | Esc | pause, picture quality |
 | Shift + R | record the scene to a .webm video |
 
-The camera follows by itself. The mouse is optional. On phones and tablets a stick and buttons appear; in a cutscene, tap anywhere when it asks for a key.
+In the sky fight: W flies towards him, Shift flies faster, Space and C go up and down, E dashes in and punches (or sends a fireball back), F dodges, Q throws lightning. The thin bar is energy: see `docs/movement/16_flight_and_energy.md`.
+
+The camera follows by itself. The mouse is optional.
+
+On phones and tablets, put a thumb anywhere on the left side for the stick; the buttons on the right change with the scene (walking, riding, fighting, flying). In a cutscene, tap anywhere when it asks for a key. Hints stay in a narrow column on the left so the view is clear.
 
 ## Scenes
 
@@ -41,7 +47,7 @@ Add `?scene=` and a name to the address to start there.
 | `town` | Free play: five side missions, six vehicles, traffic, suits | Someone calls from the ice factory |
 | `ember`, `forge` | You become Raghavan, who is told a lie. Three side missions | He goes looking for Soman |
 | `bridge` | They meet, and the lightning dies when they touch | Tomorrow night, alone |
-| `duel`, `bout1`, `clash`, `bout2`, `outro` | The courtyard fight in three cutscenes and two rounds | A third man has it too |
+| `duel`, `bout1`, `clash`, `bout2`, `rise`, `sky`, `fall`, `outro` | The courtyard fight in two rounds, then the third in the storm above it | A third man has it too |
 | `scar` | Home | The same mark on Amma's arm |
 | `wardrobe` | Five suits each for both men; only the first is unlocked | |
 
@@ -57,7 +63,7 @@ Put the username in `src/config.js`. Until then the button says the link is comi
 
 | Folder | What it holds |
 |---|---|
-| `docs/movement` | one file for each of the 15 movement steps, plus the camera |
+| `docs/movement` | one file for each of the 15 movement steps, plus the camera and flight |
 | `src/motion` | the 15 steps in code |
 | `src/game` | camera, fight, scooter, careful carrying |
 | `src/actors` | sculpted characters, layered skin, hair, clothes |

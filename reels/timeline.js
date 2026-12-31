@@ -49,13 +49,21 @@ const BOLT = { go: 'strike', bot: null, until: G => G.slow < .2, back: .12 };
 
 // ---- Fourth batch: the fight in the sky. SB plays it well and keeps both men alive; sky(when, back) starts a shot just before a chosen blow ----
 const SB = G => { const S = G.sky; if (!S.on) return; S.h.hp = Math.max(S.h.hp, .55); S.f.hp = Math.max(S.f.hp, .42); airBot(1); };
-const SKY = (until, back, cam, o = {}) => ({ go: 'sky', bot: SB, init: G => { G.sky.ds = 1; G.sky.shell = null; G.sky.idle = 9; if (o.quiet !== 0) G.talk = null; o.init?.(G); }, until, back, cam, ...o.s });
+const SKY = (until, back, cam, o = {}) => ({ go: 'sky', bot: SB, init: G => { G.sky.ds = 1; G._act = 0; G._go = 0; G.sky.shell = null; G.sky.idle = 9; if (o.quiet !== 0) G.talk = null; o.init?.(G); }, until, ...(back > 0 ? { back } : { t: -back }), cam, ...o.s });
+// One planned exchange: he uses `move` after a second of circling, and the answer is timed. meet = dash into his charge, dodge = roll past it, hit = send a fireball back.
+const ACT = (move, answer) => G => { const S = G.sky, { h, f } = S; if (!S.on) return; const I = G.in; h.hp = f.hp = .8; h.en = Math.max(h.en, 60); f.en = Math.max(f.en, 60); for (const c of ['KeyW', 'KeyA', 'KeyD', 'ShiftLeft']) I.keys.delete(c); const d = h.p.distanceTo(f.p), t = (G._act = (G._act || 0) + 1) / 30; if (!G._go) { f.wait = 9; if (d > 11) I.keys.add('KeyW'); else I.keys.add('KeyA'); if (t > 1.1 && f.st === 'orbit' && d < 15) { G._go = 1; f.st = move === 'charge' ? 'tell' : move; f.t = 0; f.n = 0; f.done = false; } return; } if (answer === 'meet' && f.st === 'charge' && h.st === 'free') I.hit.add('KeyE'); if (answer === 'dodge' && f.st === 'charge' && d < 3.6 && h.dodge <= 0) { I.keys.add('KeyD'); I.hit.add('KeyF'); } if (answer === 'dodge' && f.open > 0 && f.st !== 'charge' && h.st === 'free') I.hit.add('KeyE'); if (h.st === 'combo') I.hit.add('KeyE'); if (answer === 'hit' && S.near(3.2)) I.hit.add('KeyE'); };
+const LATE = G => G.sky.h.st === 'combo' && G.sky.h.n >= 2, ROLL = G => G.sky.h.dodge > 0 && G.sky.f.st === 'charge', COMBO = G => G.sky.h.st === 'combo', TELL = G => G.sky.f.st === 'tell', MEET = { bot: ACT('charge', 'meet') }, DODGE = { bot: ACT('charge', 'dodge') }, BACK = { bot: ACT('volley', 'hit') }, WAVE = { bot: ACT('wave') };
 const nth = (key, n) => G => (G.sky.stat?.[key] || 0) >= n, axe = n => G => { const a = G.suit.atk; if (a?.n === 'axe' && a !== G._ax) { G._ax = a; G._axn = (G._axn || 0) + 1; } return (G._axn || 0) >= n; }, zero = G => { G._ax = null; G._axn = 0; };
 // Side view of two flying men: steps back exactly as far as a tall frame needs to hold both.
-const air = (d0, t0, t1, s = 1, o = {}) => { let A = null, D = 0; return (k, G) => { const a = G.suit.pos, b = G.rag.pos, dx = b.x - a.x, dz = b.z - a.z, m = Math.hypot(dx, dz), w = Math.atan2(dx, dz) + s * Math.PI / 2, need = Math.min(o.max ?? 13, Math.max(d0, Math.max(m, Math.abs(b.y - a.y) * .5) * 1.75 + 1.5)); if (!k || A === null) { A = w; D = need; } A += Math.atan2(Math.sin(w - A), Math.cos(w - A)) * .08; D += (need - D) * (need > D ? .3 : .10); const h = A + L(t0, t1, k), X = (a.x + b.x) / 2, Y = (a.y + b.y) / 2 + 1.05, Z = (a.z + b.z) / 2; return { p: [X + Math.sin(h) * D, Y + (o.h ?? -.25) * D * .4, Z + Math.cos(h) * D], l: [X, Y + (o.y ?? 0), Z], f: o.f || 54, r: o.r || 0, fill: 1.1 }; }; };
+const air = (d0, t0, t1, s = 1, o = {}) => { let A = null, D = 0; return (k, G) => { const a = G.suit.pos, b = G.rag.pos, dx = b.x - a.x, dz = b.z - a.z, m = Math.hypot(dx, dz), w = Math.atan2(dx, dz) + s * Math.PI / 2, need = Math.min(o.max ?? 24, Math.max(d0, Math.max(m, Math.abs(b.y - a.y) * .5) * 1.75 + 1.5)); if (!k || A === null) { A = w; D = need; } A += Math.atan2(Math.sin(w - A), Math.cos(w - A)) * .08; D += (need - D) * (need > D ? .3 : .10); const h = A + L(t0, t1, k), X = (a.x + b.x) / 2, Y = (a.y + b.y) / 2 + 1.05, Z = (a.z + b.z) / 2; return { p: [X + Math.sin(h) * D, Y + (o.h ?? -.25) * D * .4, Z + Math.cos(h) * D], l: [X, Y + (o.y ?? 0), Z], f: o.f || 54, r: o.r || 0, fill: .55 }; }; };
 // Over one man's shoulder at the other, in the air.
-const airPush = (who, d0 = 2.1, d1 = 1.8, o = {}) => (k, G) => { const a = G[who], b = who === 'suit' ? G.rag : G.suit, p = a.pos, q = b.pos, x = q.x - p.x, y = q.y - p.y, z = q.z - p.z, m = Math.hypot(x, y, z) || 1, f = Math.hypot(x, z) || 1, d = L(d0, d1, k), s = o.s ?? 1; return { p: [p.x - x / m * d - z / f * .75 * s, p.y + 1.55 - y / m * d * .8, p.z - z / m * d + x / f * .75 * s], l: [p.x + x * .55, p.y + 1.15 + y * .55, p.z + z * .55], f: 56, r: .04 * s, fill: 1 }; };
-const lift = { go: 'rise', until: G => G.sky.up && G.suit.pos.y > COURT.y + .3, back: .55 }, drop = { go: 'fall', until: G => G.suit.pos.y < COURT.y + 1.2, back: .75 }, slam = { go: 'fall', until: G => G.suit.air?.tier === 'heavy' && G.suit.pos.y < COURT.y + .2, back: .12 };
+const airPush = (who, d0 = 2.1, d1 = 1.8, o = {}) => (k, G) => { const a = G[who], b = who === 'suit' ? G.rag : G.suit, p = a.pos, q = b.pos, x = q.x - p.x, y = q.y - p.y, z = q.z - p.z, m = Math.hypot(x, y, z) || 1, f = Math.hypot(x, z) || 1, d = L(d0, d1, k), s = o.s ?? 1; return { p: [p.x - x / m * d - z / f * (o.sd ?? .75) * s, p.y + 1.55 - y / m * d * .8, p.z - z / m * d + x / f * (o.sd ?? .75) * s], l: [p.x + x * .55, p.y + 1.15 + y * .55, p.z + z * .55], f: o.f || 56, r: .04 * s, fill: .7 }; };
+// Falling shots count only after he has been up there, or the very first moment would already look like the end.
+const high = f => G => { if (G.suit.pos.y > COURT.y + 20) G._hi = 1; return G._hi && f(G); }, low0 = G => { G._hi = 0; };
+const launch = (k, G) => { const a = G.suit.pos, b = G.rag.pos, y = (a.y + b.y) / 2 - COURT.y; return { p: C(5.6, .7 + Math.min(y * .12, 2), 8.6), l: [(a.x + b.x) / 2, COURT.y + 1.2 + y, (a.z + b.z) / 2], f: 72, r: .03, fill: .8 }; };
+// Close-ups in the air: the light trail behind a man would stand like a pillar in front of his face.
+const noTrail = G => { for (const t of G.sky.fx.trails) t.m.layers.disableAll(); };
+const lift = { go: 'rise', until: G => G.sky.up && G.suit.pos.y > COURT.y + .3, back: .55, cam: launch }, drop = { go: 'fall', init: low0, until: high(G => G.suit.pos.y < COURT.y + 22), back: .5, speed: .5 }, slam = { go: 'fall', init: low0, until: high(G => G.suit.pos.y < COURT.y + .2), back: .3 };
 
 export const REELS = {
   r1: { name: '1_no_brakes', mood: 'chase', beats: [
@@ -172,7 +180,7 @@ export const REELS = {
     { say: 'r9_cta', cta: 1, tail: .8, shots: [{ go: 'leap', t: .6, freeze: 1, cam: scoot(k => [2.2, -2.8, -.1, 1.0], 54) }] } ] },
 
   r10: { name: '10_dont_watch', mood: 'fight', beats: [
-    { say: 'r10_hook', hook: 1, shots: [{ go: 'cliff', after: 'contractor', t: 3.3, speed: .7, cam: orbit('suit', 1.75, 1.05, -.5, -.1, -.4, -.2, -.1, 44) }] },
+    { say: 'r10_hook', hook: 1, shots: [{ go: 'cliff', after: 'contractor', t: 3.3, speed: .45, cam: orbit('suit', 1.75, 1.05, -.5, -.1, -.4, -.2, -.1, 44) }] },
     { say: 'r10_q', hook: 1, shots: [{ cont: 1, freeze: 1, fx: 'scratch' }] },
     { say: 'r10_a', shots: [{ go: 'junction', line: 'soman_stop', back: 1.6, fx: 'rewind', cam: orbit('suit', 2.6, 1.7, .7, .2, -1.1, -.5, -.45, 46) }] },
     { line: 'soman_stop', shots: [{ go: 'junction', cam: orbit('suit', 1.35, 1.0, .35, .1, -.12, -.06, -.06, 38) }] },
@@ -226,40 +234,40 @@ export const REELS = {
     { say: 'r14_cta', by: 'con', cta: 1, tail: .6, shots: [talk('balcony', 1.45, 1.25, { hands: [.7, 1.5, .1, .5, .18], a0: .12, a1: .04, ly: -.03, smile: .5 })] } ] },
 
   r15: { name: '15_fight_in_the_sky', mood: 'fight', song: { at: 13.87 }, beats: [
-    { say: 'r15_hook', hook: 1, shots: [SKY(axe(1), .45, air(3.1, .25, -.05, 1), { init: zero, s: { w: 1 } }), { ...lift, fx: 'flash', w: 1.5 }] },
+    { say: 'r15_hook', hook: 1, shots: [SKY(axe(1), .45, air(3.1, .25, -.05, 1), { init: zero, s: { speed: .6, w: 1 } }), { ...lift, fx: 'flash', w: 1.5 }] },
     { say: 'r15_q', hook: 1, shots: [{ ...drop, speed: .55, fx: 'zoom' }] },
-    { bars: 8, drop: 1, beat: 1, duel: 1, shots: [SKY(nth('hits', 1), .25, air(3.0, .3, 0, 1), { s: { fx: 'boom', w: 2 } }), SKY(G => G.sky.f.st === 'charge', .1, airPush('suit'), { s: { fx: 'flash', w: 2 } }), SKY(nth('deflects', 1), .3, airPush('suit', 2.3, 2.0, { s: -1 }), { s: { fx: 'flash', w: 2 } }), SKY(axe(2), .5, air(3.1, -.35, .05, -1), { init: zero, s: { fx: 'flash', w: 2 } })] },
-    { line: 'rise_3', shots: [{ go: 'rise', cam: close('rag', 1.35, 1.0, .2, .0, 40, -.12), fx: 'flash' }] },
-    { line: 'rise_4', shots: [{ go: 'rise', cam: close('suit', 1.35, 1.0, -.2, .0, 40, -.12), fx: 'flash' }] },
-    { say: 'r15_b', duel: 1, shots: [SKY(G => G.sky.f.st === 'wave', -.1, air(4.2, .3, .1, 1), { s: { fx: 'boom' } })] },
+    { bars: 8, drop: 1, beat: 1, duel: 1, shots: [SKY(COMBO, .3, air(3.0, .3, 0, 1), { s: { fx: 'boom', w: 2 } }), SKY(G => G.sky.f.st === 'charge', .1, airPush('suit'), { s: { ...MEET, fx: 'flash', w: 2 } }), SKY(nth('deflects', 1), .3, airPush('suit', 2.3, 2.0, { s: -1 }), { s: { ...BACK, fx: 'flash', w: 2 } }), SKY(axe(2), .5, air(3.1, -.35, .05, -1), { init: zero, s: { speed: .6, fx: 'flash', w: 2 } })] },
+    { line: 'rise_3', shots: [{ go: 'rise', init: noTrail, cam: close('rag', 1.35, 1.0, .2, .0, 40, -.12), fx: 'flash' }] },
+    { line: 'rise_4', shots: [{ go: 'rise', init: noTrail, cam: close('suit', 1.35, 1.0, -.2, .0, 40, -.12), fx: 'flash' }] },
+    { say: 'r15_b', duel: 1, shots: [SKY(G => G.sky.f.st === 'wave', -.25, airPush('suit', 2.3, 2.1), { s: { ...WAVE, fx: 'boom', speed: .5 } })] },
     { bars: 3, shots: [{ ...slam, fx: 'boom' }] },
     { say: 'r15_cta', by: 'suit', cta: 1, tail: .6, shots: [talk('street', 1.5, 1.3, { hands: [.75, 1.5, .1, .5, .22], a0: .1, a1: 0, ly: -.03, smile: .4 })] } ] },
 
   r16: { name: '16_like_a_brother', mood: 'fight', song: { at: 29.78 }, beats: [
-    { say: 'r16_hook', by: 'rag', hook: 1, shots: [talk('forge', 1.25, .92, { hands: [.5, 1.4, .3, 1.0, .2], a0: .35, a1: .15, smile: -.2, w: 1.5 }), { go: 'bout1', bot: BB, hit: 'punch', back: .35, fx: 'flash', cam: ring(3.2, 2.7, .3, .1, 1), w: 1 }] },
+    { say: 'r16_hook', by: 'rag', hook: 1, shots: [talk('forge', 1.25, .92, { hands: [.5, 1.4, .3, 1.0, .2], a0: .35, a1: .15, smile: -.2, w: 1.5 }), { go: 'bout1', bot: BB, hit: 'punch', back: .35, fx: 'flash', cam: ring(4.2, 3.7, .3, .1, 1), w: 1 }] },
     { say: 'r16_q', by: 'rag', hook: 1, shots: [talk('forge', 1.0, .82, { hands: [.6, 1.9, .6, 1.9, .06], a0: -.3, a1: -.2, smile: -.3, fx: 'zoom' })] },
-    { bars: 6, drop: 1, beat: 1, duel: 1, shots: [{ go: 'bout1', bot: BB, t: 3.6, fx: 'boom', cam: ring(3.2, 2.7, .35, 0, 1), w: 2 }, SKY(axe(1), .5, air(3.1, .3, 0, 1), { init: zero, s: { fx: 'flash', w: 2 } }), SKY(nth('clash', 1), .35, air(3.6, .2, 0, -1), { s: { fx: 'flash', w: 2 } })] },
-    { line: 'rise_1', shots: [{ go: 'rise', cam: close('rag', 1.3, .95, .2, -.05, 40, -.12), fx: 'flash' }] },
-    { line: 'rise_2', shots: [{ go: 'rise', cam: close('suit', 1.3, .95, -.2, -.05, 40, -.12), fx: 'flash' }] },
-    { bars: 5, shots: [{ ...lift, fx: 'boom', w: 2 }, SKY(axe(2), .45, air(3.1, -.3, 0, -1), { init: zero, s: { fx: 'flash', w: 1.5 } }), { ...drop, fx: 'flash', w: 1.5 }] },
+    { bars: 6, drop: 1, beat: 1, duel: 1, shots: [{ go: 'bout1', bot: BB, t: 3.6, fx: 'boom', cam: ring(3.2, 2.7, .35, 0, 1), w: 2 }, SKY(LATE, -.02, air(3.1, .3, 0, 1), { init: zero, s: { speed: .6, fx: 'flash', w: 2 } }), SKY(nth('clash', 1), .22, air(3.6, .2, 0, -1), { s: { speed: .45, ...MEET, fx: 'flash', w: 2 } })] },
+    { line: 'rise_1', shots: [{ go: 'rise', init: noTrail, cam: close('rag', 1.3, .95, .2, -.05, 40, -.12), fx: 'flash' }] },
+    { line: 'rise_2', shots: [{ go: 'rise', init: noTrail, cam: close('suit', 1.3, .95, -.2, -.05, 40, -.12), fx: 'flash' }] },
+    { bars: 5, shots: [{ ...lift, fx: 'boom', w: 2 }, SKY(LATE, -.02, air(3.1, -.3, 0, -1), { init: zero, s: { speed: .6, fx: 'flash', w: 1.5 } }), { ...drop, fx: 'flash', w: 1.5 }] },
     { say: 'r16_b', by: 'rag', shots: [talk('forge', 1.15, .85, { hands: [.1, .5, .1, .5, .06], a0: .3, a1: .15, smile: -.3 })] },
     { say: 'r16_cta', by: 'rag', cta: 1, tail: .6, shots: [talk('forge', 1.5, 1.25, { hands: [.6, 1.4, .1, .5, .2], a0: .15, a1: .05, ly: -.03, smile: 0 })] } ] },
 
   r17: { name: '17_one_second', mood: 'fight', song: { at: 13.87 }, beats: [
-    { say: 'r17_hook', hook: 1, shots: [SKY(G => G.sky.f.st === 'tell', -.05, airPush('suit', 2.2, 1.7), { s: { speed: .28 } })] },
-    { say: 'r17_q', hook: 1, chips: ['F'], shots: [SKY(nth('dodges', 1), .5, airPush('suit', 2.1, 2.2), { s: { speed: .5, fx: 'zoom' } })] },
-    { bars: 4, drop: 1, beat: 1, duel: 1, shots: [SKY(nth('dodges', 1), .12, air(3.4, .2, 0, 1), { s: { fx: 'boom', w: 1 } }), SKY(nth('hits', 1), .4, air(3.0, .3, .05, -1), { s: { fx: 'flash', w: 1 } })] },
-    { say: 'r17_b', chips: ['E'], shots: [SKY(axe(1), .9, air(3.0, .2, -.1, 1), { init: zero, s: { fx: 'flash' } })] },
-    { say: 'r17_c', chips: ['E'], shots: [SKY(nth('deflects', 1), 1.0, airPush('suit', 2.3, 2.0, { s: -1 }), { s: { fx: 'flash', speed: .75 } })] },
-    { bars: 6, duel: 1, shots: [SKY(nth('clash', 1), .35, air(3.6, .2, 0, 1), { s: { fx: 'boom', w: 2 } }), SKY(axe(2), .5, air(3.1, .3, 0, -1), { init: zero, s: { fx: 'flash', w: 2 } }), SKY(axe(3), .4, air(3.1, -.2, .1, 1), { init: zero, s: { fx: 'flash', w: 2 } })] },
+    { say: 'r17_hook', hook: 1, shots: [SKY(G => G.sky.f.st === 'tell', -.3, airPush('suit', 3.0, 2.4, { f: 36, sd: .62 }), { s: { ...DODGE, speed: .26 } })] },
+    { say: 'r17_q', hook: 1, chips: ['F'], shots: [SKY(ROLL, .3, airPush('rag', 2.7, 2.2, { f: 46 }), { s: { ...DODGE, speed: .3, fx: 'zoom' } })] },
+    { bars: 4, drop: 1, beat: 1, duel: 1, shots: [SKY(G => G.sky.f.st === 'charge', .1, airPush('suit'), { s: { ...MEET, fx: 'boom', w: 1 } }), SKY(COMBO, -.02, air(3.0, .3, .05, -1), { s: { fx: 'flash', w: 1 } })] },
+    { say: 'r17_b', chips: ['E'], shots: [SKY(COMBO, -.02, air(3.0, .2, -.1, 1), { s: { speed: .42, fx: 'flash', w: 1 } })] },
+    { say: 'r17_c', chips: ['E'], shots: [SKY(nth('deflects', 1), 1.0, airPush('suit', 2.3, 2.0, { s: -1 }), { s: { ...BACK, fx: 'flash', speed: .75 } })] },
+    { bars: 6, duel: 1, shots: [SKY(nth('clash', 1), .22, air(3.6, .2, 0, 1), { s: { speed: .45, ...MEET, fx: 'boom', w: 2 } }), SKY(COMBO, -.02, air(3.1, .3, 0, -1), { init: zero, s: { speed: .6, fx: 'flash', w: 2 } }), SKY(LATE, -.02, air(3.1, -.2, .1, 1), { init: zero, s: { speed: .6, fx: 'flash', w: 2 } })] },
     { say: 'r17_d', shots: [{ go: 'fall', line: 'fall_1', t: .4, fx: 'flash', w: 1.4 }, { ...drop, w: 1 }] },
     { bars: 2, shots: [{ ...slam, fx: 'boom' }] },
     { say: 'r17_cta', cta: 1, tail: .6, shots: [talk('street', 1.45, 1.25, { set: (G, c) => { palm('suit')(G, c); spark('suit', 1, 26, 1)(G); }, hands: [0, 0, .1, .4], ly: -.06, a0: .1, a1: 0, smile: .4 })] } ] },
 
   r18: { name: '18_amma_and_the_sky', mood: 'wonder', song: { at: 29.78 }, beats: [
-    { say: 'r18_hook', by: 'amma', hook: 1, shots: [talk('home', 1.3, 1.0, { hands: [.9, 1.5, .1, 1.0, .3], a0: .25, a1: .1, smile: .2, w: 1.7 }), SKY(axe(1), .4, air(3.1, .25, 0, 1), { init: zero, s: { fx: 'flash', w: 1 } })] },
+    { say: 'r18_hook', by: 'amma', hook: 1, shots: [talk('home', 1.3, 1.0, { hands: [.9, 1.5, .1, 1.0, .3], a0: .25, a1: .1, smile: .2, w: 1.7 }), SKY(axe(1), .4, air(3.1, .25, 0, 1), { init: zero, s: { speed: .6, fx: 'flash', w: 1 } })] },
     { say: 'r18_q', by: 'amma', hook: 1, shots: [talk('home', 1.05, .88, { hands: [.4, 1.8, .4, 1.8, .15], a0: -.25, a1: -.15, smile: -.1, fx: 'zoom' })] },
-    { bars: 8, drop: 1, beat: 1, duel: 1, shots: [SKY(nth('hits', 1), .25, air(3.0, .3, 0, 1), { s: { fx: 'boom', w: 2 } }), SKY(nth('deflects', 1), .3, airPush('suit', 2.3, 2.0, { s: -1 }), { s: { fx: 'flash', w: 2 } }), SKY(nth('clash', 1), .35, air(3.6, .2, 0, -1), { s: { fx: 'flash', w: 2 } }), SKY(axe(3), .5, air(3.1, -.35, 0, 1), { init: zero, s: { fx: 'flash', w: 2 } })] },
+    { bars: 8, drop: 1, beat: 1, duel: 1, shots: [SKY(COMBO, -.02, air(3.0, .3, 0, 1), { s: { fx: 'boom', w: 2 } }), SKY(nth('deflects', 1), .3, airPush('suit', 2.3, 2.0, { s: -1 }), { s: { ...BACK, fx: 'flash', w: 2 } }), SKY(nth('clash', 1), .22, air(3.6, .2, 0, -1), { s: { speed: .45, ...MEET, fx: 'flash', w: 2 } }), SKY(LATE, -.02, air(3.1, -.35, 0, 1), { init: zero, s: { speed: .6, fx: 'flash', w: 2 } })] },
     { say: 'r18_b', by: 'amma', shots: [talk('home', 1.1, .92, { hands: [1.0, 1.9, 1.0, 1.9, .2], a0: .15, a1: .1, smile: -.2, w: 1.6 }), { ...drop, fx: 'flash', w: 1 }] },
     { bars: 3, shots: [{ ...slam, fx: 'boom' }] },
     { say: 'r18_c', by: 'amma', shots: [talk('home', 1.05, .75, { hands: [.75, 2.0, .1, .6, .05], a0: -.2, a1: -.08, smile: 0 })] },

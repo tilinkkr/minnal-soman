@@ -19,6 +19,7 @@ All 15 steps are running code, not plans. Each file says what the step does, whi
 | 13. Inertialization | [13_inertialization.md](13_inertialization.md) |
 | 14. Kinetic chain | [14_kinetic_chain.md](14_kinetic_chain.md) |
 | 15. Active ragdoll | [15_active_ragdoll.md](15_active_ragdoll.md) |
+| Extra: flight and energy | [16_flight_and_energy.md](16_flight_and_energy.md) |
 
 ## The order inside one frame
 

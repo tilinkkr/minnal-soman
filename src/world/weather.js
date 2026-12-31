@@ -22,7 +22,7 @@ export class Weather {
       vertexShader: `attribute vec4 seed; uniform float uT,uW,uVortex,uAmt,uPush; uniform vec3 uC,uHero; varying vec3 vC; mat3 ry(float a){float c=cos(a),s=sin(a);return mat3(c,0,-s,0,1,0,s,0,c);} mat3 rx(float a){float c=cos(a),s=sin(a);return mat3(1,0,0,0,c,s,0,-s,c);}
       void main(){ vec3 B=vec3(28.,8.,28.); vec3 p=seed.xyz*B+vec3(uT*2.4,-uT*.55,uT*1.2)*(.6+seed.w); p.xz=mod(p.xz-uC.xz+14.,28.)-14.+uC.xz; p.y=mod(p.y,B.y); p.x+=sin(uT*2.+seed.w*40.)*.3; p.y+=sin(uT*1.6+seed.x*40.)*.25;
         float a=seed.x*6.283+uT*(1.5+seed.w*1.6), r=1.5+seed.y*3.2+seed.z*1.2; vec3 v=uHero+vec3(cos(a)*r,.3+seed.z*5.+sin(uT+seed.w*9.)*.3,sin(a)*r); p=mix(p,v,uVortex);
-        vec3 q=ry(seed.w*30.+uT*3.*(.4+seed.x))*rx(seed.y*20.+uT*4.*(.4+seed.z))*position*(.09+.09*seed.w)*step(seed.w,max(uAmt,uVortex)); vC=mix(vec3(.10,.15,.03),vec3(.34,.19,.05),step(.5,seed.x)); gl_Position=projectionMatrix*viewMatrix*vec4(p+q,1.); }`,
+        vec3 q=ry(seed.w*30.+uT*3.*(.4+seed.x))*rx(seed.y*20.+uT*4.*(.4+seed.z))*position*(.09+.09*seed.w)*step(seed.w,max(uAmt,uVortex))*smoothstep(.9,2.2,distance(p,cameraPosition)); vC=mix(vec3(.10,.15,.03),vec3(.34,.19,.05),step(.5,seed.x)); gl_Position=projectionMatrix*viewMatrix*vec4(p+q,1.); }`,
       fragmentShader: `uniform vec3 uL; varying vec3 vC; void main(){ gl_FragColor=vec4(vC*uL,1.); }` })); this.leaves.frustumCulled = false; this.leaves.layers.set(1); scene.add(this.leaves);
 
     // The vortex: nested ribbons of torn cloud, additive rim light only at the core.
