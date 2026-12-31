@@ -1,0 +1,44 @@
+{
+  "source": "polyhaven",
+  "id": "bark_brown_02",
+  "ref": "polyhaven:bark_brown_02",
+  "downloaded": "2026-12-31",
+  "licence": "CC0-1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "res": "1k",
+  "format": "jpg",
+  "title": "Bark Brown 02",
+  "url": "https://polyhaven.com/a/bark_brown_02",
+  "size_m": [
+    1.0,
+    1.0
+  ],
+  "authors": {
+    "Rob Tuytel": "All"
+  },
+  "credit": "Powered by Poly Haven (https://polyhaven.com)",
+  "files": [
+    {
+      "map": "BaseColor",
+      "file": "bark_brown_02_1k_BaseColor.jpg",
+      "bytes": 659592,
+      "md5": "6669cca520594bdca19f94084984ab72",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_diff_1k.jpg"
+    },
+    {
+      "map": "Roughness",
+      "file": "bark_brown_02_1k_Roughness.jpg",
+      "bytes": 337946,
+      "md5": "bbcde696e5b9418cdcb2abe638965417",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_rough_1k.jpg"
+    },
+    {
+      "map": "NormalGL",
+      "file": "bark_brown_02_1k_NormalGL.jpg",
+      "bytes": 1015623,
+      "md5": "1cad3fe0349a44df2d4d1c2859c79920",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_nor_gl_1k.jpg"
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,44 @@
+{
+  "source": "polyhaven",
+  "id": "leafy_grass",
+  "ref": "polyhaven:leafy_grass",
+  "downloaded": "2026-12-31",
+  "licence": "CC0-1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "res": "1k",
+  "format": "jpg",
+  "title": "Leafy Grass",
+  "url": "https://polyhaven.com/a/leafy_grass",
+  "size_m": [
+    2.0,
+    2.0
+  ],
+  "authors": {
+    "Charlotte Baglioni": "All"
+  },
+  "credit": "Powered by Poly Haven (https://polyhaven.com)",
+  "files": [
+    {
+      "map": "BaseColor",
+      "file": "leafy_grass_1k_BaseColor.jpg",
+      "bytes": 1195394,
+      "md5": "0dbc071e91d6905edfcfbe8eb785a1ab",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_diff_1k.jpg"
+    },
+    {
+      "map": "Roughness",
+      "file": "leafy_grass_1k_Roughness.jpg",
+      "bytes": 511385,
+      "md5": "05f6bb1383e12b327727d313c5899cf2",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_rough_1k.jpg"
+    },
+    {
+      "map": "NormalGL",
+      "file": "leafy_grass_1k_NormalGL.jpg",
+      "bytes": 1466049,
+      "md5": "8279e096e204ea326d57a318869f99df",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_nor_gl_1k.jpg"
+    }
+  ],
+  "notes": []
+}

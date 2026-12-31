@@ -1,0 +1,44 @@
+{
+  "source": "polyhaven",
+  "id": "red_dirt_mud_01",
+  "ref": "polyhaven:red_dirt_mud_01",
+  "downloaded": "2026-12-31",
+  "licence": "CC0-1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "res": "1k",
+  "format": "jpg",
+  "title": "Red Dirt Mud 01",
+  "url": "https://polyhaven.com/a/red_dirt_mud_01",
+  "size_m": [
+    1.5,
+    1.5
+  ],
+  "authors": {
+    "Rob Tuytel": "All"
+  },
+  "credit": "Powered by Poly Haven (https://polyhaven.com)",
+  "files": [
+    {
+      "map": "BaseColor",
+      "file": "red_dirt_mud_01_1k_BaseColor.jpg",
+      "bytes": 935891,
+      "md5": "5c74ee47bd74c1d79a24a8c646797091",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_dirt_mud_01/red_dirt_mud_01_diff_1k.jpg"
+    },
+    {
+      "map": "Roughness",
+      "file": "red_dirt_mud_01_1k_Roughness.jpg",
+      "bytes": 671715,
+      "md5": "89fdbf6ed490ea8c2a850827cfb30c49",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_dirt_mud_01/red_dirt_mud_01_rough_1k.jpg"
+    },
+    {
+      "map": "NormalGL",
+      "file": "red_dirt_mud_01_1k_NormalGL.jpg",
+      "bytes": 1136486,
+      "md5": "1e9b0be324ef646f6c256f3c835f573a",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_dirt_mud_01/red_dirt_mud_01_nor_gl_1k.jpg"
+    }
+  ],
+  "notes": []
+}

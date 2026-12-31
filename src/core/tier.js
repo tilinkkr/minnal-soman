@@ -1,0 +1,15 @@
+// How much the device can carry, decided once before anything is loaded: 0 high, 1 medium, 2 low.
+// Weak devices then never download the big textures at all, which is where most of the memory goes.
+export const tier = { i: 0, lite: false, gpu: '' };
+export function detect(gl, saved) {
+  const ex = gl.getExtension('WEBGL_debug_renderer_info'), gpu = tier.gpu = ex ? String(gl.getParameter(ex.UNMASKED_RENDERER_WEBGL)) : '', mem = navigator.deviceMemory || 8, cores = navigator.hardwareConcurrency || 8, touch = matchMedia('(pointer:coarse)').matches;
+  let i = 0; if (touch || /Intel|Iris|Mali|Adreno|PowerVR|Apple GPU/i.test(gpu)) i = 1;
+  if (mem <= 4 || cores <= 4 || /SwiftShader|Basic Render|HD Graphics|UHD Graphics|Mali-(4|T|G3|G5)|Adreno \(TM\) [2-5]\d\d|PowerVR (SGX|Rogue G)/i.test(gpu)) i = 2;
+  const q = new URLSearchParams(location.search).get('q'); if (q !== null && q !== '') i = +q; else if (saved >= 0) i = saved; tier.i = Math.max(0, Math.min(2, i | 0)); tier.lite = tier.i === 2; return tier.i;
+}
+// Watches frame TIME, not the average rate: a game that jumps between 10 and 40 ms feels worse than a steady 30.
+export class Governor {
+  constructor(budget = 27) { this.n = 48; this.a = new Float32Array(this.n); this.s = new Float32Array(this.n); this.i = 0; this.budget = budget; this.rest = 1.5; this.p50 = this.p95 = 0; }
+  // Returns true when most of the last 48 frames missed the budget.
+  add(ms) { if (ms > 220) return false; if (this.rest > 0) { this.rest -= ms / 1000; return false; } this.a[this.i++] = ms; if (this.i < this.n) return false; this.i = 0; this.s.set(this.a); this.s.sort(); this.p50 = this.s[this.n >> 1]; this.p95 = this.s[this.n * .95 | 0]; const slow = this.s[this.n * .35 | 0] > this.budget; if (slow) this.rest = 1; return slow; }
+}

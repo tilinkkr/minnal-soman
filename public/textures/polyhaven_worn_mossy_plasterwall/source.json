@@ -1,0 +1,44 @@
+{
+  "source": "polyhaven",
+  "id": "worn_mossy_plasterwall",
+  "ref": "polyhaven:worn_mossy_plasterwall",
+  "downloaded": "2026-12-31",
+  "licence": "CC0-1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "res": "1k",
+  "format": "jpg",
+  "title": "Worn Mossy Plasterwall",
+  "url": "https://polyhaven.com/a/worn_mossy_plasterwall",
+  "size_m": [
+    1.8,
+    1.8
+  ],
+  "authors": {
+    "Amal Kumar": "All"
+  },
+  "credit": "Powered by Poly Haven (https://polyhaven.com)",
+  "files": [
+    {
+      "map": "BaseColor",
+      "file": "worn_mossy_plasterwall_1k_BaseColor.jpg",
+      "bytes": 964249,
+      "md5": "f396a70667b8b383a7ebc207a6344481",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_mossy_plasterwall/worn_mossy_plasterwall_diff_1k.jpg"
+    },
+    {
+      "map": "Roughness",
+      "file": "worn_mossy_plasterwall_1k_Roughness.jpg",
+      "bytes": 635042,
+      "md5": "e4dc2a169c2cf3b11516623e101a3669",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_mossy_plasterwall/worn_mossy_plasterwall_rough_1k.jpg"
+    },
+    {
+      "map": "NormalGL",
+      "file": "worn_mossy_plasterwall_1k_NormalGL.jpg",
+      "bytes": 870753,
+      "md5": "d9c20e0db2c6ef279e4afb3010d8d999",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_mossy_plasterwall/worn_mossy_plasterwall_nor_gl_1k.jpg"
+    }
+  ],
+  "notes": []
+}

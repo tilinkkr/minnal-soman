@@ -1,0 +1,30 @@
+{
+  "name": "minnal-soman",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node tools/test-motion.mjs && node tools/test-game.mjs",
+    "test:motion": "node tools/test-motion.mjs",
+    "test:game": "node tools/test-game.mjs",
+    "voices": "node tools/voices.mjs",
+    "voices2": "node tools/voices2.mjs"
+  },
+  "dependencies": {
+    "@fontsource/baloo-chettan-2": "^6.0.2",
+    "@fontsource/manjari": "^6.0.0",
+    "n8ao": "^2.1.2",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "6.1.0"
+  },
+  "overrides": {
+    "postprocessing": {
+      "three": "$three"
+    }
+  }
+}

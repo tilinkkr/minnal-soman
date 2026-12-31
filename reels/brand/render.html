@@ -1,0 +1,9 @@
+<!DOCTYPE html><title>logo</title><body><script type="module">
+// Turns logo.svg into logo.png and a size check. Open through the dev server.
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const send=async(c,p)=>{const b=atob(c.toDataURL('image/png').split(',')[1]),u=new Uint8Array(b.length);for(let k=0;k<b.length;k++)u[k]=b.charCodeAt(k);await fetch('/__reel?op=save&p='+p,{method:'POST',body:u})};
+const load=async n=>{const i=new Image();i.src=`./${n}.svg?`+Date.now();await i.decode();const a=mk(1080,1080);a.getContext('2d').drawImage(i,0,0,1080,1080);await send(a,`brand/${n}.png`);return a};const A=[await load('logo_yellow'),await load('logo_teal')];
+const s=mk(1300,620),g=s.getContext('2d');g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,650,620);g.fillStyle='#fff';g.fillRect(650,0,650,620);
+const circ=(a,x,y,d)=>{g.save();g.beginPath();g.arc(x,y,d/2,0,7);g.clip();g.drawImage(a,x-d/2,y-d/2,d,d);g.restore()};
+for(const [o,a] of [[0,A[0]],[650,A[1]]]){circ(a,o+230,310,400);circ(a,o+530,150,150);circ(a,o+530,300,77);circ(a,o+530,385,40);circ(a,o+530,435,24)}await send(s,'brand/check.png');document.body.append(s);document.title='done';
+</script></body>

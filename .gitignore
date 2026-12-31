@@ -1,0 +1,14 @@
+node_modules/
+dist/
+captures/
+archive/
+.env
+.env.*
+.vercel/
+.claude/
+reels/out/
+reels/_raw/
+reels/voice/*.wav
+reels/music/
+__pycache__/
+*.log

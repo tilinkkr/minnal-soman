@@ -1,0 +1,50 @@
+// Keyboard, mouse and touch all reduce to the same intents.
+export class Input {
+  constructor(el) {
+    this.keys = new Set(); this.hit = new Set(); this.yaw = 0; this.pitch = .12; this.touch = { x: 0, y: 0 }; this.el = el; this.lookEnabled = false; this.moved = false; this.pedals = false; const buzz = () => { try { navigator.vibrate?.(9); } catch { } };
+    addEventListener('keydown', e => { if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); if (!e.repeat) this.hit.add(e.code); this.keys.add(e.code); });
+    addEventListener('keyup', e => this.keys.delete(e.code));
+    let drag = null; const clear = () => { this.keys.clear(); this.touch.x = this.touch.y = 0; drag = null; };
+    addEventListener('blur', clear); document.addEventListener('visibilitychange', clear);
+    addEventListener('contextmenu', e => { if (matchMedia('(pointer:coarse)').matches) e.preventDefault(); });
+    el.addEventListener('pointerdown', e => { if (!drag || e.pointerType === 'mouse') drag = [e.pointerId, e.clientX, e.clientY]; const B = document.body, P = document.querySelector('#prompt.on'), T = B.dataset.tap || P?.dataset.key; if (e.pointerType !== 'mouse' && B.classList.contains('cine') && T) { this.hit.add(T); buzz(); } // cutscenes hide the buttons, so a tap anywhere is the key they ask for
+      if (e.pointerType === 'mouse' && e.button === 0 && document.pointerLockElement === el) this.hit.add('Mouse0'); if (this.lookEnabled && e.pointerType === 'mouse') el.requestPointerLock?.()?.catch?.(() => {}); });
+    addEventListener('pointermove', e => {
+      if (!this.lookEnabled) return;
+      if (document.pointerLockElement === el) this.look(e.movementX, e.movementY);
+      else if (drag && e.pointerId === drag[0]) { this.swipe(e, drag); drag[1] = e.clientX; drag[2] = e.clientY; }
+    });
+    for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (drag?.[0] === e.pointerId) drag = null; });
+    // The stick comes to the thumb: it appears wherever the left side is touched, and follows if the thumb slides past its edge.
+    const pad = document.querySelector('#pad'), stick = document.querySelector('#stick');
+    if (pad) {
+      const R = 54, DEAD = .16; let id = null, cx = 0, cy = 0;
+      const show = (x, y) => { stick.style.setProperty('--x', x); stick.style.setProperty('--y', y); };
+      const off = e => { if (e && e.pointerId !== id) return; id = null; this.touch.x = this.touch.y = 0; show(0, 0); pad.classList.remove('live'); stick.style.left = stick.style.top = stick.style.bottom = ''; };
+      const mv = e => { let x = (e.clientX - cx) / R, y = (e.clientY - cy) / R, l = Math.hypot(x, y); if (l > 1.25) { const q = (l - 1.25) * R / l; cx += x * q; cy += y * q; place(); x *= 1.25 / l; y *= 1.25 / l; l = 1.25; } const m = Math.min(1, l), k = m <= DEAD ? 0 : (m - DEAD) / (1 - DEAD) / l; this.touch.x = x * k; this.touch.y = y * k; show(x / Math.max(1, l), y / Math.max(1, l)); };
+      const place = () => { stick.style.left = cx - 62 + 'px'; stick.style.top = cy - 62 + 'px'; stick.style.bottom = 'auto'; };
+      pad.addEventListener('pointerdown', e => { if (id !== null) return; id = e.pointerId; try { pad.setPointerCapture(id); } catch { } cx = Math.max(66, e.clientX); cy = Math.min(innerHeight - 66, e.clientY); place(); pad.classList.add('live'); mv(e); });
+      pad.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); });
+      for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(t, off);
+      addEventListener('blur', () => off());
+    }
+    // Buttons answer on touch, not on release. A finger that presses and then slides also turns the view, so nothing has to be let go to look around.
+    for (const b of document.querySelectorAll('[data-key]')) {
+      let at = null, far = false; const key = () => b.dataset.key; let held = null;
+      b.addEventListener('pointerdown', e => { if (held) return; try { b.setPointerCapture(e.pointerId); } catch { } held = key(); this.hit.add(held); this.keys.add(held); b.classList.add('dn'); at = [e.pointerId, e.clientX, e.clientY]; far = false; if (e.pointerType !== 'mouse') buzz(); });
+      b.addEventListener('pointermove', e => { if (!at || e.pointerId !== at[0] || e.pointerType === 'mouse' || !this.lookEnabled) return; if (!far && Math.hypot(e.clientX - at[1], e.clientY - at[2]) < 14) return; if (far) this.swipe(e, at); far = true; at[1] = e.clientX; at[2] = e.clientY; });
+      for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, e => { if (!at || e.pointerId !== at[0]) return; this.keys.delete(held); held = at = null; b.classList.remove('dn'); });
+    }
+  }
+  // A thumb has far less room than a mouse: half a phone's width turns the view a quarter circle, whatever the phone.
+  swipe(e, d) { const k = e.pointerType === 'mouse' ? 1 : 1.25 / (Math.min(innerWidth, 900) * .5 * .0026); this.look((e.clientX - d[1]) * k, (e.clientY - d[2]) * k * .8); }
+  look(dx, dy) { if (Math.abs(dx) + Math.abs(dy) > 1) this.moved = true; this.yaw -= dx * .0026; this.pitch = Math.min(.7, Math.max(-.25, this.pitch + dy * .0022)); }
+  pressed(c) { return this.hit.has(c); }
+  held(c) { return this.keys.has(c); }
+  axis() {
+    const k = c => this.keys.has(c) ? 1 : 0;
+const c = v => Math.max(-1, Math.min(1, v)), T = this.touch; // with pedals on screen the stick only steers
+    return { x: c(k('KeyD') + k('ArrowRight') - k('KeyA') - k('ArrowLeft') + T.x), y: c(k('KeyW') + k('ArrowUp') - k('KeyS') - k('ArrowDown') - (this.pedals ? 0 : T.y)), run: k('ShiftLeft') || k('ShiftRight') || Math.hypot(T.x, T.y) > .92 };
+  }
+  endFrame() { this.hit.clear(); }
+}

@@ -1,0 +1,45 @@
+{
+  "source": "polyhaven",
+  "id": "weathered_brown_planks",
+  "ref": "polyhaven:weathered_brown_planks",
+  "downloaded": "2026-12-31",
+  "licence": "CC0-1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "res": "1k",
+  "format": "jpg",
+  "title": "Weathered Brown Planks",
+  "url": "https://polyhaven.com/a/weathered_brown_planks",
+  "size_m": [
+    1.8,
+    1.8
+  ],
+  "authors": {
+    "Dimitrios Savva": "Photography",
+    "Rico Cilliers": "Processing"
+  },
+  "credit": "Powered by Poly Haven (https://polyhaven.com)",
+  "files": [
+    {
+      "map": "BaseColor",
+      "file": "weathered_brown_planks_1k_BaseColor.jpg",
+      "bytes": 226049,
+      "md5": "e2fbdf7ed402e272e33e3f7ba707cf69",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_brown_planks/weathered_brown_planks_diff_1k.jpg"
+    },
+    {
+      "map": "Roughness",
+      "file": "weathered_brown_planks_1k_Roughness.jpg",
+      "bytes": 234672,
+      "md5": "4893f3ee360a4e1e30b96a157e65e50a",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_brown_planks/weathered_brown_planks_rough_1k.jpg"
+    },
+    {
+      "map": "NormalGL",
+      "file": "weathered_brown_planks_1k_NormalGL.jpg",
+      "bytes": 223250,
+      "md5": "1180a2ce3566529b25128252e02bd049",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_brown_planks/weathered_brown_planks_nor_gl_1k.jpg"
+    }
+  ],
+  "notes": []
+}

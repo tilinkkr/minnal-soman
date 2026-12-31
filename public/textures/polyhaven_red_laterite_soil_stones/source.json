@@ -1,0 +1,44 @@
+{
+  "source": "polyhaven",
+  "id": "red_laterite_soil_stones",
+  "ref": "polyhaven:red_laterite_soil_stones",
+  "downloaded": "2026-12-31",
+  "licence": "CC0-1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "res": "1k",
+  "format": "jpg",
+  "title": "Red Laterite Soil Stones",
+  "url": "https://polyhaven.com/a/red_laterite_soil_stones",
+  "size_m": [
+    2.0,
+    2.0
+  ],
+  "authors": {
+    "Amal Kumar": "All"
+  },
+  "credit": "Powered by Poly Haven (https://polyhaven.com)",
+  "files": [
+    {
+      "map": "BaseColor",
+      "file": "red_laterite_soil_stones_1k_BaseColor.jpg",
+      "bytes": 906764,
+      "md5": "f5d483e42da0c704f320b8c159ebca5e",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_laterite_soil_stones/red_laterite_soil_stones_diff_1k.jpg"
+    },
+    {
+      "map": "Roughness",
+      "file": "red_laterite_soil_stones_1k_Roughness.jpg",
+      "bytes": 722823,
+      "md5": "564a0faa8182a6cdb0fcff8e357dc064",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_laterite_soil_stones/red_laterite_soil_stones_rough_1k.jpg"
+    },
+    {
+      "map": "NormalGL",
+      "file": "red_laterite_soil_stones_1k_NormalGL.jpg",
+      "bytes": 1494933,
+      "md5": "08737e3b461efa2583c648fbb3472e84",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_laterite_soil_stones/red_laterite_soil_stones_nor_gl_1k.jpg"
+    }
+  ],
+  "notes": []
+}

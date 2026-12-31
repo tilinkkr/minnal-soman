@@ -1,0 +1,44 @@
+{
+  "source": "polyhaven",
+  "id": "white_plaster_rough_01",
+  "ref": "polyhaven:white_plaster_rough_01",
+  "downloaded": "2026-12-31",
+  "licence": "CC0-1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "res": "1k",
+  "format": "jpg",
+  "title": "White Plaster Rough 01",
+  "url": "https://polyhaven.com/a/white_plaster_rough_01",
+  "size_m": [
+    1.0,
+    1.0
+  ],
+  "authors": {
+    "Rob Tuytel": "All"
+  },
+  "credit": "Powered by Poly Haven (https://polyhaven.com)",
+  "files": [
+    {
+      "map": "BaseColor",
+      "file": "white_plaster_rough_01_1k_BaseColor.jpg",
+      "bytes": 628421,
+      "md5": "c0964b0628920619f0364f19f2d9973d",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_rough_01/white_plaster_rough_01_diff_1k.jpg"
+    },
+    {
+      "map": "Roughness",
+      "file": "white_plaster_rough_01_1k_Roughness.jpg",
+      "bytes": 594450,
+      "md5": "6a4f00696f958e42ad7bf3b1d48794d5",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_rough_01/white_plaster_rough_01_rough_1k.jpg"
+    },
+    {
+      "map": "NormalGL",
+      "file": "white_plaster_rough_01_1k_NormalGL.jpg",
+      "bytes": 384190,
+      "md5": "a45f7354cab5014e5167e63ddbf9c571",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_rough_01/white_plaster_rough_01_nor_gl_1k.jpg"
+    }
+  ],
+  "notes": []
+}

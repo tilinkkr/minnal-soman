@@ -1,0 +1,44 @@
+{
+  "source": "polyhaven",
+  "id": "clay_roof_tiles_02",
+  "ref": "polyhaven:clay_roof_tiles_02",
+  "downloaded": "2026-12-31",
+  "licence": "CC0-1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "res": "1k",
+  "format": "jpg",
+  "title": "Clay Roof Tiles 02",
+  "url": "https://polyhaven.com/a/clay_roof_tiles_02",
+  "size_m": [
+    2.5,
+    2.5
+  ],
+  "authors": {
+    "Amal Kumar": "All"
+  },
+  "credit": "Powered by Poly Haven (https://polyhaven.com)",
+  "files": [
+    {
+      "map": "BaseColor",
+      "file": "clay_roof_tiles_02_1k_BaseColor.jpg",
+      "bytes": 903929,
+      "md5": "43c45fa3ac4c68ffb28aa813cec32608",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles_02/clay_roof_tiles_02_diff_1k.jpg"
+    },
+    {
+      "map": "Roughness",
+      "file": "clay_roof_tiles_02_1k_Roughness.jpg",
+      "bytes": 341520,
+      "md5": "f26a67aa20fbdcb7b70b85ccf4153245",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles_02/clay_roof_tiles_02_rough_1k.jpg"
+    },
+    {
+      "map": "NormalGL",
+      "file": "clay_roof_tiles_02_1k_NormalGL.jpg",
+      "bytes": 990101,
+      "md5": "9e24ddc6fbf048291f8e24bfb1f16e6d",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles_02/clay_roof_tiles_02_nor_gl_1k.jpg"
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,27 @@
+// The story as a graph. A node is a scene; `next` are the scenes it opens. Saving stores the set of nodes reached, so
+// "continue" is the furthest open node and the story map can offer any scene already seen. who: whose eyes we use.
+export const GRAPH = {
+  hook: { ch: 1, who: 'both', name: 'ഇരുട്ടിൽ രണ്ടുപേർ', en: 'Two men in the dark', next: ['wake'] },
+  wake: { ch: 1, who: 'soman', name: 'നെല്ലിക്കാവ്', en: 'Morning in Nellikkavu', next: ['home'] },
+  home: { ch: 1, who: 'soman', name: 'ചൂടുചായ', en: 'Hot tea, fragile hands', next: ['eat'] },
+  eat: { ch: 1, who: 'soman', name: 'പ്ലേറ്റിനടിയിലെ കത്ത്', en: 'The letter under the plates', next: ['cousins'] },
+  cousins: { ch: 1, who: 'soman', name: 'ഒരിഞ്ച്', en: 'One inch', next: ['ride'] },
+  ride: { ch: 1, who: 'soman', name: 'ബ്രേക്കില്ലാ സവാരി', en: 'No brakes', next: ['junction'] },
+  junction: { ch: 1, who: 'soman', name: 'കവല', en: 'The junction', next: ['brawl'] },
+  brawl: { ch: 1, who: 'soman', name: 'കവലയിലെ അടി', en: 'The brawl', next: ['lucky'] },
+  lucky: { ch: 1, who: 'soman', name: 'ഭാഗ്യം', en: 'Lucky', next: ['walk'] },
+  walk: { ch: 1, who: 'soman', name: 'വീട്ടിലേക്ക്', en: 'Walking home', next: ['cliff'] },
+  cliff: { ch: 1, who: 'soman', name: 'കറുത്ത കാർ', en: 'The black car', next: ['follow'] },
+  follow: { ch: 2, who: 'soman', name: 'ഐസ് ഫാക്ടറി', en: 'The ice factory', next: ['after'] },
+  after: { ch: 2, who: 'soman', name: 'നീല വിരലുകൾ', en: 'Blue fingers', next: ['town'] },
+  town: { ch: 2, who: 'soman', name: 'പട്ടണം', en: 'The town · side missions', next: ['ember'] },
+  ember: { ch: 2, who: 'raghavan', name: 'ചുവന്ന വിരലുകൾ', en: 'Red fingers', next: ['forge'] },
+  forge: { ch: 2, who: 'raghavan', name: 'രാഘവന്റെ രാത്രി', en: 'Raghavan\'s night', next: ['bridge'] },
+  bridge: { ch: 2, who: 'both', name: 'പാലത്തിൽ രണ്ടുപേർ', en: 'Two on the bridge', next: ['duel'] },
+  duel: { ch: 2, who: 'soman', name: 'ഒരു മിന്നൽ, രണ്ടു പാതി', en: 'One lightning, two halves', next: ['scar'] },
+  scar: { ch: 2, who: 'soman', name: 'അമ്മയുടെ പാട്', en: 'Amma\'s scar', next: [] },
+};
+export const ORDER = Object.keys(GRAPH);
+// Depth of each node from the start, one breadth-first pass, O(nodes + edges).
+export const DEPTH = (() => { const d = { hook: 0 }, q = ['hook']; for (let i = 0; i < q.length; i++) for (const n of GRAPH[q[i]].next) if (!(n in d)) { d[n] = d[q[i]] + 1; q.push(n); } return d; })();
+export const furthest = seen => ORDER.reduce((b, n) => seen[n] && (b === null || DEPTH[n] > DEPTH[b]) ? n : b, null);
