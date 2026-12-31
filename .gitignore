@@ -12,3 +12,5 @@ reels/voice/*.wav
 reels/music/
 __pycache__/
 *.log
+
+.vercel
