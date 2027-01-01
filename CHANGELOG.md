@@ -4,6 +4,36 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 
 ## Unreleased
 
+- Fixed: leaving the ghat road while it was still loading left the screen black
+- Film names replaced with our own: Joy the tailor and Idival Joy (green and gold, a sun crest), Divakaran and Kanal Divakaran (ash grey, ember-red lightning), Karate Biji; boards and vehicles now say Nellikkavu
+- Running no longer stutters: the stick holds the run, movement steps are evened out, and shadows and puddle mirrors cost about half as much.
+- A typical phone downloads 4 MB of textures and skies instead of 26, and loading is about a quarter shorter.
+- Lighter map on medium and low: town roofs, distant forest, palms, hedges, crowds and far vehicles.
+- Fixed: wet streets and the courtyard floor caused a graphics error on every mirror frame. A font that fails to load no longer stops the game.
+- Garage east of the town (`docs/garage.md`): seven vehicles to rent or buy with Minnal points, a turntable to look at them, and a free timed test drive on the ring road
+- Bicycles and scooters stay free; the other parked vehicles need to be rented or bought, except during a mission, which lends them
+- Minnal points for games (`G.points.award`): full for the first three results a day, a third after that
+- Ten vehicles remodelled from the drawn model sheets: bus, auto, Ambassador, police jeep, scooter and bicycle have new looks; the Bullet, the hatchback, the goods carrier and the truck are new
+- All but the bus can be driven
+- `vehicles.html` shows any vehicle on its own; notes in `docs/vehicles.md`
+- Vehicle surfaces: pressed seams and rivets in a normal map, uneven paint, road dirt, deeper lacquer, rounded edges, rain beads
+- Every vehicle rides on springs: it dips, leans and takes the potholes wheel by wheel
+- The town's roads are wet, with puddles that reflect, road markings and oil stains; tyres throw up spray and leave marks, exhausts smoke
+- Headlamps and street lamps cast visible beams at night
+- Every vehicle sounds like its own machine: the auto and the scooter as two-strokes, the Bullet's slow thump, diesel rattle in the jeep, bus and trucks, with gears, starting and stopping
+- A horn for each (key H, or its button on a phone): the auto's rubber bulb, the truck's musical air horn, the bicycle bell
+- Traffic is heard from where it is, and its pitch falls as it passes; tyres hiss on wet road and squeal in a slide
+- Sixteen new 3D characters from the concept sheets, and a page to look at them: `/cast.html`
+- Their faces are made in Blender on a realistic human base: real skin, grown hair, brows, moustaches and beards, each matched to its drawing (`tools/people`)
+- Ten of them now stand in the town and look at you when you come near (seven on medium quality, three on low)
+- Everyone looks more real up close: creased and woven cloth, stains and dusty hems, bevelled and lacquered hard things, a soft hairline, lashes, wet eyes, stubble, and faces that differ more from each other
+- Eyes, brows and heads move a little all the time, and people rest their weight on one leg
+- In close shots of a conversation the background goes out of focus, and dust floats in the sunlight (high and medium quality)
+- Shirt collars no longer have torn edges
+- Fixed a small dark mark on the back of everyone's neck
+- Advertising flex boards from the two prop sheets: eight kinds, in 25 places around the town and the village. Their lamps come on at night and draw moths; petals fall from the festival arches
+- Stand still in front of a board and the lens settles on it: the street behind goes soft and the colours come up (high and medium quality)
+- `/boards.html` shows each kind of board on its own; notes in `docs/flexboards.md`
 - Open country: five new panchayats round Nellikkavu, joined by a ring road, with their own shops, homes, people and traffic
 - The little map now shows the whole country round Soman, his real position and the way to the goal; a tap (or M) opens the full map with every mission, play area, vehicle, bus and shop on it, and a key to hide or show each kind
 - A tap on the full map sets a pin. The gold line leads there by road, with the next turn, the distance and the time beside the little map; the pin also works during a mission, with a blue line
@@ -23,9 +53,7 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 - Soft shadows that widen with distance (PCSS) and ambient occlusion (GTAO) on stronger machines
 - Phones: turn-the-phone notice, icon buttons, hold and tap actions, and a lighter picture (fewer folds, nearer reflections)
 - The left corner says where Soman is and what is near
-- Ten vehicles remodelled from the drawn model sheets: bus, auto, Ambassador, police jeep, scooter and bicycle have new looks; the Bullet, the hatchback, the goods carrier and the truck are new
-- All but the bus can be driven
-- `vehicles.html` shows any vehicle on its own; notes in `docs/vehicles.md`
+- Places to play without missions, in three parts of the map: football in a harvested paddy field (kandam), village cricket, and an auditorium with chess, carrom and aadu puli attam (goats and tigers). Open them from കളിസ്ഥലം on the first screen or from their gates in the open country; notes in `docs/play-grounds.md`
 - Running straight with the thumb stick goes straight: a slight slant no longer turns the hero and leaves the camera at his side
 - The camera stays further back when he runs, and no longer ends up inside a bus or a wall ahead
 - Runners lean about half as much in a turn

@@ -29,6 +29,30 @@ Played in real time on low, the same laptop shows a frame every 11 ms in town an
 
 Memory did not clearly improve. The browser's own figure moves between about 310 and 590 MB from run to run, against 411 MB before. No real phone has been measured yet.
 
+## Phones, January 2027
+
+Counted in a phone-sized window (touch, 844 x 390 or smaller) on a computer without a graphics card, so the times only compare the two versions with each other. The triangle and download counts are exact. Still no real phone.
+
+| Medium, the level most phones get | Before | After |
+|---|---|---|
+| Textures and skies to download | 26.4 MB | 4.2 MB |
+| Loading, same computer | 20.1 s | 16.8 s |
+| Town, triangles in an ordinary frame | 1.27 million | 0.85 million |
+| Town, in a frame that also redraws the shadows | 2.22 million | 1.21 million |
+| Town, in a frame that also redraws the puddle mirror | 2.10 million | 1.23 million |
+| A village in the open country, ordinary frame | 0.53 to 0.63 million | 0.34 to 0.37 million |
+| A village, in a frame that also redraws the shadows | 0.99 to 1.08 million | 0.50 million |
+
+What changed, and why running felt like it lagged:
+
+- **Townspeople are drawn by distance** (`Crowd.draw`): full figures within 20 m, light ones further off, nobody behind the camera who cannot throw a shadow into the picture.
+- **Run and walk no longer flicker.** The stick asked for 92% tilt to run, so a thumb near the edge switched between 4.6 and 1.6 m/s. Once he runs he now keeps running until the stick is clearly back (62%).
+- **Even steps.** Each frame moved him by its own raw length. The steps are smoothed (`Pace` in `src/core/tier.js`) and the clock stays right.
+- **No heavy frame in every three.** Shadows and the mirror draw the far shapes (`src/core/passes.js`). A new model joins with `light(mesh, lightShape)` or `lighten(group, lods, make)`.
+- **Nothing is prepared while playing.** Shaders, shapes and pictures go to the graphics chip behind the loading screen (`Render.warm`).
+- **Small textures on every touch device**, unless High is chosen by hand. 120 Hz phones draw every second frame, to stay cool.
+- **Sculpting skips the parts that cannot reach.** Same shapes to the last digit in half the time (`src/actors/sculpt.js`).
+
 ## How it is done
 
 - **Three levels**, picked from the graphics chip and changed while playing if most frames miss the budget (`src/core/tier.js`).
