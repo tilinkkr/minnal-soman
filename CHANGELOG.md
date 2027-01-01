@@ -8,6 +8,9 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 - Laptop, phone held sideways and phone held upright each have their own framing
 - People no longer stand inside each other, walls or vehicles in the story scenes and the mission scenes
 - `tools/cutscenes.js` plays any scene and lists collisions, hidden faces and cuts
+- Two hills to climb, Karimpara and Pulimala, with a path to each top, a waterfall, boulders and blue mountains all round the map, carved in Blender
+- Livelier villages: walled yards and bamboo fences, coloured houses, a banyan with its platform, reading rooms, washing, drying copra and fish, carts, paper flags, footpaths, and cows, goats, hens, ducks, egrets and dogs made in Blender
+- Trees near the player have real branches and leaves, palms have every leaflet, and grass and wild flowers grow in the open country
 - New mission "കനലും ഇടിവാളും" at Deepakkavu with Joy the tailor, Idival Joy, Divakaran and Kanal Divakaran. Joy, Divakaran, Karate Biji and Josemon also stand in the town and can be talked to, and the older missions use the fuller characters
 - Every spoken line in the missions and town tasks has a voice (170 recordings, loaded one mission at a time)
 - Fixed: the hero and vehicles could pass inside the hill beside the town, and vehicles sank into the country road

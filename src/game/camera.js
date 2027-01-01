@@ -1,5 +1,6 @@
 // The camera flies itself. A keyboard player never has to touch the mouse; the mouse always wins the moment it moves.
 import * as THREE from 'three';
+import { peakAt } from '../world/naadu.js';
 import { clamp, lerp, damp, smooth } from '../core/util.js'; import { Crit, Crit3 } from '../motion/springs.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 export const CAM = { tauWalk: .45, tauRun: .28, maxWalk: 1.15, maxRun: 1.45, mouseHold: 1.3, aheadWalk: .6, aheadRun: 1.9, pullIn: .05, pushOut: .60 };
@@ -12,7 +13,7 @@ export class Eye {
   // Leaving a cutscene: glide from the last shot instead of cutting.
   handoff() { const c = this.G.R.camera; this.fresh = true; this.blend = { t: 0, p: c.position.clone(), q: c.quaternion.clone(), f: c.fov }; }
   hit(k) { this.trauma = Math.min(1, this.trauma + k); }
-  clear(t, f, D) { const G = this.G, lift = G.open && G.land.out(t.x, t.z) ? G.ground(t.x, t.z) : 0; let d = D; for (let s = .5; s <= D; s += .25) { const x = t.x - f.x * s, z = t.z - f.z * s, y = t.y - f.y * s; if (y < 3.1 + lift && (G.solid(x, z, .14, y) || G.traffic?.over(x, z, .42))) { let a = s - .25, b = s; for (let i = 0; i < 4; i++) { const m = (a + b) / 2, X = t.x - f.x * m, Z = t.z - f.z * m; if (G.solid(X, Z, .14, t.y - f.y * m) || G.traffic?.over(X, Z, .42)) b = m; else a = m; } d = Math.max(.75, a - .12); break; } } return d; } // the last step is halved four times, so the camera slides along a wall instead of jumping 25 cm at a time
+  clear(t, f, D) { const G = this.G, lift = G.open && G.land.out(t.x, t.z) ? G.ground(t.x, t.z) : 0; let d = D; if (G.open && peakAt(t.x, t.z)) for (let s = .5; s <= D; s += .25) if (t.y - f.y * s < G.land.y(t.x - f.x * s, t.z - f.z * s) + .28) { D = d = Math.max(.75, s - .2); break; } for (let s = .5; s <= D; s += .25) { const x = t.x - f.x * s, z = t.z - f.z * s, y = t.y - f.y * s; if (y < 3.1 + lift && (G.solid(x, z, .14, y) || G.traffic?.over(x, z, .42))) { let a = s - .25, b = s; for (let i = 0; i < 4; i++) { const m = (a + b) / 2, X = t.x - f.x * m, Z = t.z - f.z * m; if (G.solid(X, Z, .14, t.y - f.y * m) || G.traffic?.over(X, Z, .42)) b = m; else a = m; } d = Math.max(.75, a - .12); break; } } return d; } // the last step is halved four times, so the camera slides along a wall instead of jumping 25 cm at a time
   // How far ahead the view may look before it meets a wall or a bus. Without this the point it looks at ends up inside, and the camera with it.
   free(h, y, L) { const G = this.G, H = h.pos.y + 1.4; for (let s = .5; s < L + .5; s += .25) { const x = h.pos.x + Math.sin(y) * s, z = h.pos.z + Math.cos(y) * s; if (G.solid(x, z, .14, H) || G.traffic?.over(x, z, .3)) return Math.max(0, s - .5); } return L; }
   follow(dt, o = {}) {
