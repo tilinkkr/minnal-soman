@@ -206,7 +206,8 @@ export class Character extends Rig {
   }
   emblem(o) { return fabric(o.topColor, null, 1, .88, this.sway, 1.02, o.emblem); }
   printed(t, scale) { return fabric(0xffffff, t, scale, .9, this.sway, .8); }
-  addTo(scene) { scene.add(this.root); if (this.clothMesh) scene.add(this.clothMesh); return this; }
+  shade(on) { if (on === this.shaded) return; this.shaded = on; this.root.traverse(m => { if (!m.isMesh) return; m.userData.cast ??= m.castShadow; m.castShadow = on && m.userData.cast; }); }
+  addTo(scene) { scene.add(this.root); this.root.userData.small = 1; if (this.clothMesh) scene.add(this.clothMesh); return this; }
   detail(far) { if (far === this.far) return; this.far = far; for (const [m, a, b] of this.lods) m.geometry = far ? b : a; this.hair.geometry = this.hairG[far ? 1 : 0]; for (const m of this.fine) m.visible = !far; }
   place(...a) { if (this.cloth) this.cloth.live = false; return super.place(...a); }
   show(on) { this.root.visible = on; if (this.clothMesh) this.clothMesh.visible = on; if (this.cloth && !on) this.cloth.live = false; return this; }

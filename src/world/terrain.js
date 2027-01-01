@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from 'three'; import { tier } from '../core/tier.js';
 import { fbm, smooth, lerp, clamp } from '../core/util.js';
 import { maps, wind } from './kit.js';
 
@@ -22,7 +22,7 @@ export function groundY(x, z) {
 
 export class Terrain {
   constructor(scene) {
-    const N = 190, S = 175, g = new THREE.PlaneGeometry(2, 2, N, N); g.rotateX(-Math.PI / 2); const p = g.attributes.position;
+    const N = tier.i === 2 ? 148 : 190, S = 175, g = new THREE.PlaneGeometry(2, 2, N, N); g.rotateX(-Math.PI / 2); const p = g.attributes.position;
     const w = u => S * (.30 * u + .70 * u * u * u);
     for (let i = 0; i < p.count; i++) { const x = w(p.getX(i)), z = w(p.getZ(i)); p.setXYZ(i, x, groundY(x, z), z); } g.computeVertexNormals(); g.deleteAttribute('uv');
     this.rip = { value: null }; this.ripC = { value: new THREE.Vector3(0, -66, 16) }; this.refl = { value: null }; this.reflM = { value: new THREE.Matrix4() }; this.rain = { value: 0 };
