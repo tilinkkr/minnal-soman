@@ -16,10 +16,10 @@
   "dependencies": {
     "@fontsource/baloo-chettan-2": "^6.0.2",
     "@fontsource/manjari": "^6.0.0",
-    "n8ao": "^2.1.2",
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@tabler/icons": "^3.65.0",
     "vite": "6.1.0"
   },
   "overrides": {
