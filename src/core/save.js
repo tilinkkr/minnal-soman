@@ -2,10 +2,10 @@
 // Nothing is written to the device until the player says yes. Until then (or after a no) it all lives in memory.
 import { GRAPH, furthest } from '../story/graph.js';
 const KEY = 'minnalsoman.save', VER = 2;
-const blank = () => ({ v: VER, seen: {}, at: null, points: 0, earned: 0, up: { soman: {}, raghavan: {} }, done: {}, set: { mute: false, quality: -1 } });
+const blank = () => ({ v: VER, seen: {}, at: null, points: 0, earned: 0, up: { soman: {}, raghavan: {} }, done: {}, went: {}, like: {}, set: { mute: false, quality: -1 } });
 const obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}, num = (x, m = 1e6) => Number.isFinite(x) ? Math.min(m, Math.max(0, Math.floor(x))) : 0;
 // A save can be old, half-written or edited by hand, so every field is checked on the way in.
-export function clean(d) { const o = blank(); d = obj(d); for (const n in obj(d.seen)) if (GRAPH[n]) o.seen[n] = 1; o.at = GRAPH[d.at] ? d.at : furthest(o.seen); o.points = num(d.points); o.earned = Math.max(num(d.earned), o.points); for (const w of ['soman', 'raghavan']) for (const k in obj(obj(d.up)[w])) if (/^[a-z]{2,12}$/.test(k)) o.up[w][k] = num(d.up[w][k], 5); for (const k in obj(d.done)) if (/^\w{2,24}$/.test(k)) o.done[k] = num(d.done[k], 999); o.set.mute = !!obj(d.set).mute; const q = obj(d.set).quality; o.set.quality = [0, 1, 2].includes(q) ? q : -1; return o; }
+export function clean(d) { const o = blank(); d = obj(d); for (const n in obj(d.seen)) if (GRAPH[n]) o.seen[n] = 1; o.at = GRAPH[d.at] ? d.at : furthest(o.seen); o.points = num(d.points); o.earned = Math.max(num(d.earned), o.points); for (const w of ['soman', 'raghavan']) for (const k in obj(obj(d.up)[w])) if (/^[a-z]{2,12}$/.test(k)) o.up[w][k] = num(d.up[w][k], 5); for (const k in obj(d.done)) if (/^\w{2,24}$/.test(k)) o.done[k] = num(d.done[k], 999); for (const k in obj(d.went)) if (/^[a-z]{2,16}$/.test(k)) o.went[k] = 1; for (const k of ['kurian', 'nadu']) if (Number.isFinite(obj(d.like)[k])) o.like[k] = Math.max(-9, Math.min(9, Math.round(d.like[k]))); o.set.mute = !!obj(d.set).mute; const q = obj(d.set).quality; o.set.quality = [0, 1, 2].includes(q) ? q : -1; return o; }
 export class Save {
   constructor(store) { this.store = store; this.allowed = null; this.d = blank(); this.subs = []; let raw = null; try { raw = store?.getItem(KEY); const old = store?.getItem('minnalsoman.scene'); if (!raw && old && GRAPH[old]) raw = JSON.stringify({ seen: { [old]: 1 }, at: old }); if (raw) { this.d = clean(JSON.parse(raw)); this.allowed = true; } } catch { this.d = blank(); this.allowed = raw ? true : null; } }
   get asked() { return this.allowed !== null; }
@@ -19,6 +19,9 @@ export class Save {
   level(who, k) { return this.d.up[who][k] || 0; }
   raise(who, k) { this.d.up[who][k] = this.level(who, k) + 1; this.tell(); }
   finish(t) { this.d.done[t] = (this.d.done[t] || 0) + 1; this.tell(); return this.d.done[t]; }
+  visit(k) { if (this.d.went[k]) return false; this.d.went[k] = 1; this.tell(); return true; }
+  // Who likes Soman, and who does not.
+  like(k, n) { this.d.like[k] = Math.max(-9, Math.min(9, (this.d.like[k] || 0) + n)); this.tell(); }
   setting(k, v) { this.d.set[k] = v; this.tell(); }
   reset() { const s = this.d.set; this.d = blank(); this.d.set = s; this.tell(); }
 }
