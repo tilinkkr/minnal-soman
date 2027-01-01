@@ -30,6 +30,8 @@ const sniff = G => { G.audio.burst(900, 2.2, .20, .05, 'bandpass', 1500); };
 const weep = t => { const g = .5 + .5 * Math.sin(t * .9), s = Math.sin(t * 11) * .035 * g; return { sx: .30 + s, nx: .06 + s * .8, hx: 0 }; };
 const JOLT = t => ({ sx: -.35, nx: -.45, aLx: -.8 + Math.sin(t * 90) * .12, aRx: -.9 + Math.sin(t * 77) * .12, aLz: .9, aRz: .9, eL: .5, eR: .5 });
 const storm = (G, dt, lo = 5, hi = 7) => { if ((G.nx -= dt) < 0) { G.nx = lo + Math.random() * hi; G.R.flash = .5 + Math.random() * .5; G.audio.thunder(.5 + Math.random() * .5); } };
+// What he wears on his head and can take off: the hat, or the mask that came in its place.
+const lid = G => G.suit.hat || G.suit.cowlM || {};
 const empty = (G, q = [9, 6, 4][G.qi || 0]) => { G.traffic.show(false, q); G.crowd.show(false, 1); };
 
 export const idi = {
@@ -41,7 +43,7 @@ export const idi = {
   },
   // Soman's half. The stone, the letter, the wind, the sky.
   minnal_s: { from: 'kunnu',
-    enter(G) { const h = open(G, 'soman', [], 'town', 'peak'), L = love(G), B = seat(G), hat = G.suit.hat; empty(G); G.land.ready(SUMMIT.x, SUMMIT.z); lamps(G).visible = true; hat.visible = true; L.ink(0); L.visible = false; B.visible = true; B.position.set(...P(.1, 0, .16)); B.rotation.y = AIM + .4; const p = P(-2.7, 1.25, 0), o = G.freeHat; h.place(p[0], G.floor(p[0], p[2]), p[2], AIM); h.mood.smile = 0; h.shut = .42; h.over = t => ({ sx: .14, nx: .22 }); G.R.fade = 0; const sit = P(.34, 0, 0), T = G.R.time;
+    enter(G) { const h = open(G, 'soman', [], 'town', 'peak'), L = love(G), B = seat(G), hat = lid(G); empty(G); G.land.ready(SUMMIT.x, SUMMIT.z); lamps(G).visible = true; hat.visible = true; L.ink(0); L.visible = false; B.visible = true; B.position.set(...P(.1, 0, .16)); B.rotation.y = AIM + .4; const p = P(-2.7, 1.25, 0), o = G.freeHat; h.place(p[0], G.floor(p[0], p[2]), p[2], AIM); h.mood.smile = 0; h.shut = .42; h.over = t => ({ sx: .14, nx: .22 }); G.R.fade = 0; const sit = P(.34, 0, 0), T = G.R.time;
       const sheet = v(), out = v(SA, 0, CA), q = v(); let hold = 0; const edge = s => o => o.copy(L.position).addScaledVector(q.set(CA, 0, -SA), s * .098).add(v(-SA * .05, -.05, -CA * .05)); // the letter in front of his chest, a hand on each edge
       const lap = () => { h.root.localToWorld(sheet.set(0, 0, .44)); sheet.y = h.pos.y + .80; return sheet; };
       cut(G, async S => { // 1. He comes over the edge; the whole country lies below him.
@@ -59,7 +61,7 @@ export const idi = {
         G.audio.thunder(1.6); G.R.flash = .8; G.eye.hit(1); G.slow = .14; h.over = JOLT; h.eyeGlow = 1; S.shot({ from: P(-4.3, 2.5, 1.5), to: P(-4.0, 2.1, 1.6), look: PV(9, -4, 2.4), dur: 1.2, ease: 0, fov: 60, follow: 0, cut: 1 }); await S.wait(.16); G.slow = 1; h.over = null; h.look = null; h.knock(v(-SA * 1.5 + CA * 2.0, 2.4, -CA * 1.5 - SA * 2.0), 'chest', true); G.fx.spark(PV(1, 0, 1.4), 60, 2, 1);
         // 6. The red hat goes over the edge and sails down towards the lamps.
         const hv = v(SA * 4.2, 3.4, CA * 4.2); G.box = dt => { hv.y -= 3.2 * dt; hv.multiplyScalar(1 - .22 * dt); o.position.addScaledVector(hv, dt); o.rotation.x += dt * 3.4; o.rotation.z += dt * 2.3; }; await S.wait(.75); const c0 = v(...P(-1.9, 1.5, 1.7)); S.shot(ride(G, (f, l) => { f.copy(c0); l.copy(o.position); }, 44, { fov2: 30, cut: 1 })); await S.wait(1.5); G.score.stop(); await hang(G, S, 'മറ്റേ പാതി എവിടെ?', 'Half a bolt fell here. Where did the other half go?', 2.4); G.R.fade = 0; await S.wait(.3); }, 'marunnu'); },
-    update: tick, exit(G) { endCut(G); quit(G); G.suit.hat.visible = true; love(G).visible = false; seat(G).visible = false; lamps(G).visible = false; const h = G.suit; h.setHand(0, null); h.setHand(1, null); h.mode = 'stand'; h.eyeGlow = 0; h.shut = .30; },
+    update: tick, exit(G) { endCut(G); quit(G); lid(G).visible = true; love(G).visible = false; seat(G).visible = false; lamps(G).visible = false; const h = G.suit; h.setHand(0, null); h.setHand(1, null); h.mode = 'stand'; h.eyeGlow = 0; h.shut = .30; },
   },
 
   // RAGHAVAN, playable. The same hour. The medicine lives in the ice factory; tonight Lakshmi needs it.
