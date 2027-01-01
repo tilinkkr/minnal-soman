@@ -11,8 +11,9 @@ export const GRAPH = {
   brawl: { ch: 1, who: 'soman', name: 'കവലയിലെ അടി', en: 'The brawl', next: ['lucky'] },
   lucky: { ch: 1, who: 'soman', name: 'ഭാഗ്യം', en: 'Lucky', next: ['walk'] },
   walk: { ch: 1, who: 'soman', name: 'വീട്ടിലേക്ക്', en: 'Walking home', next: ['cliff'] },
-  cliff: { ch: 1, who: 'soman', name: 'കറുത്ത കാർ', en: 'The black car', next: ['follow'] },
-  follow: { ch: 2, who: 'soman', name: 'ഐസ് ഫാക്ടറി', en: 'The ice factory', next: ['after'] },
+  cliff: { ch: 1, who: 'soman', name: 'കറുത്ത കാർ', en: 'The black car', next: ['kunnu'] },
+  kunnu: { ch: 2, who: 'soman', name: 'കരിമ്പാറ', en: 'Alone on the hill', next: ['marunnu'] },
+  marunnu: { ch: 2, who: 'raghavan', name: 'ലക്ഷ്മിയുടെ മരുന്ന്', en: 'The same hour: Lakshmi\'s medicine', next: ['after'] },
   after: { ch: 2, who: 'soman', name: 'നീല വിരലുകൾ', en: 'Blue fingers', next: ['bus'] },
   bus: { ch: 2, who: 'soman', name: 'മലയിലേക്കുള്ള ബസ്സ്', en: 'The bus to the hills', next: ['brake'] },
   brake: { ch: 2, who: 'soman', name: 'ബ്രേക്ക് പോയ ബസ്സ്', en: 'No brakes, nobody must see', next: ['kokka'] },
@@ -25,6 +26,8 @@ export const GRAPH = {
   duel: { ch: 2, who: 'soman', name: 'ഒരു മിന്നൽ, രണ്ടു പാതി', en: 'One lightning, two halves', next: ['scar'] },
   scar: { ch: 2, who: 'soman', name: 'അമ്മയുടെ പാട്', en: 'Amma\'s scar', next: [] },
 };
+// Scenes that had another name in an older save.
+export const WAS = { follow: 'kunnu' };
 export const ORDER = Object.keys(GRAPH);
 // Depth of each node from the start, one breadth-first pass, O(nodes + edges).
 export const DEPTH = (() => { const d = { hook: 0 }, q = ['hook']; for (let i = 0; i < q.length; i++) for (const n of GRAPH[q[i]].next) if (!(n in d)) { d[n] = d[q[i]] + 1; q.push(n); } return d; })();

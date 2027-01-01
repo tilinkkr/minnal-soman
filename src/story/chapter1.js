@@ -1,7 +1,7 @@
 // Chapter 1, "Warm Tea and Fragile Hands". Each state is one scene; every scene ends on a hook.
 import * as THREE from 'three';
 import { HOUSE, SHOP } from '../world/village.js'; import { roadX, groundY, trackX } from '../world/terrain.js'; import { YARD, FORGE, stepHens } from '../world/props.js';
-import { clamp, damp, smooth, lerp } from '../core/util.js'; import { impactAt } from '../motion/strike.js';
+import { clamp, damp, smooth, lerp } from '../core/util.js'; import { impactAt } from '../motion/strike.js'; import { love } from './letter.js';
 const v = (x, y, z) => new THREE.Vector3(x, y, z), wp = (o, t = v()) => o.getWorldPosition(t), PI = Math.PI;
 const save = n => window.G?.save.reach(n);
 const CHAIR = [HOUSE.x - 4.42, .70, HOUSE.z + 3.28], GO = { x: roadX(-33) + .9, z: -33.2, rx: 4.0, rz: 5.6 }, POST = [roadX(-31) - 4.2, -31], PO = [6.55, -18.7];
@@ -165,7 +165,7 @@ export const chapter = {
     exit(G) { G.ctl = false; G.goal = null; G.ui.objective(null); },
   },
 
-  // SCENE 4b. The camera stops following him.
+  // SCENE 4b. The camera stops following him. When he comes back with the letter, he sees.
   cliff: {
     enter(G) { save('cliff'); const from = G.R.camera.position.clone(), fv = G.R.camera.fov, seam = G.fsm.log.at(-2) === 'walk', hp = seam ? G.suit.pos.clone() : v(roadX(-9), 0, -9), md = { ...G.R.mood }; stage(G, G.suit, [G.meera, G.con]); G.R.setMood('uneasy'); if (seam) { Object.assign(G.R.mood, md); G.R.setMood('storm', 34); } else G.R.setMood('storm', 34); const h = G.suit, m = G.meera, c = G.con; h.place(hp.x, G.floor(hp.x, hp.z), hp.z, 0); h.mood.smile = .9; m.place(PO[0], G.floor(...PO), PO[1], -PI / 2); m.look = h; m.mood.smile = .9; m.over = t => ({ aRx: -2.5, eR: .7 + Math.sin(t * 7) * .22, aRz: .25, aRy: -.3 }); G.car.visible = true; const CX = 3.75, stop = -20.3; G.car.position.set(CX - 3.4, .04, -36); G.car.rotation.y = 0; let cz = -36, cv = 0, drive = false; c.on = false; c.show(false); G.car.userData.lamp.emissiveIntensity = 3;
       G.carGo = dt => { if (!drive) return; const d = stop - cz; cv = damp(cv, clamp(d * 1.3, 0, 6.5), 2, dt); cz += cv * dt; const x = CX - (1 - smooth(-32, -24, cz)) * 3.4; G.car.position.set(x, .05 + Math.sin(cz * 3) * .008, cz); G.car.rotation.set(clamp(-(cv - 3) * .004, -.02, .02), Math.atan2(3.4 * (smooth(-32, -24, cz + .3) - smooth(-32, -24, cz - .3)) / .6, 1), 0); };
@@ -174,11 +174,13 @@ export const chapter = {
         S.shot({ from: G.R.camera.position.clone(), to: [2.6, 1.6, -16.2], look: h.headPos(), look2: v(PO[0], 1.95, PO[1]), dur: 3.4, fov: 40, fov2: 30 }); await S.wait(1.7); m.over = null; await S.wait(.7); m.mood.smile = 0; m.look = v(3, 1.3, -40); await S.wait(1.3);
         drive = true; S.shot({ from: [5.9, 1.25, -15.4], to: [5.5, 1.15, -15.0], look: [2.6, .9, -27], look2: [CX, .9, -20.6], dur: 4.2, fov: 40 }); await S.until(() => cz > stop - .35); c.on = true; c.show(true); c.place(CX + 1.35, G.floor(CX + 1.35, -20.1), -20.1, .9); c.over = t => ({ aLx: -.2, eL: 1.2, aLy: .7, hz: .04, sx: -.05 }); c.look = m; G.walk(m, [CX + 1.75, -19.25], 1.3); S.shot({ from: [4.35, 1.62, -15.9], to: [4.55, 1.60, -16.3], look: v(CX + 1.35, 1.30, -19.7), dur: 5, fov: 36 }); await S.until(() => !m.path); m.look = c; m.yaw = Math.atan2(c.pos.x - m.pos.x, c.pos.z - m.pos.z); m.setHand(0, o => { c.bones.foreR.getWorldPosition(o); return o; }); m.mood.smile = 1; S.shot({ from: [CX + 2.60, 1.64, -20.20], to: [CX + 2.50, 1.64, -20.12], look: m, dur: 7, fov: 32 }); await S.say('meera_car', m);
         c.mood.smile = .8; S.shot({ from: [CX + 2.55, 1.66, -19.2], to: [CX + 2.45, 1.64, -19.3], look: c, dur: 7, fov: 28 }); await S.say('contractor', c); G.audio.thunder(.7); G.R.flash = .6;
-        // Far down the road he is still smiling. Then the sky answers.
-        h.path = null; h.place(roadX(4), G.floor(roadX(4), 4), 4, .1); h.mood.smile = .7; S.shot({ from: [roadX(4) + .55, 1.05, 6.4], to: [roadX(4) + .45, .85, 6.1], look: v(roadX(4), 1.75, 4), look2: v(roadX(4), 1.72, 4), dur: 5.5, fov: 40, fov2: 34 }); await S.wait(1.4); h.look = v(roadX(4) + .4, 14, 13); h.mood.smile = 0; G.audio.thunder(1); G.R.flash = 1; await S.wait(1.5); h.setHand(1, o => h.root.localToWorld(o.set(-.17, 1.33, .34))); h.curl[1] = .1; h.setHand(0, o => h.root.localToWorld(o.set(.17, 1.33, .34))); h.curl[0] = .1; G.zap = dt => { for (const i of [0, 1]) if (Math.random() < dt * 14) { const p = h.fist(i); G.fx.spark(p, 4, .5, 1); G.fx.flash(p, 1); } h.eyeGlow = 0; }; await S.wait(.7); h.look = h.fist(1); await S.wait(1.4); G.R.flash = 1.2; G.audio.thunder(1.2);
+        // He has turned back up the road: the letter in his pocket, he forgot to give it. One walk towards us, then what he sees, then his face.
+        h.path = null; const X = roadX(-5) + .3, L = love(G); h.place(roadX(0) + .3, G.floor(roadX(0), 0), 0, PI); h.mood.smile = 1; L.ink(0); L.visible = true; const hold = o => h.root.localToWorld(o.set(-.16, 1.24, .36)); h.setHand(1, hold); h.curl[1] = .5; G.zap = () => { h.fist(1, L.position); L.position.y += .07; L.rotation.set(-.25, h.root.rotation.y + PI, .1); }; G.walk(h, [X, -5.2], 1.5); S.shot({ from: [X + .5, 1.55, -8.6], to: [X + .35, 1.6, -7.0], look: h, dur: 4.5, fov: 38, cut: 1 }); await S.wait(.3); await S.say('cliff_1', h, { gap: .1 });
+        const seen = v(CX + 1.5, 1.35, -19.7); S.shot({ from: [X + .1, 1.66, -5.6], to: [X + .2, 1.66, -6.4], look: seen, dur: 4.2, fov: 34, fov2: 11, hand: 1.2, eyes: 1, cut: 1 }); await S.wait(2.0); m.over = null; m.setHand(0, null); c.over = null; for (const q of [c, m]) { q.look = null; G.walk(q, [CX + 1.05, -20.3 + (q === m ? .35 : -.75)], 1.0); } await S.wait(1.5); G.audio.thud(.4); for (const q of [c, m]) { q.path = null; q.on = false; q.show(false); } await S.wait(.5);
+        h.path = null; h.mood.smile = 0; h.look = v(seen.x, 1.5, seen.z); S.shot({ from: face(h, 1.7, .55, 1.5), to: face(h, 1.35, .42, 1.56), look: h, dur: 6.5, fov: 34, fov2: 28, cut: 1 }); await S.wait(.9); await S.say('cliff_2', h, { gap: .3 }); h.setHand(1, o => h.root.localToWorld(o.set(-.22, .86, .16))); h.over = t => ({ sx: .10, nx: .12 }); await S.wait(.9); G.R.flash = 1.2; G.audio.thunder(1.2);
         await hang(G, S, 'തുടരും...', 'അടുത്ത അധ്യായം · ഇരട്ട ഇടിമിന്നൽ', 4.2);
-      }, 'follow'); },
-    update(G, dt) { walkers(G, dt); G.carGo?.(dt); G.zap?.(dt); }, exit(G) { endCut(G); G.carGo = G.zap = null; },
+      }, 'kunnu'); },
+    update(G, dt) { walkers(G, dt); G.carGo?.(dt); G.zap?.(dt); }, exit(G) { endCut(G); G.carGo = G.zap = null; love(G).visible = false; G.suit.setHand(1, null); },
   },
   end: { enter(G) { G.ctl = false; G.frozen = true; G.screens.end(); G.ui.show('end'); if (G.fsm.log.at(-2) === 'cliff') G.dir.shot = { t: 0, dur: 60, from: G.R.camera.position.clone(), to: G.R.camera.position.clone().add(v(.1, .12, .5)), look: v(roadX(4), 1.72, 4), look2: v(roadX(4), 1.86, 4), fov: 34, fov2: 37, ease: 1, hand: .3 }; }, exit(G) { G.ui.show('end', false); G.dir.shot = null; G.frozen = false; } },
 };
