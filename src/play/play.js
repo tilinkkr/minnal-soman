@@ -16,8 +16,9 @@ export const SPOTS = [
 const E_ = 'KeyE';
 export class Play {
   constructor(G) { this.G = G; this.on = false; this.cur = null; this.made = {}; this.back = null; this.hud = new HUD(SPOTS); this.hud.onPick = id => { G.audio.start(); this.go(id); }; this.hud.onQuit = () => { G.audio.ui(); this.exit(); }; }
-  // While a game is on, the ground under his feet, the walls and the mirror in the puddles are not those of the village.
-  wrap() { const G = this.G, P = this, take = (o, n, fn) => { const was = o[n]; o[n] = function (...a) { return P.on ? fn(...a) : was.apply(this, a); }; }; take(G, 'ground', (x, z) => P.floor(x, z)); take(G, 'floor', (x, z) => P.floor(x, z)); take(G, 'collide', p => P.keep(p)); take(G.refl, 'render', () => { }); }
+  // While a game is on, the ground under his feet, the walls, the camera and the mirror in the puddles are not those of the village.
+  // They are taken over here, once, on the first visit, so that the game loop (main.js) needs to know almost nothing of this.
+  wrap() { if (this.follow) return; const G = this.G, P = this, take = (o, n, fn) => { const was = o[n]; o[n] = function (...a) { return P.on ? fn(...a) : was.apply(this, a); }; return was; }; take(G, 'ground', (x, z) => P.floor(x, z)); take(G, 'floor', (x, z) => P.floor(x, z)); take(G, 'collide', p => P.keep(p)); take(G.refl, 'render', () => { }); this.follow = G.eye.follow.bind(G.eye); take(G.eye, 'follow', dt => P.camera(dt)); const R = G.R, up = R.update; R.update = function (dt, f) { return up.call(this, dt, P.on ? P.focus(f) : f); }; if (G.fx.floor) G.fx.floor = (x, z) => G.floor(x, z); }
   spot(id) { return SPOTS.find(s => s.id === id); }
   // The open country, if this version of the game has it, says where each ground is.
   at(s) { const L = this.G.land; if (!L) return s.own; const t = L.towns?.find(t => t.p.id === s.plot)?.p; return t ? { x: t.x, y: t.h, z: t.z, gate: t.gate } : s.land; }
@@ -26,16 +27,17 @@ export class Play {
   go(id) { const G = this.G; if (G.garage?.busy) return; if (!this.on) { const n = G.fsm.name, h = G.hero; this.back = ['town', 'nadu'].includes(n) && !G.tasks.a ? { n, x: h.pos.x, z: h.pos.z, yaw: h.yaw } : null; } this.hud.menu(false); G.fsm.go(id); }
   exit() { if (this.cur?.back?.()) return; this.G.fsm.go(this.back?.n || 'title'); }
   resume(n) { const b = this.back; this.back = null; if (!b || b.n !== n) return; const G = this.G, h = G.hero, yaw = b.yaw; G.land?.ready?.(b.x, b.z); h.place(b.x, G.floor(b.x, b.z), b.z, yaw); G.in.yaw = yaw; G.eye.reset(); G.after = null; G.ui.card(null); }
-  enter(s) { const G = this.G, token = this.token = {}; stage(G, G.home); G.who = 'soman'; G.powers = false; G.indoor = false; G.R.setMood('day'); G.ctl = false; G.R.fade = 0; this.on = true; this.cur = null; this.s = s; document.body.classList.add('play'); document.body.dataset.play = s.id; this.hud.loading(s); G.onRoad = true;
+  enter(s) { this.wrap(); const G = this.G, token = this.token = {}; stage(G, G.home); G.who = 'soman'; G.powers = false; G.indoor = false; G.R.setMood('day'); G.ctl = false; G.R.fade = 0; this.on = true; this.cur = null; this.s = s; document.body.classList.add('play'); document.body.dataset.play = s.id; this.hud.loading(s); G.onRoad = true;
     const at = this.at(s); G.rects = [[at.x - 90, at.x + 90, at.z - 90, at.z + 90]]; G.hero.place(at.x, at.y, at.z, 0);
     this.make(s).then(g => { if (this.token !== token) return; this.hud.loading(null); for (const o of Object.values(this.made)) o.root.visible = o === g; G.home.carry = null; this.cur = g; g.enter(); G.ctl = true; G.eye.reset(); G.R.fade = 0; G.fadeTo = [1, .6]; }).catch(e => { console.error(e); if (this.token === token) { this.hud.loading(null); this.exit(); } }); }
   async make(s) { const G = this.G; if (this.made[s.id]) { await this.made[s.id].people?.(); return this.made[s.id]; } const tick = () => new Promise(r => setTimeout(r)), m = await s.load(), g = new m.Game(G, this, this.at(s)); g.root = new THREE.Group(); const a = this.at(s); g.root.position.set(a.x, a.y, a.z); g.root.visible = false; G.R.scene.add(g.root); await g.build(tick); await g.people?.(); if (G.R.qi === 2) G.R.gloss(false); g.root.visible = true; try { await G.R.renderer.compileAsync(G.R.scene, G.R.camera); } catch { } g.root.visible = false; return this.made[s.id] = g; }
   leave() { const G = this.G; this.token = null; this.cur?.leave(); for (const c of G.cast) { rest(c); if (c.heldAt) carry(c, true); } this.cur = null; this.on = false; G.onRoad = false; document.body.classList.remove('play'); delete document.body.dataset.play; this.hud.clear(); for (const o of Object.values(this.made)) o.root.visible = !!G.land; G.goal = null; }
   // ---- called by the game loop
-  update(dt) { const G = this.G; if (this.on) { if (this.cur && dt > 0) { this.keys(); this.cur.update(dt); } return; } this.doors(); }
+  update(dt) { const G = this.G; this.dt = dt; if (this.on) { if (this.cur && dt > 0) { this.keys(); this.cur.update(dt); } return; } this.doors(); }
   keys() { const I = this.G.in; if (I.pressed('KeyX')) this.exit(); }
   control(dt) { return !this.cur || !!this.cur.control?.(dt); }
-  camera(dt) { if (!this.on) return false; this.cur?.camera?.(dt); return !this.cur || !!this.cur.camera; }
+  // The village stops moving people who are 36 metres away. On a field everybody counts, so the far ones are moved here.
+  camera(dt) { const G = this.G, p = G.R.camera.position, t = this.dt || 0; for (const c of G.cast) if (c.on && t > 0 && (c.pos.x - p.x) ** 2 + (c.pos.z - p.z) ** 2 >= 1300) { c.root.visible = true; if (c.clothMesh) c.clothMesh.visible = true; c.detail(true); c.update(t, t); } this.cur?.camera(dt); }
   // Where the shadows are needed: round the middle of the play, which is not always where he stands.
   focus(p) { return this.on && this.cur?.focus ? this.cur.focus() : p; }
   floor(x, z) { return this.cur ? this.cur.floor(x, z) : this.at(this.s).y; }
