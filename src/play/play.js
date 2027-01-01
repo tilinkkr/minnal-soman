@@ -22,7 +22,7 @@ export class Play {
   // Scenes for the state machine, one for each ground. Free play scenes also learn to put the player back where he left.
   scenes(chapter) { const P = this, o = {}; for (const s of SPOTS) o[s.id] = { enter: G => P.enter(s), update() { }, exit: () => P.leave() }; for (const n of ['town', 'nadu']) { const was = chapter[n]; if (was) o[n] = { ...was, enter(G, d) { was.enter(G, d); P.resume(n); } }; } return o; }
   go(id) { const G = this.G; if (G.garage?.busy) return; if (!this.on) { const n = G.fsm.name, h = G.hero; this.back = ['town', 'nadu'].includes(n) && !G.tasks.a ? { n, x: h.pos.x, z: h.pos.z, yaw: h.yaw } : null; } this.hud.menu(false); G.fsm.go(id); }
-  exit() { this.G.fsm.go(this.back?.n || 'title'); }
+  exit() { if (this.cur?.back?.()) return; this.G.fsm.go(this.back?.n || 'title'); }
   resume(n) { const b = this.back; this.back = null; if (!b || b.n !== n) return; const G = this.G, h = G.hero, yaw = b.yaw + Math.PI; G.land?.ready?.(b.x, b.z); h.place(b.x, G.floor(b.x, b.z), b.z, yaw); G.in.yaw = yaw; G.eye.reset(); G.after = null; G.ui.card(null); }
   enter(s) { const G = this.G, token = this.token = {}; stage(G, G.home); G.who = 'soman'; G.powers = false; G.indoor = false; G.R.setMood('day'); G.ctl = false; G.R.fade = 0; this.on = true; this.cur = null; this.s = s; document.body.classList.add('play'); document.body.dataset.play = s.id; this.hud.loading(s); G.onRoad = true;
     const at = this.at(s); G.rects = [[at.x - 90, at.x + 90, at.z - 90, at.z + 90]]; G.hero.place(at.x, at.y, at.z, 0);
@@ -34,6 +34,8 @@ export class Play {
   keys() { const I = this.G.in; if (I.pressed('KeyX')) this.exit(); }
   control(dt) { return !this.cur || !!this.cur.control?.(dt); }
   camera(dt) { if (!this.on) return false; this.cur?.camera?.(dt); return !this.cur || !!this.cur.camera; }
+  // Where the shadows are needed: round the middle of the play, which is not always where he stands.
+  focus(p) { return this.on && this.cur?.focus ? this.cur.focus() : p; }
   floor(x, z) { return this.cur ? this.cur.floor(x, z) : this.at(this.s).y; }
   keep(p) { this.cur?.keep?.(p); return false; }
   // ---- the way in from free play: a sign by the road, or the gate of the plot in the open country
