@@ -1,6 +1,6 @@
 // നാട്: the open country round Nellikkavu. Everything here is plain numbers and needs no graphics, so the ground, the map, the traffic,
 // the missions and the tests all read the same facts. x grows to the east, z grows to the south, so the north of the map is -z.
-import { clamp, fbm, lerp, smooth } from '../core/util.js';
+import { clamp, fbm, lerp, smooth } from '../core/util.js'; import { PEAKS, SUMMIT, peakAt, raise, stands } from './peaks.js'; export { PEAKS, SUMMIT, peakAt };
 const roadX = z => 2.4 * Math.sin(z * .055) * smooth(60, 20, Math.abs(z)), riverZ = x => -66 + 5 * Math.sin(Math.max(0, Math.abs(x) - 26) * .045) * Math.sign(x);
 export const WORLD = { x: 300, z: 236 };
 // CORE: the old village and town, shaped by terrain.js alone. HOLE: where the detailed old ground mesh is drawn; outside it the country's own mesh takes over.
@@ -59,16 +59,18 @@ export const deck = (x, z) => { for (const d of DECKS) if (Math.abs(x - d.x) < d
 export function shape(x, z, y) { const out = Math.max(CORE.x0 - x, x - CORE.x1, CORE.z0 - z, z - CORE.z1); if (out <= 0) return y; const w = smooth(0, 14, out);
   y = lerp(y, 2.5 + 11 * fbm(x * .013 + 9, z * .013 + 4, 2, 3), smooth(26, 84, out) * .88); y = lerp(y, 1.4, smooth(44, 13, Math.abs(z - riverZ(x))) * smooth(20, 60, out)); y += 17 * smooth(24, -16, Math.min(WORLD.x - Math.abs(x), WORLD.z - Math.abs(z)));
   const r = road(x, z); if (r.d < REACH) y = lerp(y, r.h, smooth(20, 7.5, r.d) * w);
-  for (const p of VILLAGES) { const k = within(p, x, z); if (k < 1.5) y = lerp(y, p.h, smooth(1.5, 1.02, k)); } for (const p of GROUNDS) { const k = beyond(p, x, z), c = Math.max(1.5, Math.min(12, r.d - 3.5)); if (k < c) y = lerp(y, p.h, smooth(c, .5, k)); } for (const d of DIPS) { const m = Math.min(x - d.x0, d.x1 - x, z - d.z0, d.z1 - z); if (m > 0) y -= d.d * smooth(0, 2.2, m); } return y; }
+  for (const p of VILLAGES) { const k = within(p, x, z); if (k < 1.5) y = lerp(y, p.h, smooth(1.5, 1.02, k)); } for (const p of GROUNDS) { const k = beyond(p, x, z), c = Math.max(1.5, Math.min(12, r.d - 3.5)); if (k < c) y = lerp(y, p.h, smooth(c, .5, k)); } for (const d of DIPS) { const m = Math.min(x - d.x0, d.x1 - x, z - d.z0, d.z1 - z); if (m > 0) y -= d.d * smooth(0, 2.2, m); } return raise(x, z, y); }
 
 // ---- where one may go. Outside the old ground: anywhere but the river and the edge of the world. Three lanes lead out through the old hills.
 const WET = 10.4, LANES = [[42, -122, 96, -124, 6.6], [-42, -122, -96, -123, 6.6], [roadX(36), 34, 0, 62, 4.6], [0, 60, 0, 70, 5]];
-const free = (x, z) => Math.abs(x) <= WORLD.x - 4 && Math.abs(z) <= WORLD.z - 4 && !inHole(x, z) && Math.abs(z - riverZ(x)) >= WET;
+const free = (x, z) => Math.abs(x) <= WORLD.x - 4 && Math.abs(z) <= WORLD.z - 4 && !inHole(x, z) && Math.abs(z - riverZ(x)) >= WET && climbs(x, z);
+// On the two hills: the path, the top and the gentle slopes. A rock face stops him like a wall, and a drop holds him back.
+const climbs = (x, z) => { const p = peakAt(x, z); return !p || stands(p, x, z, (X, Z) => raise(X, Z, p.base)); };
 const lane = (l, x, z) => { const t = clamp(((x - l[0]) * (l[2] - l[0]) + (z - l[1]) * (l[3] - l[1])) / ((l[2] - l[0]) ** 2 + (l[3] - l[1]) ** 2)); return [l[0] + (l[2] - l[0]) * t, l[1] + (l[3] - l[1]) * t]; };
 export function holds(x, z) { if (free(x, z)) return true; const d = deck(x, z); if (d && Math.abs(x - d.x) <= d.hw - .55) return true; for (const l of LANES) { const q = lane(l, x, z); if (Math.hypot(x - q[0], z - q[1]) <= l[4]) return true; } return false; }
 // The nearest allowed point, for somebody who has just stepped over an edge.
 export function nearest(x, z) { let b = null, m = 1e9; const offer = (X, Z) => { const d = (X - x) ** 2 + (Z - z) ** 2; if (d < m && holds(X, Z)) { m = d; b = [X, Z]; } }; for (const l of LANES) { const q = lane(l, x, z), d = Math.hypot(x - q[0], z - q[1]) || 1, k = Math.min(1, (l[4] - .01) / d); offer(q[0] + (x - q[0]) * k, q[1] + (z - q[1]) * k); }
-  const X = clamp(x, -WORLD.x + 4.01, WORLD.x - 4.01), Z = clamp(z, -WORLD.z + 4.01, WORLD.z - 4.01), e = .01; offer(X, Z); if (inHole(X, Z)) { offer(HOLE.x0 - e, Z); offer(HOLE.x1 + e, Z); offer(X, HOLE.z0 - e); offer(X, HOLE.z1 + e); } for (const s of [-1, 1]) offer(X, riverZ(X) + s * (WET + e)); for (const d of DECKS) offer(clamp(X, d.x - d.hw + .56, d.x + d.hw - .56), clamp(Z, d.z - d.hl + e, d.z + d.hl - e)); return b; }
+  const X = clamp(x, -WORLD.x + 4.01, WORLD.x - 4.01), Z = clamp(z, -WORLD.z + 4.01, WORLD.z - 4.01), e = .01; offer(X, Z); if (inHole(X, Z)) { offer(HOLE.x0 - e, Z); offer(HOLE.x1 + e, Z); offer(X, HOLE.z0 - e); offer(X, HOLE.z1 + e); } for (const s of [-1, 1]) offer(X, riverZ(X) + s * (WET + e)); for (const d of DECKS) offer(clamp(X, d.x - d.hw + .56, d.x + d.hw - .56), clamp(Z, d.z - d.hl + e, d.z + d.hl - e)); if (peakAt(x, z)) for (const r of [.04, .1, .25, .6, 1.5, 3.5, 8]) { if (b) break; for (let i = 0; i < 16; i++) offer(x + Math.cos(i * .3927) * r, z + Math.sin(i * .3927) * r); } return b; }
 
 // Which panchayat is this? The nearest middle, with the town and the old village counted as one long place.
 export function panchayat(x, z) { let b = PLACES[0], m = Math.hypot(Math.max(0, Math.abs(x) - 40), Math.max(0, -140 - z, z - 20)) * 1.05; for (const p of VILLAGES) { const d = Math.hypot(x - p.x, z - p.z); if (d < m) { m = d; b = p; } } return b; }
