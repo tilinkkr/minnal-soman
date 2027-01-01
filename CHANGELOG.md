@@ -14,6 +14,9 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 - In close shots of a conversation the background goes out of focus, and dust floats in the sunlight (high and medium quality)
 - Shirt collars no longer have torn edges
 - Fixed a small dark mark on the back of everyone's neck
+- Advertising flex boards from the two prop sheets: eight kinds, in 25 places around the town and the village. Their lamps come on at night and draw moths; petals fall from the festival arches
+- Stand still in front of a board and the lens settles on it: the street behind goes soft and the colours come up (high and medium quality)
+- `/boards.html` shows each kind of board on its own; notes in `docs/flexboards.md`
 
 ## 0.2.1 (2027-01-01)
 
