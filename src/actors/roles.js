@@ -5,7 +5,7 @@ import { CAST } from './character.js'; import { LEGENDS } from './legends.js'; i
 const act = o => ({ ...o, free: true, pose: null });
 const face = (k, scan, more) => () => ({ ...CAST[k](), scan, headSize: 1.03, ...more });
 export const ROLES = {
-  soman: () => act(LEGENDS.joy()), suit: () => act(LEGENDS.idival()),
+  soman: () => act(LEGENDS.joy()), suit: () => ({ ...act(LEGENDS.idival()), scan: 'joy' }), // Joy's own head is under the mask, for the scenes where it comes off
   // Raghavan has two looks: the man at the forge, and the man the lightning has made.
   raghavan: () => act(LEGENDS.divakaran()), kanal: () => ({ ...act(LEGENDS.kanal()), glow: 0xff5a2a }),
   chettan: () => act(FOLK.vasuchettan()),
