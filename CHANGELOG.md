@@ -4,10 +4,8 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 
 ## Unreleased
 
-- Ten vehicles remodelled from the drawn model sheets: bus, auto, Ambassador, police jeep, scooter and bicycle have new looks; the Bullet, the hatchback, the goods carrier and the truck are new
-- All but the bus can be driven
-- `vehicles.html` shows any vehicle on its own; notes in `docs/vehicles.md`
 - Sixteen new 3D characters from the concept sheets, and a page to look at them: `/cast.html`
+- Their faces are made in Blender on a realistic human base: real skin, grown hair, brows, moustaches and beards, each matched to its drawing (`tools/people`)
 - Ten of them now stand in the town and look at you when you come near (seven on medium quality, three on low)
 - Everyone looks more real up close: creased and woven cloth, stains and dusty hems, bevelled and lacquered hard things, a soft hairline, lashes, wet eyes, stubble, and faces that differ more from each other
 - Eyes, brows and heads move a little all the time, and people rest their weight on one leg
@@ -17,6 +15,18 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 - Advertising flex boards from the two prop sheets: eight kinds, in 25 places around the town and the village. Their lamps come on at night and draw moths; petals fall from the festival arches
 - Stand still in front of a board and the lens settles on it: the street behind goes soft and the colours come up (high and medium quality)
 - `/boards.html` shows each kind of board on its own; notes in `docs/flexboards.md`
+- Malayalam corrected in 40 places (25 spoken lines, 15 on screen); two lines recorded again
+- New mission after the power arrives: the KSRTC bus over the mountain pass. Ticket, brake failure, the drop, lifting the bus in the mist, and an excuse about the gym
+- New evening at home: the glove, Amma on the swing, the loft
+- Twelve villagers and the conductor from the drawn sheets
+- Soman's house can be walked through, loft included; the village has Kerala houses in five styles, and trees grown by a fractal rule
+- Mountain road with displaced rock, flowing waterfall, mist and drifting leaves
+- Soft shadows that widen with distance (PCSS) and ambient occlusion (GTAO) on stronger machines
+- Phones: turn-the-phone notice, icon buttons, hold and tap actions, and a lighter picture (fewer folds, nearer reflections)
+- The left corner says where Soman is and what is near
+- Ten vehicles remodelled from the drawn model sheets: bus, auto, Ambassador, police jeep, scooter and bicycle have new looks; the Bullet, the hatchback, the goods carrier and the truck are new
+- All but the bus can be driven
+- `vehicles.html` shows any vehicle on its own; notes in `docs/vehicles.md`
 
 ## 0.2.1 (2027-01-01)
 
