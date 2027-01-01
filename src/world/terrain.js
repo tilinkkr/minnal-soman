@@ -1,6 +1,6 @@
 import * as THREE from 'three'; import { tier } from '../core/tier.js';
 import { fbm, smooth, lerp, clamp } from '../core/util.js';
-import { maps, wind } from './kit.js'; import { thin } from '../core/passes.js';
+import { maps, wind } from './kit.js'; import { thin } from '../core/passes.js'; import { shape, inHole } from './naadu.js';
 
 export const roadX = z => 2.4 * Math.sin(z * .055) * smooth(60, 20, Math.abs(z));
 const pad = (x, z, x0, x1, z0, z1, f = 2) => smooth(x0 - f, x0, x) * smooth(x1 + f, x1, x) * smooth(z0 - f, z0, z) * smooth(z1 + f, z1, z);
@@ -16,7 +16,7 @@ export function groundY(x, z) {
   if (p > 0) { const cx = ((x + 100) % 13), cz = ((z + 104) % 17); const bund = Math.max(smooth(.75, .35, Math.min(cx, 13 - cx)), smooth(.75, .35, Math.min(cz, 17 - cz))); y = lerp(y, lerp(-.42, .06, bund), p); }
   if (z < 15 && z > -24) { const gap = smooth(CANAL[0] - .5, CANAL[0] + .3, z) * smooth(CANAL[1] + .5, CANAL[1] - .3, z) * smooth(-13, -10.8, x) * smooth(-4.6, -7, x); y = lerp(y, .10, smooth(2.3, 1.45, Math.abs(x - trackX(z)) * .9)); y = lerp(y, -.46, gap); }
   y = lerp(y, .14, pad(x, z, -10.2, -4, -38, -30, .9));
-  const r = Math.max(0, Math.hypot(x * .8, z * .72) - 48); y += smooth(0, 70, r) * (9 + 22 * fbm(x * .018 + 5, z * .018, 1, 4)) * .8;
+  const r = Math.max(0, Math.hypot(x * .8, z * .72) - 48); y += smooth(0, 70, r) * (9 + 22 * fbm(x * .018 + 5, z * .018, 1, 4)) * .8; y = shape(x, z, y);
   if (z < -40) { y = lerp(y, .10, pad(x, z, TOWN.x0, TOWN.x1, TOWN.z0, TOWN.z1, 15)); const d2 = Math.abs(z - riverZ(x)); y = lerp(y, -1.35, smooth(RIVER.half + 1.2, RIVER.half - 2.4, d2)); } return y;
 }
 
@@ -24,7 +24,8 @@ export class Terrain {
   constructor(scene) {
     const N = tier.i === 2 ? 148 : 190, S = 175, g = new THREE.PlaneGeometry(2, 2, N, N); g.rotateX(-Math.PI / 2); const p = g.attributes.position;
     const w = u => S * (.30 * u + .70 * u * u * u);
-    for (let i = 0; i < p.count; i++) { const x = w(p.getX(i)), z = w(p.getZ(i)); p.setXYZ(i, x, groundY(x, z), z); } g.computeVertexNormals(); g.deleteAttribute('uv');
+    for (let i = 0; i < p.count; i++) { const x = w(p.getX(i)), z = w(p.getZ(i)); p.setXYZ(i, x, groundY(x, z), z); } g.computeVertexNormals(); g.deleteAttribute('uv'); { const I = g.index.array, k = [], far = i => !inHole(p.getX(i), p.getZ(i)); for (let i = 0; i < I.length; i += 3) if (!(far(I[i]) && far(I[i + 1]) && far(I[i + 2]))) k.push(I[i], I[i + 1], I[i + 2]); g.setIndex(k); } // further out the open country has its own ground (land.js)
+    
     this.rip = { value: null }; this.ripC = { value: new THREE.Vector3(0, -66, 16) }; this.refl = { value: null }; this.reflM = { value: new THREE.Matrix4() }; this.rain = { value: 0 };
     const road = maps('red_dirt_mud_01'), grass = maps('leafy_grass'), leaf = maps('brown_mud_leaves_01');
     const mat = new THREE.MeshStandardMaterial({ roughness: 1 });
@@ -61,7 +62,7 @@ export class Terrain {
         .replace('#include <opaque_fragment>', `
           if(gPud>.01){ vec4 pc=uReflM*vec4(vW.x,0.,vW.z,1.); vec2 ruv=pc.xy/pc.w; ruv+=wn.xz*.10*gPud; vec3 V=normalize(cameraPosition-vW); float fr=.05+.95*pow(1.-clamp(V.y,0.,1.),4.); outgoingLight=mix(outgoingLight,texture2D(uRefl,clamp(ruv,.002,.998)).rgb,clamp(fr*1.15+.18,0.,.94)*gPud); }
           #include <opaque_fragment>`); };
-    this.mesh = new THREE.Mesh(g, mat); this.mesh.receiveShadow = true; scene.add(this.mesh);
+    this.mat = mat; this.mesh = new THREE.Mesh(g, mat); this.mesh.receiveShadow = true; scene.add(this.mesh);
 
     // Flooded paddy: same reflection buffer, tinted and rippled by the wind.
     const wg = new THREE.PlaneGeometry(PADDY.x1 - PADDY.x0, PADDY.z1 - PADDY.z0); wg.rotateX(-Math.PI / 2);

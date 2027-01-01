@@ -1,3 +1,7 @@
+// A thumb never points exactly up. On foot, anything close to straight ahead counts as straight ahead, and the angle grows back to its
+// true value by the time the stick points sideways; otherwise a small slant would keep the hero turning and the camera beside him. Angles in radians from "up".
+const AHEAD = .24, TRUE = 1.3;
+export function steer(x, y) { const a = Math.atan2(x, y), b = Math.abs(a); if (b >= TRUE || !x) return { x, y }; const t = Math.max(0, (b - AHEAD) / (TRUE - AHEAD)), k = a * t * t * (3 - 2 * t), l = Math.hypot(x, y); return { x: Math.sin(k) * l, y: Math.cos(k) * l }; }
 // Keyboard, mouse and touch all reduce to the same intents.
 export class Input {
   constructor(el) {
@@ -52,5 +56,7 @@ const c = v => Math.max(-1, Math.min(1, v)), T = { x: this.sx, y: this.sy }; // 
   }
   // A thumb never holds the very edge. Once he runs he keeps running until it clearly comes back, or he would stutter between a run and a walk.
   fast() { const m = Math.hypot(this.touch.x, this.touch.y); return this.ran = m > (this.ran ? .62 : .90); }
+  // The same, for somebody on foot: only the thumb stick is straightened, keys already point where they say.
+  walk() { const a = this.axis(), T = this.touch; return T.x || T.y ? Object.assign(a, steer(a.x, a.y)) : a; }
   endFrame() { this.hit.clear(); }
 }

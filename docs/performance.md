@@ -37,12 +37,15 @@ Counted in a phone-sized window (touch, 844 x 390 or smaller) on a computer with
 |---|---|---|
 | Textures and skies to download | 26.4 MB | 4.2 MB |
 | Loading, same computer | 20.1 s | 16.8 s |
-| Town, triangles in an ordinary frame | 1.35 million | 0.98 million |
-| Town, in a frame that also redraws the shadows | 3.27 million | 1.93 million |
-| Town, in a frame that also redraws the puddle mirror | 3.03 million | 1.75 million |
+| Town, triangles in an ordinary frame | 1.27 million | 0.85 million |
+| Town, in a frame that also redraws the shadows | 2.22 million | 1.21 million |
+| Town, in a frame that also redraws the puddle mirror | 2.10 million | 1.23 million |
+| A village in the open country, ordinary frame | 0.53 to 0.63 million | 0.34 to 0.37 million |
+| A village, in a frame that also redraws the shadows | 0.99 to 1.08 million | 0.50 million |
 
 What changed, and why running felt like it lagged:
 
+- **Townspeople are drawn by distance** (`Crowd.draw`): full figures within 20 m, light ones further off, nobody behind the camera who cannot throw a shadow into the picture.
 - **Run and walk no longer flicker.** The stick asked for 92% tilt to run, so a thumb near the edge switched between 4.6 and 1.6 m/s. Once he runs he now keeps running until the stick is clearly back (62%).
 - **Even steps.** Each frame moved him by its own raw length. The steps are smoothed (`Pace` in `src/core/tier.js`) and the clock stays right.
 - **No heavy frame in every three.** Shadows and the mirror draw the far shapes (`src/core/passes.js`). A new model joins with `light(mesh, lightShape)` or `lighten(group, lods, make)`.
