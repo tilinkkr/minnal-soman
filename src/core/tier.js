@@ -5,7 +5,8 @@ export function detect(gl, saved) {
   const ex = gl.getExtension('WEBGL_debug_renderer_info'), gpu = tier.gpu = ex ? String(gl.getParameter(ex.UNMASKED_RENDERER_WEBGL)) : '', mem = navigator.deviceMemory || 8, cores = navigator.hardwareConcurrency || 8, touch = matchMedia('(pointer:coarse)').matches;
   let i = 0; if (touch || /Intel|Iris|Mali|Adreno|PowerVR|Apple GPU/i.test(gpu)) i = 1;
   if (mem <= 4 || cores <= 4 || /SwiftShader|Basic Render|HD Graphics|UHD Graphics|Mali-(4|T|G3|G5)|Adreno \(TM\) [2-5]\d\d|PowerVR (SGX|Rogue G)/i.test(gpu)) i = 2;
-  const q = new URLSearchParams(location.search).get('q'); if (q !== null && q !== '') i = +q; else if (saved >= 0) i = saved; tier.i = Math.max(0, Math.min(2, i | 0)); tier.lite = tier.i === 2; tier.touch = touch;
+  const q = new URLSearchParams(location.search).get('q'); if (q !== null && q !== '') i = +q; else if (saved >= 0) i = saved; try { if (+sessionStorage.low) i = 2; } catch { } // the graphics chip gave up once in this visit: come back in the lightest form
+  tier.i = Math.max(0, Math.min(2, i | 0)); tier.lite = tier.i === 2; tier.touch = touch;
   tier.small = touch && tier.i > 0 || tier.lite; // a phone's screen cannot show the 1k scans, and they are 26 MB to fetch against 2
   return tier.i;
 }

@@ -24,6 +24,10 @@ export const M = {};
 export function initMaterials() {
   M.plaster = std({ ...maps('white_plaster_rough_01'), color: 0xffffff }); M.mossy = std({ ...maps('worn_mossy_plasterwall') });
   M.tile = std({ normalMap: maps('white_plaster_rough_01').normalMap, roughness: .82, color: 0xffffff, side: THREE.DoubleSide }, 1);
+  { const was = M.tile.onBeforeCompile; M.tile.userData.key = 'under'; M.tile.onBeforeCompile = (s, r) => { was.call(M.tile, s, r); // seen from below, a roof is in the dark: the sky cannot reach it
+    s.vertexShader = 'varying vec3 vTP;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vTP=(modelMatrix*vec4(transformed,1.)).xyz;');
+    s.fragmentShader = 'varying vec3 vTP;\n' + s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      { vec3 gT=normalize(cross(dFdx(vTP),dFdy(vTP))); if(gT.y<0.) gT=-gT; if(gT.y>.3&&dot(gT,cameraPosition-vTP)<0.){ reflectedLight.indirectDiffuse*=.20; reflectedLight.indirectSpecular*=.08; reflectedLight.directDiffuse*=.7; reflectedLight.directSpecular*=.2; } }`); }; }
   M.wood = std({ ...maps('weathered_brown_planks'), color: 0xffffff }, .7); M.bark = std({ ...maps('bark_brown_02') }); M.palmBark = std({ ...maps('palm_tree_bark') });
   M.laterite = std({ ...maps('red_laterite_soil_stones'), color: 0xffffff });
   M.oxide = new THREE.MeshPhysicalMaterial({ color: 0x6b2418, roughness: .42, clearcoat: .25, clearcoatRoughness: .3, envMapIntensity: .45, vertexColors: true, normalMap: maps('white_plaster_rough_01').normalMap, normalScale: new THREE.Vector2(.25, .25) });

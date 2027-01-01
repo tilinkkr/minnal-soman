@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from 'three'; import { tier } from '../core/tier.js';
 import { fbm, smooth, lerp, clamp } from '../core/util.js';
 import { maps, wind } from './kit.js'; import { thin } from '../core/passes.js';
 
@@ -22,7 +22,7 @@ export function groundY(x, z) {
 
 export class Terrain {
   constructor(scene) {
-    const N = 190, S = 175, g = new THREE.PlaneGeometry(2, 2, N, N); g.rotateX(-Math.PI / 2); const p = g.attributes.position;
+    const N = tier.i === 2 ? 148 : 190, S = 175, g = new THREE.PlaneGeometry(2, 2, N, N); g.rotateX(-Math.PI / 2); const p = g.attributes.position;
     const w = u => S * (.30 * u + .70 * u * u * u);
     for (let i = 0; i < p.count; i++) { const x = w(p.getX(i)), z = w(p.getZ(i)); p.setXYZ(i, x, groundY(x, z), z); } g.computeVertexNormals(); g.deleteAttribute('uv');
     this.rip = { value: null }; this.ripC = { value: new THREE.Vector3(0, -66, 16) }; this.refl = { value: null }; this.reflM = { value: new THREE.Matrix4() }; this.rain = { value: 0 };
@@ -45,6 +45,7 @@ export class Terrain {
         float rd=min(abs(vW.x-roadX(vW.z)),abs(vW.x-trackX(vW.z))*1.15+.1); float e=ff(vW.xz*1.3); float n2=ff(vW.xz*.16+4.);
         float road=1.-smoothstep(1.7,2.7,rd+(e-.5)*1.5); float yard=smoothstep(5.,7.,vW.x)*(1.-smoothstep(23.,25.,vW.x))*smoothstep(9.,11.,vW.z)*(1.-smoothstep(32.,34.,vW.z));
         yard=max(yard,smoothstep(3.6,4.8,vW.x)*(1.-smoothstep(13.,14.5,vW.x))*smoothstep(-43.,-41.,vW.z)*(1.-smoothstep(-28.,-26.5,vW.z)));
+        yard=max(yard,smoothstep(22.,23.5,vW.x)*(1.-smoothstep(37.5,39.5,vW.x))*smoothstep(10.,12.,vW.z)*(1.-smoothstep(32.,34.,vW.z)));
         float mud=max(clamp(yard*(.55+e*.9),0.,1.),smoothstep(.62,.72,n2)*.8); float low=smoothstep(-.05,-.3,vW.y); mud=max(mud,low);
         vec3 cR=tx(tR,vW.xz*.34), cG=tx(tG,vW.xz*.42), cL=tx(tL,vW.xz*.36);
         cR*=vec3(1.18,.80,.60)*mix(.82,1.12,n2); cG*=mix(vec3(.62,.80,.40),vec3(.95,1.0,.55),n2); cL*=vec3(1.05,.82,.64);
@@ -73,9 +74,24 @@ export class Terrain {
         vec4 pc=uReflM*vec4(vW.x,-.25,vW.z,1.); vec3 V=normalize(cameraPosition-vW); float fr=.06+.94*pow(1.-clamp(V.y,0.,1.),3.5);
         outgoingLight=mix(outgoingLight,texture2D(uRefl,clamp(pc.xy/pc.w+w,.002,.998)).rgb,clamp(fr*1.1+.1,0.,.95));\n#include <opaque_fragment>`); };
     this.water = new THREE.Mesh(wg, wm); this.water.position.set((PADDY.x0 + PADDY.x1) / 2, -.25, (PADDY.z0 + PADDY.z1) / 2); scene.add(this.water);
-    this.ripples = new Ripples(); this.river = new THREE.Mesh(new THREE.PlaneGeometry(300, 42).rotateX(-Math.PI / 2), wm); this.river.position.set(0, -.25, RIVER.z); scene.add(this.river);
+    this.ripples = new Ripples(); this.river = new THREE.Mesh(new THREE.PlaneGeometry(300, 42).rotateX(-Math.PI / 2), riverMat(this)); this.river.position.set(0, -.25, RIVER.z); scene.add(this.river);
   }
 }
+
+// ---- running water. The flow map holds, for every metre of river, which way the water goes and how fast (r,g) and how much it foams (b): quick in the
+// middle, slow at the banks, parted and curling behind the bridge piers. The ripples are carried along it in two overlapping phases, so they never stretch.
+let noiseTex = null; export const ripples2 = () => noiseTex ??= (() => { const N = 128, d = new Uint8Array(N * N * 4), h = new Float32Array(N * N), T = 6.28318 / N; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let s = 0; for (const [a, b, p, k] of [[3, 2, 0, 1], [-2, 5, 1.7, .8], [7, -3, 4.1, .6], [5, 9, 2.3, .45], [-11, 6, 5.2, .35], [13, 11, .6, .25], [-17, 9, 3.3, .2]]) s += k * Math.sin((a * i + b * j) * T + p + .9 * Math.sin((b * i - a * j) * T)); h[j * N + i] = s; } const at = (i, j) => h[(j & N - 1) * N + (i & N - 1)]; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const o = (j * N + i) * 4; d[o] = 128 + clamp((at(i + 1, j) - at(i - 1, j)) * .5, -1, 1) * 127; d[o + 1] = 128 + clamp((at(i, j + 1) - at(i, j - 1)) * .5, -1, 1) * 127; d[o + 2] = 128 + clamp(at(i, j) / 3.2, -1, 1) * 127; d[o + 3] = 255; } const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; })();
+export function flowMap(W, H, w, h, vel) { const d = new Uint8Array(w * h * 4); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const [a, b, f] = vel((i + .5) / w * W - W / 2, (j + .5) / h * H - H / 2), o = (j * w + i) * 4; d[o] = 128 + clamp(a, -1, 1) * 127; d[o + 1] = 128 + clamp(b, -1, 1) * 127; d[o + 2] = clamp(f, 0, 1) * 255; d[o + 3] = 255; } const t = new THREE.DataTexture(d, w, h); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; }
+// GLSL: gives the ripple slope (xy) and height (z) at p, carried along the flow f.
+export const FLOW = `vec3 flowN(sampler2D t,vec2 p,vec2 f,float T,float s){ float a=fract(T), b=fract(T+.5); vec3 A=texture2D(t,(p-f*(a-.5))*s).xyz*2.-1., B=texture2D(t,(p-f*(b-.5))*s+.37).xyz*2.-1.; return mix(A,B,abs(1.-2.*a)); }\n`;
+function riverMat(T) { const PIERS = [[-2.6, -3], [-2.6, 3], [2.6, -3], [2.6, 3], [-27, -4], [-27, 4]], map = flowMap(300, 42, 256, 48, (x, z) => { const c = riverZ(x) - RIVER.z, c2 = riverZ(x + 2) - RIVER.z, u = Math.abs(z - c) / RIVER.half, k = .30 + .62 * Math.max(0, 1 - u * u); let a = k, b = k * (c2 - c) / 2, f = .35 * smooth(.62, 1.0, u); for (const [px, pz] of PIERS) { const dx = x - px, dz = z - c - pz, r2 = dx * dx + dz * dz, q = .8 / (r2 + .5); a -= q * (dx * dx - dz * dz) / (r2 + .2); b -= 2 * q * dx * dz / (r2 + .2); if (dx > 0) { const w = Math.exp(-Math.abs(dz) / (.35 + dx * .12)) * Math.exp(-dx / 6); f += .9 * w; b += Math.sin(dx * 2.2) * .35 * w; } f += .7 * Math.exp(-r2 * 1.6); } return [a, b, f]; });
+  const m = new THREE.MeshStandardMaterial({ color: 0x24301f, roughness: .07 }); m.onBeforeCompile = s => { Object.assign(s.uniforms, { uRefl: T.refl, uReflM: T.reflM, uT: wind.uTime, uRip: T.rip, uRipC: T.ripC, tFlow: { value: map }, tRp: { value: ripples2() } });
+    s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vW=(modelMatrix*vec4(position,1.)).xyz;');
+    s.fragmentShader = 'varying vec3 vW; uniform sampler2D uRefl,uRip,tFlow,tRp; uniform mat4 uReflM; uniform float uT; uniform vec3 uRipC; vec3 fl; float foam;\n' + FLOW + s.fragmentShader.replace('#include <map_fragment>', `vec3 fm=texture2D(tFlow,(vW.xz-vec2(0.,${RIVER.z.toFixed(1)}))/vec2(300.,42.)+.5).xyz; vec2 fv=(fm.xy*2.-1.)*vec2(1.,1.); fl=flowN(tRp,vW.xz,fv*3.2,uT*.42,.16)+.6*flowN(tRp,vW.zx+9.,fv.yx*2.6,uT*.55,.41); foam=smoothstep(.55,1.15,fm.z*1.1+fl.z*.45); diffuseColor.rgb=mix(diffuseColor.rgb*(1.+.35*fl.z),vec3(.62,.64,.56),foam*.8);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.07,.8,foam);')
+      .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(normalize(vec3(-fl.x*.22,1.,-fl.y*.22)),0.)).xyz);')
+      .replace('#include <opaque_fragment>', `{ vec2 w=fl.xy*.016; vec2 ru=(vW.xz-uRipC.xy)/uRipC.z+.5; vec2 ed=smoothstep(vec2(0.),vec2(.1),ru)*smoothstep(vec2(1.),vec2(.9),ru); float e=1./64.; w+=vec2(texture2D(uRip,ru+vec2(e,0.)).r-texture2D(uRip,ru-vec2(e,0.)).r,texture2D(uRip,ru+vec2(0.,e)).r-texture2D(uRip,ru-vec2(0.,e)).r)*ed.x*ed.y*.22;
+        vec4 pc=uReflM*vec4(vW.x,-.25,vW.z,1.); vec3 V=normalize(cameraPosition-vW); float fr=.06+.94*pow(1.-clamp(V.y,0.,1.),3.5); outgoingLight=mix(outgoingLight,texture2D(uRefl,clamp(pc.xy/pc.w+w,.002,.998)).rgb,clamp(fr*1.1+.06,0.,.92)*(1.-foam)); }\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'river-flow'; return m; }
 
 // A real wave equation on a 64 x 64 patch that follows the player. Each step visits every cell once: 4096 cells, no allocation.
 const RN = 64;
