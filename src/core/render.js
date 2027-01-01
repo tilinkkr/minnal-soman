@@ -172,7 +172,7 @@ export class Render {
     this.haze.scale = L.haze; this.atmo.uniforms.uSteps.value = L.fog; this.lamps.resize(L.lamps); this.gloss(i < 2); this.resize();
   }
   // Lacquer and cloth sheen are extra light loops in the shader. Weak devices drop them, and get the value back if the setting is raised.
-  gloss(on) { const seen = new Set(); this.scene.traverse(o => { for (const m of o.material ? Array.isArray(o.material) ? o.material : [o.material] : []) { if (!m.isMeshPhysicalMaterial || seen.has(m)) continue; seen.add(m); const k = m.userData.gloss ??= [m.clearcoat, m.sheen, m.transmission, m.iridescence]; [m.clearcoat, m.sheen, m.transmission, m.iridescence] = on ? k : [0, 0, 0, 0]; m.needsUpdate = true; } }); }
+  gloss(on, root = this.scene) { const seen = new Set(); root.traverse(o => { for (const m of o.material ? Array.isArray(o.material) ? o.material : [o.material] : []) { if (!m.isMeshPhysicalMaterial || seen.has(m)) continue; seen.add(m); const k = m.userData.gloss ??= [m.clearcoat, m.sheen, m.transmission, m.iridescence]; [m.clearcoat, m.sheen, m.transmission, m.iridescence] = on ? k : [0, 0, 0, 0]; m.needsUpdate = true; } }); }
   // Two sizes. The screen gets its own pixels, as far as an eye can tell them apart; the world is drawn on `px` million of them and brought up in the
   // last pass. So buttons of light, edges and grain stay crisp while the heavy part of the work is whatever this device can carry.
   resize() {
@@ -180,15 +180,20 @@ export class Render {
     this.renderer.setPixelRatio(out); this.renderer.setSize(w, h, false); (this.inner ??= new THREE.Vector2()).set(Math.round(w * s), Math.round(h * s)); this.composer.setPixelRatio(1); this.composer.setSize(this.inner.x, this.inner.y);
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); const g = this.grade.uniforms; this.renderer.getDrawingBufferSize(g.uPx.value); g.uSrc.value.copy(this.inner); g.uSharp.value = .28 + .5 * Math.min(1, out / s - 1); this.dof.uniforms.uPx.value.copy(this.inner); this.atmo.uniforms.uNF.value.set(this.camera.near, this.camera.far);
   }
-  // Everything the story will need goes to the graphics chip while the loading screen is up. Otherwise each new street, face or shader stops
-  // the picture for a moment the first time it comes into view, which is mostly while running.
-  async warm() {
-    const r = this.renderer, S = this.scene, was = []; const into = on => r.setRenderTarget(on ? this.ao.beautyRenderTarget : null);
-    into(true); const ready = r.compileAsync(S, this.camera); into(false); await Promise.race([ready, new Promise(f => setTimeout(f, 8000))]);
-    S.traverse(o => { if (o.isLight) return; was.push(o, o.visible, o.frustumCulled); o.visible = true; o.frustumCulled = false; }); const c = this.camera.layers.mask, k = r.info.render.frame; this.camera.layers.enableAll();
-    try { r.shadowMap.needsUpdate = true; into(true); r.setScissorTest(true); r.setScissor(0, 0, 2, 2); this.ao.beautyRenderTarget.scissorTest = true; this.ao.beautyRenderTarget.scissor.set(0, 0, 2, 2); into(true); r.render(S, this.camera); }
-    finally { this.ao.beautyRenderTarget.scissorTest = false; r.setScissorTest(false); into(false); this.camera.layers.mask = c; for (let i = 0; i < was.length; i += 3) { was[i].visible = was[i + 1]; was[i].frustumCulled = was[i + 2]; } }
-  }
+  // ---- getting things to the graphics chip. A shader or a shape that comes into view for the first time stops the picture for a moment, so
+  // what the first scene shows is made ready behind the loading screen, and all the rest afterwards, a little in each frame (parts.js).
+  // One of each kind: two things with the same material and the same make share one shader.
+  kinds(list) { const had = this.had ??= new Set(), out = []; for (const o of list) { if (!o.material || !(o.isMesh || o.isPoints || o.isLine || o.isSprite)) continue; const t = `${o.isSkinnedMesh ? 's' : ''}${o.isInstancedMesh ? o.instanceColor ? 'c' : 'i' : ''}${o.receiveShadow ? 'r' : ''}${o.geometry?.morphAttributes?.position ? 'm' : ''}`; let fresh = false; for (const m of Array.isArray(o.material) ? o.material : [o.material]) { const k = m.id + t; if (!had.has(k)) { had.add(k); fresh = true; } } if (fresh) out.push(o); } return out; }
+  compile(list) { const r = this.renderer, t = r.getRenderTarget(); r.setRenderTarget(this.ao.beautyRenderTarget); try { return r.compileAsync({ traverse: f => list.forEach(f), traverseVisible() { } }, this.camera, this.scene); } finally { r.setRenderTarget(t); } }
+  // Everything that is in view now. tell(k): how many of its shaders are ready, 0 to 1.
+  async warm(tell) { const L = []; this.scene.traverseVisible(o => L.push(o)); const ready = this.compile(this.kinds(L)), P = this.renderer.info.programs, look = setInterval(() => tell?.(P.length ? P.filter(p => p.isReady()).length / P.length : 0), 120); await Promise.race([ready, new Promise(f => setTimeout(f, 8000))]); clearInterval(look); }
+  // Draws these things into four points nobody sees, so that their shapes and pictures are on the chip. Only they are drawn (layer 31), with the lights that burn now.
+  send(list) { const r = this.renderer, S = this.scene, T = this.ao.beautyRenderTarget, cam = this.camera, lit = [], was = [], open = new Map(), old = r.getRenderTarget(), auto = r.shadowMap.autoUpdate, need = r.shadowMap.needsUpdate, mask = cam.layers.mask;
+    S.traverseVisible(o => { if (o.isLight) { lit.push(o, o.layers.mask); } }); for (let i = 0; i < lit.length; i += 2) lit[i].layers.enable(31);
+    for (const o of list) { was.push(o, o.layers.mask, o.frustumCulled); o.layers.set(31); o.frustumCulled = false; for (let p = o; p && p !== S; p = p.parent) if (!open.has(p)) { open.set(p, p.visible); p.visible = true; } }
+    cam.layers.set(31); r.shadowMap.autoUpdate = r.shadowMap.needsUpdate = false;
+    try { T.scissorTest = true; T.scissor.set(0, 0, 2, 2); r.setRenderTarget(T); r.render(S, cam); }
+    finally { T.scissorTest = false; r.setRenderTarget(old); cam.layers.mask = mask; r.shadowMap.autoUpdate = auto; r.shadowMap.needsUpdate = need; for (let i = 0; i < was.length; i += 3) { was[i].layers.mask = was[i + 1]; was[i].frustumCulled = was[i + 2]; } for (const [p, v] of open) p.visible = v; for (let i = 0; i < lit.length; i += 2) lit[i].layers.mask = lit[i + 1]; } }
   // Times a few whole frames behind the loading screen, at two sizes, and works out how many pixels this device draws in time. So the first street already
   // has the right sharpness, instead of starting wrong and being corrected in view.
   probe() {

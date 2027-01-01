@@ -49,7 +49,8 @@ What changed, and why running felt like it lagged:
 - **Run and walk no longer flicker.** The stick asked for 92% tilt to run, so a thumb near the edge switched between 4.6 and 1.6 m/s. Once he runs he now keeps running until the stick is clearly back (62%).
 - **Even steps.** Each frame moved him by its own raw length. The steps are smoothed (`Pace` in `src/core/tier.js`) and the clock stays right.
 - **No heavy frame in every three.** Shadows and the mirror draw the far shapes (`src/core/passes.js`). A new model joins with `light(mesh, lightShape)` or `lighten(group, lods, make)`.
-- **Nothing is prepared while playing.** Shaders, shapes and pictures go to the graphics chip behind the loading screen (`Render.warm`).
+- **Loading in two stages.** Behind the loading screen only what the title shows is prepared (`Render.warm`). The rest follows while playing, a few thousandths of a second in a frame (`src/core/parts.js`): first all shaders, then the townspeople, then shapes and pictures. A scene asked for before that is done is prepared behind the loading bar first (`settle` in `main.js`). `G.partLog` holds the slowest steps.
+- **People are sculpted in background threads** (`src/actors/studio.js`, `sculptor.js`). Each slow step's result is recorded on a tape and replayed by the game (`tape.js`); without threads the game does the work itself.
 - 120 Hz phones draw every second frame, to stay cool.
 - **Sculpting skips the parts that cannot reach.** Same shapes to the last digit in half the time (`src/actors/sculpt.js`).
 
@@ -81,7 +82,7 @@ Measured on the same computer without a graphics card, both at the same number o
 
 Each frame does one pass over the people, vehicles and lamps nearby, and walls are looked up in a grid, so twice as much costs twice as much and never four times. Passes over the picture cost the same per pixel. The governor keeps two arrays of 48 numbers, however long the game runs.
 
-For anything new: give it a light shape (`light`, `lighten` in `src/core/passes.js`), put surfaces that read the mirror on layer 1, build it before `R.warm()`, take counts from `tier.i` (what is built) or `G.qi` (what runs), and use `maps(name)` for textures so phones get the packed ones. A new picture in `public/textures` needs `tools/pack/pack.mjs` and a line in `SETS` in `src/world/kit.js`.
+For anything new: give it a light shape (`light`, `lighten` in `src/core/passes.js`), put surfaces that read the mirror on layer 1, build it before the game starts so that `src/core/parts.js` prepares it, take counts from `tier.i` (what is built) or `G.qi` (what runs), and use `maps(name)` for textures so phones get the packed ones. A new picture in `public/textures` needs `tools/pack/pack.mjs` and a line in `SETS` in `src/world/kit.js`.
 
 ## How it is done
 

@@ -11,7 +11,8 @@ const hangT = z => (z - mid) / ((HANG.z0 - HANG.z1) / 2);
 export const hang = { t: 0, load: 0, z: -66, amp: 0 };
 export const hangY = z => { const t = hangT(z), e = 1 - smooth(.80, 1, Math.abs(t)); return .12 + .95 * e - .42 * (1 - t * t) * e + e * (.022 * Math.sin(hang.t * 1.7 + z * .5) + hang.amp * .05 * Math.sin(hang.t * 7.5 - z * .9) - hang.load * .12 * Math.exp(-(((z - hang.z) / 2.2) ** 2))); };
 export const onHang = (x, z) => Math.abs(x - HANG.x) < HANG.w + .1 && z < HANG.z0 && z > HANG.z1, onSpan = (x, z) => Math.abs(x) < SPAN.w && z < SPAN.z0 && z > SPAN.z1;
-const inStreet = (x, z) => Math.abs(z - CROSS.z) < CROSS.half || (Math.abs(x) < MAIN.half && z > MAIN.z0);
+// The street ends with the town. Past its last metre the country road takes over, which climbs.
+const inStreet = (x, z) => (Math.abs(z - CROSS.z) < CROSS.half && Math.abs(x) < CROSS.x) || (Math.abs(x) < MAIN.half && z > MAIN.z0);
 export function townFloor(x, z) { // null when the point is not on anything built
   if (z > -55) return null; if (onSpan(x, z)) return deckY(z) + (Math.abs(x) > 3.75 ? .12 : 0); if (onHang(x, z)) return hangY(z); if (z > MAIN.z1 || z < -172) return null;
   if (Math.abs(x) < ICE.w / 2 && Math.abs(z - ICE.z) < ICE.d / 2) return .16; if (inStreet(x, z)) return .115; const main = Math.abs(x) < MAIN.walk && z > MAIN.z0, cross = Math.abs(z - CROSS.z) < CROSS.walk && Math.abs(x) < CROSS.x; return main || cross ? .24 : shopFloor(x, z); }
