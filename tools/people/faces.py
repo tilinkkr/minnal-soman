@@ -1,5 +1,5 @@
 # The fifteen people, each matched to a concept sheet by eye. python faces.py joy,biji 0,35,80 renders those angles to out/.
-import time; t0=time.time()
+import sys,time; t0=time.time()
 from person import *
 X='expression/units/caucasian/'; np_=np.array
 def lr(n,w): return {n.replace('@','r'):w,n.replace('@','l'):w}
@@ -49,6 +49,15 @@ P={
 'sasi':dict(m=('male',56,.45,.28),t=J_(SMILE(1.05,.6),{'head/head-fat-decr':.6,'head/head-oval':.3,'nose/nose-scale-horiz-incr':.4}),skin=OM,tone='#a06f4e',hair='#3a332e',stub=.7,mous=(.31,.01,1.0),ml=.10,browp=(0,0,1.0),hl=[.22,.28,.38,.38,.2,0,0,0,0,0,0,0],st=mop(.5,.14,.4,1.1,.45,.25,.11,.2,.9,.3),n=560,grey=.35,under=.7),
 'kurian':dict(m=('male',49,.5,.74),t=J_(STERN(.55),{'head/head-round':.45,'head/head-fat-incr':1.05,'neck/neck-scale-horiz-incr':.6,'neck/neck-double-incr':.4,'nose/nose-scale-horiz-incr':.45}),skin=MM,tone='#b9875f',hair=BLK,stub=.6,mous=(.32,.02,1.45),ml=.105,browp=(0,0,1.45),hl=[0,0,.04,.08]+[0]*8,st=swept(.4,.95,.12,.85,.24,.13,.07,.22,.05,.8,.16),n=1100,K=8,cl=11,ti=.85),
 'meenakshi':dict(m=('female',11,.45,.42),t=J_(SMILE(.4,0),{'head/head-round':.4},lr('eyes/@-eye-scale-incr',.4)),skin=F_,tone='#b9835f',hair=BLK,lip='#a8705e',browp=(.01,-.05,.7),hl=low(-.12),st=tied([(-.60,7.72,.28),(.60,7.72,.28)],True,.04),n=1000,braid=True,orbit=.4),
+# The story's own people who have no drawing: no fit file, shaped by these words alone.
+'amma':dict(m=('female',56,.45,.50),t=J_(SMILE(.6,0),{'head/head-oval':.3,'cheek/l-cheek-volume-incr':.2,'cheek/r-cheek-volume-incr':.2}),skin='skin_middleage_caucasian_female.jpg',tone='#a5745a',hair='#2a2421',lip='#8f564a',browp=(0,0,.7),hl=low(-.12),st=tied([(0,8.20,-.50)],True,.06),n=1000,bun=True,grey=.07,under=.4,orbit=.3),
+'meera':dict(m=('female',22,.45,.42),t=J_(SMILE(.55,0),{'head/head-oval':.35,'nose/nose-scale-horiz-decr':.15},lr('eyes/@-eye-scale-incr',.2)),skin=F_,tone='#b9835f',hair=BLK,lip='#a55f54',browp=(0,0,.85),hl=low(-.10),st=tied([(0,7.95,-.52)],True,.06),n=1000,orbit=.35),
+'shaji':dict(m=('male',27,.5,.58),t=J_(SMILE(.5,0),{'head/head-round':.3,'nose/nose-scale-horiz-incr':.35}),skin=M,tone='#94644a',hair=BLK,stub=.7,mous=(.30,0,1.0),ml=.085,browp=(0,0,1.1),hl=low(-.06),st=mop(.95,.40,1.5,1.6,.2,.2,.14,.1,.6),n=900,cl=9,ti=.9,K=10),
+'unni':dict(m=('male',19,.45,.38),t=J_(SMILE(.55,0),{'head/head-oval':.3,'nose/nose-point-width-incr':.2},lr('eyes/@-eye-scale-incr',.15)),skin=M,tone='#b07b5b',hair=BLK,stub=.1,browp=(0,0,.95),hl=low(-.08),st=mop(1.0,.26,.5,.9,.24,.35,.13,.2,.85),n=900,cl=9,ti=.85,K=9),
+'vasu':dict(mk=1,m=('male',37,.72,.66),t=J_(STERN(.9),{'head/head-square':.4,'chin/chin-width-incr':.4,'nose/nose-scale-horiz-incr':.5,'nose/nose-hump-incr':.25}),skin=MM,tone='#875a44',hair=BLK,stub=1.1,mous=(.34,.01,1.6),ml=.13,browp=(0,0,1.5),hl=[0,0,.05,.08]+[0]*8,st=swept(.25,.95,.12,.6,.2,.12,.05,.2,.05,.8,.14),n=1100,K=8,cl=11,ti=.85),
+'goona':dict(m=('male',26,.55,.36),t=J_(STERN(.7),{'head/head-oval':.3,'head/head-fat-decr':.4,'nose/nose-hump-incr':.3}),skin=M,tone='#99694f',hair=BLK,stub=.9,mous=(.27,.01,.7),ml=.055,browp=(0,0,1.15),hl=low(-.06),st=mop(.9,.30,.8,1.1,.24,.3,.14,.3,.7),n=900,cl=9,ti=.85,K=9),
+'goonb':dict(m=('male',33,.70,.60),t=J_(STERN(.8),{'head/head-rectangular':.35,'nose/nose-scale-horiz-incr':.4,'nose/nose-scale-vert-incr':.2}),skin=M,tone='#a77659',hair=BLK,stub=1.3,mous=(.31,.02,1.0),ml=.07,beard=(.07,1500),browp=(0,0,1.25),hl=[.02,.04,.08,.08]+[0]*8,st=swept(.2,.6,.5,.45,.14,.16,.1,.3,.1,1,.13),n=1000,K=8,cl=10,ti=.85),
+'contractor':dict(m=('male',48,.45,.74),t=J_(STERN(.45),{'head/head-round':.4,'head/head-fat-incr':.8,'neck/neck-double-incr':.4,'nose/nose-scale-horiz-incr':.35}),skin=MM,tone='#ab7a5c',hair=BLK,stub=.3,mous=(.30,.01,.8),ml=.06,browp=(0,0,1.1),hl=[.10,.14,.18,.16]+[0]*8,st=swept(.3,1.0,.08,.8,.22,.08,.03,.1,.04,.7,.14),n=1100,K=8,cl=11,ti=.85),
 }
 def cards_along(C,pts,rad,n,r,wid,seg=None):
     """a lock of hair: cards laid round a centre line"""

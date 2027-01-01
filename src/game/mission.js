@@ -1,11 +1,10 @@
 // The mission engine. A mission is a plain async function (src/story/missions.js) that asks for one thing after another: play a scene,
 // go there, hold this, win that fight. Each request waits on the game's own clock, so a pause stops it, and losing or leaving ends it cleanly.
 import * as THREE from 'three';
-import { clamp, damp, smooth } from '../core/util.js'; import { MOVES, impactAt } from '../motion/strike.js'; import { VILLAGERS } from '../actors/villagers.js'; import { vehicleDetail } from '../world/vehicles.js';
+import { clamp, damp, smooth } from '../core/util.js'; import { MOVES, impactAt } from '../motion/strike.js'; import { vehicleDetail } from '../world/vehicles.js';
 import { RING, place, at, road, holds, inHole } from '../world/naadu.js'; import { KIND, VB } from '../world/gramam.js';
 const v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), PI = Math.PI, STOP = Symbol('stop'), hyp = Math.hypot; class Lost extends Error { }
-// Who plays whom. Some of the people are still being made; until they are here somebody who looks the part stands in.
-const PART = { sasi: 'suku', kurian: 'varkey', sajan: 'gopalan', vasuchettan: 'sharafu', saraswathi: 'sumathi', meenakshi: 'sathi' };
+// What each of them is called on the screen.
 const NAME = { soman: 'സോമൻ', amma: 'അമ്മ', meera: 'മീര', unni: 'ഉണ്ണി', vasu: 'വാസു', ga: 'ഗുണ്ട', gb: 'ഗുണ്ട', con: 'കോൺട്രാക്ടർ', gopalan: 'ഗോപാലൻ', vasuchettan: 'വാസുച്ചേട്ടൻ', josemon: 'ജോസ്‌മോൻ', dasan: 'ദാസൻ', conductor: 'കണ്ടക്ടർ', biji: 'ബിജി', suresh: 'സുരേഷ്', sasi: 'ശശി', saraswathi: 'സരസ്വതി അമ്മൂമ്മ', kurian: 'കുര്യൻ', sajan: 'കോൺസ്റ്റബിൾ സാജൻ', varkey: 'വർക്കി അപ്പച്ചൻ', pappachan: 'പപ്പച്ചൻ', kattappan: 'കട്ടപ്പൻ', bindu: 'ബിന്ദു ടീച്ചർ', narayanan: 'നാരായണൻ', sathi: 'സതി ചേച്ചി', sumathi: 'സുമതി അമ്മ', aneesha: 'അനീഷ', thankappan: 'തങ്കപ്പൻ' };
 
 // Two men in one: the plain shirt he walks about in, and the suit. The new one stands exactly where the old one stood.
@@ -37,7 +36,7 @@ export class Mission {
   mood(n, sec = 2) { this.sky = n; this.G.R.setMood(n, sec); }
 
   // ---- people
-  async call(keys) { const G = this.G, own = { amma: G.amma, unni: G.unni, meera: G.meera, vasu: G.vasu, ga: G.ga, gb: G.gb, con: G.con, rag: G.rag }, f = []; for (const k of keys) { if (own[k]) { this.C[k] = own[k]; continue; } const p = k in VILLAGERS ? k : PART[k]; f.push([k, p]); } await Promise.race([G.folk.call(f.map(q => q[1])), new Promise(r => setTimeout(r, 20000))]); for (const [k, p] of f) this.C[k] = G.folk.by[p] || G.chettan; }
+  async call(keys) { const G = this.G, own = { amma: G.amma, unni: G.unni, meera: G.meera, vasu: G.vasu, ga: G.ga, gb: G.gb, con: G.con, rag: G.rag }, f = []; for (const k of keys) { if (own[k]) { this.C[k] = own[k]; continue; } f.push([k, k]); } await Promise.race([G.folk.call(f.map(q => q[1])), new Promise(r => setTimeout(r, 20000))]); for (const [k, p] of f) this.C[k] = G.folk.by[p] || G.chettan; }
   // Put somebody somewhere, looking at a point, a person or along an angle.
   put(k, [x, z], to = G0(this.G)) { const G = this.G, c = this.C[k]; c.rag.on = false; c.stay = false; c.getUp = 1; c.on = true; c.show(true); c.mode = 'stand'; c.combat = 0; c.path = null; const p = to.pos || to, yaw = typeof p === 'number' ? p : Array.isArray(p) ? Math.atan2(p[0] - x, p[1] - z) : Math.atan2(p.x - x, p.z - z); c.place(x, G.floor(x, z), z, yaw); c.over = null; if (c.pose) G.folk.ease(c); c.look = to.pos ? to : null; return c; }
   hero([x, z], to) { const G = this.G, h = G.hero, p = to?.pos || to, yaw = p === undefined ? h.yaw : typeof p === 'number' ? p : Array.isArray(p) ? Math.atan2(p[0] - x, p[1] - z) : Math.atan2(p.x - x, p.z - z); h.place(x, G.floor(x, z), z, yaw); G.in.yaw = yaw; return h; }

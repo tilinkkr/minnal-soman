@@ -4,6 +4,8 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 
 ## Unreleased
 
+- New people play the story: Soman is Joy, in costume Idival Joy; Raghavan is Divakaran, and Kanal Divakaran once the lightning has him; the tea man is Vasu Chettan. Names and voices in the story are unchanged. The old looks are gone
+- Amma, Meera, Shaji, Unni, Vasu and the contractor with his men have faces made in Blender; the townspeople, Karate Biji and Josemon appear as themselves in the missions
 - Fixed: leaving the ghat road while it was still loading left the screen black
 - Film names replaced with our own: Joy the tailor and Idival Joy (green and gold, a sun crest), Divakaran and Kanal Divakaran (ash grey, ember-red lightning), Karate Biji; boards and vehicles now say Nellikkavu
 - Running no longer stutters: the stick holds the run, movement steps are evened out, and shadows and puddle mirrors cost about half as much.
