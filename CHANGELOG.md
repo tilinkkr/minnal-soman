@@ -2,15 +2,19 @@
 
 Version numbers: `0.chapter.fix`. The middle number goes up with each finished chapter, the last with each smaller update. Every version is a git tag, so any of them can be opened again.
 
-## Next
+## Unreleased
 
 - Sixteen new 3D characters from the concept sheets, and a page to look at them: `/cast.html`
+- Their faces are made in Blender on a realistic human base: real skin, grown hair, brows, moustaches and beards, each matched to its drawing (`tools/people`)
 - Ten of them now stand in the town and look at you when you come near (seven on medium quality, three on low)
 - Everyone looks more real up close: creased and woven cloth, stains and dusty hems, bevelled and lacquered hard things, a soft hairline, lashes, wet eyes, stubble, and faces that differ more from each other
 - Eyes, brows and heads move a little all the time, and people rest their weight on one leg
 - In close shots of a conversation the background goes out of focus, and dust floats in the sunlight (high and medium quality)
 - Shirt collars no longer have torn edges
 - Fixed a small dark mark on the back of everyone's neck
+- Ten vehicles remodelled from the drawn model sheets: bus, auto, Ambassador, police jeep, scooter and bicycle have new looks; the Bullet, the hatchback, the goods carrier and the truck are new
+- All but the bus can be driven
+- `vehicles.html` shows any vehicle on its own; notes in `docs/vehicles.md`
 
 ## 0.2.1 (2027-01-01)
 
