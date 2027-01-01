@@ -11,6 +11,7 @@
     "test:motion": "node tools/test-motion.mjs",
     "test:game": "node tools/test-game.mjs",
     "test:play": "node tools/test-play.mjs",
+    "test:all": "node tools/check/run.mjs",
     "voices": "node tools/voices.mjs",
     "voices2": "node tools/voices2.mjs"
   },
