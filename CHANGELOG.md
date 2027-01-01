@@ -4,6 +4,9 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 
 ## Unreleased
 
+- Garage east of the town (`docs/garage.md`): seven vehicles to rent or buy with Minnal points, a turntable to look at them, and a free timed test drive on the ring road
+- Bicycles and scooters stay free; the other parked vehicles need to be rented or bought, except during a mission, which lends them
+- Minnal points for games (`G.points.award`): full for the first three results a day, a third after that
 - Open country: five new panchayats round Nellikkavu, joined by a ring road, with their own shops, homes, people and traffic
 - The little map now shows the whole country round Soman, his real position and the way to the goal; a tap (or M) opens the full map, where a tap sets a flag to follow
 - "നാട് ചുറ്റാം" on the title opens the country without the story
