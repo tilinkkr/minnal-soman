@@ -8,6 +8,9 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 - A typical phone downloads 4 MB of textures and skies instead of 26, and loading is about a quarter shorter.
 - Lighter map on medium and low: town roofs, distant forest, palms, hedges, crowds and far vehicles.
 - Fixed: wet streets and the courtyard floor caused a graphics error on every mirror frame. A font that fails to load no longer stops the game.
+- Garage east of the town (`docs/garage.md`): seven vehicles to rent or buy with Minnal points, a turntable to look at them, and a free timed test drive on the ring road
+- Bicycles and scooters stay free; the other parked vehicles need to be rented or bought, except during a mission, which lends them
+- Minnal points for games (`G.points.award`): full for the first three results a day, a third after that
 - Open country: five new panchayats round Nellikkavu, joined by a ring road, with their own shops, homes, people and traffic
 - The little map now shows the whole country round Soman, his real position and the way to the goal; a tap (or M) opens the full map with every mission, play area, vehicle, bus and shop on it, and a key to hide or show each kind
 - A tap on the full map sets a pin. The gold line leads there by road, with the next turn, the distance and the time beside the little map; the pin also works during a mission, with a blue line
