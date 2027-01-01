@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { clamp, lerp, damp, smooth, angDamp } from '../core/util.js';
 import { A, sA, cA, L1, L2, J, buildBones } from '../actors/skeleton.js';
-import { Gait } from './gait.js'; import { Legs, twoBone, frame } from './legs.js'; import { Torso } from './torso.js'; import { Air } from './air.js'; import { solveArm } from './arm.js'; import { Inertial, quintic } from './inertial.js'; import { Crit, Osc } from './springs.js'; import { MOVES, chain, fistPath, lengthOf, impactAt } from './strike.js'; import { Flinch, Ragdoll, PT } from './ragdoll.js';
+import { Gait, stanceKnee, load } from './gait.js'; import { PLAIN } from './style.js'; import { Legs, twoBone, frame } from './legs.js'; import { Torso } from './torso.js'; import { Air } from './air.js'; import { solveArm } from './arm.js'; import { Inertial, quintic } from './inertial.js'; import { Crit, Osc } from './springs.js'; import { MOVES, chain, fistPath, lengthOf, impactAt } from './strike.js'; import { Flinch, Ragdoll, PT } from './ragdoll.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), sub = (a, b) => V(J[b][0] - J[a][0], J[b][1] - J[a][1], J[b][2] - J[a][2]), DN = V(0, -1, 0), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 // Exact rest vectors, so solved ankles and wrists land on target to the millimetre.
 const LEG = ['L', 'R'].map(s => { const a = sub('thigh' + s, 'shin' + s), b = sub('shin' + s, 'foot' + s); return { a: a.length(), b: b.length(), qa: Q().setFromUnitVectors(a.clone().normalize(), DN), qb: Q().setFromUnitVectors(b.clone().normalize(), DN), off: sub('hips', 'thigh' + s) }; });
@@ -19,7 +19,7 @@ export class Rig {
     const s = buildBones(); this.bones = s.bones; this.root = s.root; this.body = s.body; this.boneList = s.list; this.floor = floor;
     this.t = Math.random() * 10; this.yaw = 0; this.mode = 'stand'; this.seat = .62; this.over = null; this.talk = 0; this.tk = 0; this.look = null; this.lx = this.ly = 0;
     this.careful = 0; this.combat = 0; this.cw = 0; this.crouch = 0; this.hold = 0; this.legT = null; this.vel = V(); this.speed = 0; this.prev = V(); this.fresh = true;
-    this.gait = new Gait(); this.legs = new Legs((x, z) => this.floor(x, z)); this.torso = new Torso(); this.air = new Air(); this.flinch = new Flinch(); this.rag = new Ragdoll((x, z) => this.floor(x, z));
+    this.style = PLAIN; this.ride = 0; this.hx = new Crit(9); this.gait = new Gait(); this.legs = new Legs((x, z) => this.floor(x, z)); this.torso = new Torso(); this.air = new Air(); this.flinch = new Flinch(); this.rag = new Ragdoll((x, z) => this.floor(x, z));
     this.inU = new Inertial(UPPER.map(n => this.bones[n])); this.inL = new Inertial(LOWER.map(n => this.bones[n])); this.hy = new Crit(20, .93); this.hipOff = null; this.hand = [0, 1].map(() => ({ f: null, w: 0, want: 0, p: V(), err: 0, dir: null, F: V(), P: V() })); this.atk = null; this.getUp = 1; this.stance = { wide: .008, stagger: .02 }; this.lean = { roll: 0, pitch: 0 }; this.slope = 0; this.asleep = false; this.wantY = 0; this.lastOver = null; this.lastMode = 'stand'; this.gw = 0; this.bq = Q();
     // Flight: v is the real velocity; fist, curl, limp and hold are what the body is being asked to do (0 or 1), k* how far it has got.
     this.fly = { v: V(), pv: V(), a: V(), fist: 0, curl: 0, limp: 0, hold: 0, spinT: 0, spinS: 1, spin: 0, ta: new Osc(.62, .52), pitch: new Crit(9), roll: new Crit(8), kf: 0, kc: 0, kl: 0, kh: 0, fast: 0, brake: 0 };
@@ -61,7 +61,7 @@ export class Rig {
     const along = Math.atan2(Math.max(vf, .1), v.y), pitch = F.pitch.to(lerp(clamp(vf * .035 + af * .006, -.45, .55), clamp(along, .15, 2.5), F.fast) * (1 - .8 * F.kh), dt, 11), roll = F.roll.to(clamp(-vs * .034 - F.ls * .008, -.75, .75) * (1 - .7 * F.kh), dt, 9); if (F.spinT > 0) { F.spinT -= dt; F.spin += dt / .46 * 6.28319 * F.spinS; if (F.spinT <= 0) F.spin = 0; }
     const sp1 = F.spinT > 0 ? 6.28319 * F.spinS * smooth(0, 1, Math.abs(F.spin) / 6.28319) : 0, tum = F.ta.to(0, dt); F.tilt = pitch + tum; this.body.rotation.set(F.tilt, 0, roll); this.body.quaternion.multiply(q1.setFromAxisAngle(v2.set(0, 1, 0), sp1)); v3.set(0, this.seat, 0).applyQuaternion(this.body.quaternion); this.body.position.set(-v3.x, this.seat - v3.y, -v3.z); }
   updateRig(dt) {
-    this.t += dt; const root = this.root, p = root.position, B = this.bones; if (this.asleep) return;
+    this.t += dt; this.dt = dt; this.legs.toe = this.style.toe * (1 - this.cw); const root = this.root, p = root.position, B = this.bones; if (this.asleep) return;
     if (this.rag.on) return this.ragdoll(dt);
     // Velocity comes from what the body really did, so paths, player input and motion warps all animate alike.
     v1.subVectors(p, this.prev).divideScalar(dt); const fly = this.mode === 'fly'; if (this.fresh || !fly && Math.hypot(p.x - this.prev.x, p.z - this.prev.z) > .9) { this.fresh = true; v1.set(0, 0, 0); this.vel.set(0, 0, 0); this.speed = 0; this.gait.phase = 0; } this.prev.copy(p); v1.y = 0; this.vel.lerp(v1, 1 - Math.exp(-28 * dt)); this.speed = this.vel.length(); const speed = this.speed;
@@ -69,8 +69,8 @@ export class Rig {
     const yaw = root.rotation.y, stand = this.mode === 'stand', fl = this.floor(p.x, p.z); this.cw = damp(this.cw, this.combat, 9, dt); if (fly) this.flyBody(dt, yaw); { const F = this.fly; this.gw = fly ? this.cw * (1 - F.fast) * (1 - F.kf) * (1 - F.kc) * (1 - F.kl) * (F.spinT > 0 ? .2 : 1) : this.cw; }
     if (this.fresh) { this.legs.reset(p, yaw, this.stance); this.hy.set(.93); this.torso.sp = 0; this.air.state = 'ground'; }
     // 01 gait, 06 stride warp
-    const was = this.moving; this.moving = stand && speed > .14 && !this.air.up && this.air.state !== 'roll'; if (this.moving && !was) { const [l, r] = this.legs.f, s = Math.sin(yaw), c = Math.cos(yaw), d = (l.pos.x - r.pos.x) * s + (l.pos.z - r.pos.z) * c; this.gait.phase = ((d > 0 ? .5 : 0) + this.gait.g.duty) % 1; }
-    const g = this.g = this.moving ? this.gait.update(dt, speed, { careful: this.careful, combat: this.cw }) : this.gait.g;
+    const was = this.moving; this.moving = stand && speed > .14 && !this.air.up && this.air.state !== 'roll'; if (this.moving && !was) { const [l, r] = this.legs.f, s = Math.sin(yaw), c = Math.cos(yaw), d = (l.pos.x - r.pos.x) * s + (l.pos.z - r.pos.z) * c; this.gait.phase = ((d > 0 ? 0 : .5) + .45 * this.gait.g.duty) % 1; /* the foot he stands on is already half-way through its step, so the other swings at once */ }
+    const g = this.g = this.moving ? this.gait.update(dt, speed, { careful: this.careful, combat: this.cw, style: this.style, size: this.size || 1 }) : this.gait.g;
     // 07, 08, 09: wind-up, air, landing
     if (stand) this.air.update(dt, p, fl, speed > 2.2, speed); const air = this.air, legsFK = !stand || air.up || air.state === 'roll';
     const P = this.basePose(dt); air.pose(P);
@@ -93,14 +93,15 @@ export class Rig {
     const mc = this.mode !== this.lastMode; if (mc || this.over !== this.lastOver) this.inU.begin(mc ? .42 : .34); if (mc) this.inL.begin(.42); this.lastMode = this.mode; this.lastOver = this.over;
     if (this.fresh) { this.inU.ready = this.inL.ready = 0; this.inU.T = this.inL.T = 0; this.hipOff = null; } this.inU.apply(dt); this.inU.store(dt);
     // pelvis: gait bob, landing dip, crouch
-    const w = this.moving ? smooth(.15, 1.1, speed) : 0, rn = smooth(2.2, 3.8, speed), bob = -Math.cos((this.gait.phase - .145 * rn) * 12.56637) * lerp(.011, .034, rn) * w * (1 - .7 * this.careful);
-    let hy; if (stand) { hy = this.hy.to(lerp(.932 - .07 * this.cw, (g?.base ?? .9) + (g?.drop ?? 0), w), dt, 14) + bob - air.dip - this.crouch - (this.getUp < 1 ? .42 * (1 - smooth(.2, 1, this.getUp)) : 0) - (this.atk?.m.low ? .10 * this.coil : 0); if (air.state === 'roll') hy -= .28 * Math.sin(Math.min(1, air.t / .5) * Math.PI); }
-    else hy = this.hy.to(this.seat, dt, 9); B.hips.position.set(0, hy, 0);
+    const w = this.moving ? smooth(.15, 1.1, speed) : 0, rn = smooth(1.8, 2.9, speed), bob = -Math.cos((this.gait.phase - .145) * 12.56637) * .034 * rn * w * (1 - .7 * this.careful);
+    let hy; if (stand) { hy = this.hy.to(lerp(.944 - this.style.bend * .1 - .08 * this.cw, lerp(.944, (g?.base ?? .9) + (g?.drop ?? 0), Math.max(rn, this.cw)), w), dt, 14) + bob - air.dip - this.crouch - (this.getUp < 1 ? .42 * (1 - smooth(.2, 1, this.getUp)) : 0) - (this.atk?.m.low ? .10 * this.coil : 0); if (air.state === 'roll') hy -= .28 * Math.sin(Math.min(1, air.t / .5) * Math.PI); }
+    else hy = this.hy.to(this.seat, dt, 9); // The pelvis travels over whichever foot carries the weight. Standing, it settles on one leg for a while, then on the other.
+    const sway = stand && !air.up ? (this.moving ? Math.cos((this.gait.phase - .31) * 6.28319) * lerp(.021, .008, rn) * this.style.sway * w : (this.o?.contra ? this.o.contra * .45 + Math.sin(this.t * .42) * .006 : Math.sin(this.t * .42) * .022)) * (1 - this.cw) : 0; B.hips.position.set(this.hx.to(sway, dt, this.moving ? 22 : 5), hy, 0); this.vault = this.moving ? w * (1 - rn) * (1 - this.cw) : 0;
     const spin = air.spin; if (!fly) this.body.rotation.set(spin, 0, stand && !spin ? P.roll : 0); if (spin) { this.body.position.set(0, .5 - .5 * Math.cos(spin), -.5 * Math.sin(spin)); } else if (!fly) this.body.position.set(0, 0, 0);
     if (this.hipOff) { this.hipOff.t += dt; if (this.hipOff.t >= .5) this.hipOff = null; else B.hips.position.add(v1.set(...this.hipOff.f.map(f => f(this.hipOff.t)))); }
     // 11 + 02: probe the ground, hold the planted feet, then solve the legs
     if (legsFK && !this.legT) LS.forEach((n, i) => { const k = i ? -1 : 1; B['thigh' + n].rotation.set(P['t' + n] - P.hx, 0, k * P['z' + n] - P.hz); B['shin' + n].rotation.set(P['k' + n], 0, 0); B['foot' + n].rotation.set(fly ? P['f' + n] * .62 : -(P['t' + n] + P['k' + n]) * .85 + P['f' + n], 0, 0); });
-    else { if (stand) this.legs.update(dt, { pos: p, yaw, vel: this.vel, speed, gait: this.gait, g, stance: this.cw > .5 ? { wide: .045, stagger: .15 } : this.stance, moving: this.moving }); root.updateMatrixWorld(true); this.solveLegs(stand, yaw); }
+    else { if (stand) this.legs.update(dt, { pos: p, yaw, vel: this.vel, speed, gait: this.gait, g, stance: this.cw > .5 ? { wide: .045, stagger: .15 } : this.moving ? { half: lerp(lerp(.085, .052, w), .035, rn) * this.style.width, stagger: 0 } : this.stance, moving: this.moving }); root.updateMatrixWorld(true); this.solveLegs(stand, yaw); }
     this.inL.apply(dt); this.inL.store(dt); if (fly && this.atk?.m.kick) this.kick(this.atk);
     // 12 hand IK (and the fist path of a strike, which runs through the same solver)
     this.arms(dt); this.fresh = false;
@@ -110,8 +111,11 @@ export class Rig {
   solveLegs(stand, yaw) {
     const B = this.bones, k = this.size || 1, an = this._an ??= [V(), V()], fq = this._fq ??= [Q(), Q()], hw = this._hw ??= [V(), V()];
     for (let i = 0; i < 2; i++) { if (this.legT) { this.legT[i](an[i], fq[i]); } else { this.legs.ankle(this.legs.f[i], an[i], fq[i]); if (k !== 1) an[i].y = this.pos.y + (an[i].y - this.pos.y) * k; } hw[i].copy(LEG[i].off).applyMatrix4(B.hips.matrixWorld); }
+    // Walking is vaulting: the standing leg is nearly straight and carries the pelvis over in an arc, lowest when both feet are down. So its height is read off that leg.
+    if (stand && !this.legT) { let s = 0, d = 0; if (this.vault > .01) for (let i = 0; i < 2; i++) { const q = this.gait.foot(i); if (!q.stance) continue; const m = load(q.u), kn = stanceKnee(q.u) + this.style.bend + .10 * this.careful, { a, b } = LEG[i], r = k * Math.sqrt(a * a + b * b + 2 * a * b * Math.cos(kn)), h = Math.hypot(hw[i].x - an[i].x, hw[i].z - an[i].z); s += m; d += m * (an[i].y + Math.sqrt(Math.max(.05, r * r - h * h)) - hw[i].y); }
+      if (s > 0) this.ride = this.fresh ? d / s : damp(this.ride, clamp(d / s, -.16 * k, .03 * k), 45, this.dt); const y = this.ride * this.vault; if (y) { B.hips.position.y += y / k; for (const h of hw) h.y += y; B.hips.updateWorldMatrix(false, true); } }
     if (stand) { // the pelvis sinks until both legs reach: this is also what makes the walk bob like a real one
-      let drop = 0; for (let i = 0; i < 2; i++) { const mx = (LEG[i].a + LEG[i].b) * .985 * k, h = Math.hypot(hw[i].x - an[i].x, hw[i].z - an[i].z), top = an[i].y + Math.sqrt(Math.max(.05, mx * mx - h * h)); drop = Math.max(drop, hw[i].y - top); } drop = Math.min(drop, .22 * k); if (drop > 0) { B.hips.position.y -= drop / k; for (const h of hw) h.y -= drop; B.hips.updateWorldMatrix(false, true); } this.drop = drop; }
+      let drop = 0; for (let i = 0; i < 2; i++) { const sw = this.moving && !this.legs.f[i].planted ? this.gait.foot(i).u : 0, due = sw ? smooth(.6, 1, sw) : 1; /* a leg in the air only counts as it is about to land, so the pelvis eases into the step */ const mx = (LEG[i].a + LEG[i].b) * .997 * k, h = Math.hypot(hw[i].x - an[i].x, hw[i].z - an[i].z), top = an[i].y + Math.sqrt(Math.max(.05, mx * mx - h * h)); drop = Math.max(drop, (hw[i].y - top) * due); } drop = Math.min(drop, (this.moving ? lerp(.14, .22, clamp(Math.abs(this.slope) * 4)) : this.fresh ? .22 : Math.min(.22, (this.drop || 0) / k + .7 * this.dt)) * k); if (!this.fresh) drop = Math.max(drop, damp(this.drop || 0, 0, 13, this.dt)); /* and it rises again smoothly once the foot has left */ if (drop > 0) { B.hips.position.y -= drop / k; for (const h of hw) h.y -= drop; B.hips.updateWorldMatrix(false, true); } this.drop = drop; }
     B.hips.getWorldQuaternion(qh); for (let i = 0; i < 2; i++) { const L = LEG[i], n = LS[i], fy = this.legT ? this.yaw : yaw + wrap(this.legs.f[i].yaw - yaw) * .5 + (i ? -.10 : .10); v3.set(Math.sin(fy), .12, Math.cos(fy)); const r = twoBone(hw[i], an[i], v3, L.a * k, L.b * k, v4), end = v2.copy(r.end), knee = v4;
       frame(v1.subVectors(knee, hw[i]), v3, q1).multiply(L.qa); B['thigh' + n].quaternion.copy(q2.copy(qh).invert()).multiply(q1); frame(v1.subVectors(end, knee), v3, q3).multiply(L.qb); B['shin' + n].quaternion.copy(q2.copy(q1).invert()).multiply(q3); B['foot' + n].quaternion.copy(q2.copy(q3).invert()).multiply(fq[i]); }
   }
