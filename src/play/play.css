@@ -17,4 +17,4 @@ body:has(#plend.on) #touch #pad,body:has(#plend.on) #stick,body:has(#plend.on) #
 #plquit span{display:none}#pl>#plquit{width:44px;min-height:44px;padding:0;justify-content:center;border-radius:50%}#plquit .ic{margin:0}#plhelp{left:50%;transform:translateX(-50%);justify-content:center;max-width:44vw;text-align:center}#pltools button{min-height:44px}}
 @media(orientation:portrait){#plmenu>div{grid-template-columns:1fr}#plmenu>div button{min-height:7em}#plscore b{max-width:4.6em}}
 
-body.play:not([data-play=football]) #plmsg{top:24%}body.play:not([data-play=football]) #plmsg b{font-size:clamp(1.5em,8vmin,3em);white-space:nowrap}
+body.play #plmsg{top:24%}body.play #plmsg b{font-size:clamp(1.5em,8vmin,3em);white-space:nowrap}

@@ -16,6 +16,7 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 - Ten vehicles remodelled from the drawn model sheets: bus, auto, Ambassador, police jeep, scooter and bicycle have new looks; the Bullet, the hatchback, the goods carrier and the truck are new
 - All but the bus can be driven
 - `vehicles.html` shows any vehicle on its own; notes in `docs/vehicles.md`
+- Places to play without missions, in three parts of the map: football in a harvested paddy field (kandam), village cricket, and an auditorium with chess, carrom and aadu puli attam (goats and tigers). Open them from കളിസ്ഥലം on the first screen or from their signs; notes in `docs/play-grounds.md`
 
 ## 0.2.1 (2027-01-01)
 
