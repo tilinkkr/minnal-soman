@@ -4,6 +4,10 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 
 ## Unreleased
 
+- Cut scenes are filmed by one smooth, motion-controlled camera: it glides from shot to shot, follows whoever it films, and cuts only for a jump in time or place (`docs/movement/17_scene_camera.md`)
+- Laptop, phone held sideways and phone held upright each have their own framing
+- People no longer stand inside each other, walls or vehicles in the story scenes and the mission scenes
+- `tools/cutscenes.js` plays any scene and lists collisions, hidden faces and cuts
 - New mission "കനലും ഇടിവാളും" at Deepakkavu with Joy the tailor, Idival Joy, Divakaran and Kanal Divakaran. Joy, Divakaran, Karate Biji and Josemon also stand in the town and can be talked to, and the older missions use the fuller characters
 - Every spoken line in the missions and town tasks has a voice (170 recordings, loaded one mission at a time)
 - Fixed: the hero and vehicles could pass inside the hill beside the town, and vehicles sank into the country road
