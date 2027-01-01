@@ -5,7 +5,7 @@
 //   follow: 0..1 how much it travels with the person it looks at          keep: [a]    people or points that must stay in the picture
 //   eyes: 1      through somebody's own eyes: nothing here touches it
 import * as THREE from 'three';
-import { clamp, damp, lerp, smooth } from '../core/util.js'; import { Crit } from '../motion/springs.js'; import { OFF } from '../world/churam.js';
+import { clamp, damp, lerp, smooth } from '../core/util.js'; import { Crit } from '../motion/springs.js'; import { OFF } from '../world/churam.js'; import { BUS } from '../world/ksrtc.js';
 const UP = new THREE.Vector3(0, 1, 0), V = () => new THREE.Vector3(), PI = Math.PI, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), hyp = Math.hypot, D2R = PI / 180;
 export const ARM = { reach: 9, slow: .7, fast: 2.5, top: 9, spin: 2.7, body: .40, hand: .35, leash: [.72, 1.22] };
 // One row for each kind of screen. lens: how much closer a face is taken; lift: how far up the picture the face sits, over the subtitles;
@@ -26,9 +26,10 @@ export class Cine {
   drop() { this.live = false; this.s = null; this.move = null; }
 
   // ---- is there room for the lens here?
-  free(p, skip) { const G = this.G; if (G.churam.on && G.traffic.aboard) { /* inside the bus: only the aisle, under the racks */ const x = p.x - OFF.x, y = p.y - OFF.y; if (Math.abs(x) > .44 || y > 2.62 || y < 1.5) return false; } else if (p.y < G.ground(p.x, p.z) + .12 || G.solids.inside(p.x, p.z, .16, p.y)) return false; if (G.open && p.y < 3.4 + G.ground(p.x, p.z) && (G.traffic.over(p.x, p.z, .25) || over(G.wheels, p, .2))) return false; for (const c of G.cast) { if (!c.on || c === skip || c.mode === 'fly') continue; const h = (c.mode === 'sit' ? 1.35 : 1.85) * (c.size || 1); if (p.y > c.pos.y + h || p.y < c.pos.y - .2) continue; if (hyp(p.x - c.pos.x, p.z - c.pos.z) < ARM.body - .04) return false; } return true; }
+  hull(p) { const b = this.G.churam.bus; if (!b) return false; const q = b.worldToLocal(this.h ? this.h.copy(p) : this.h = p.clone()); return Math.abs(q.x) < BUS.hw + .25 && Math.abs(q.z) < BUS.L / 2 + .25 && q.y > 0 && q.y < BUS.top + .5; } // the hill bus, however it hangs
+  free(p, skip) { const G = this.G; if (G.churam.on && G.traffic.aboard) { /* inside the bus: only the aisle, under the racks */ const x = p.x - OFF.x, y = p.y - OFF.y; if (Math.abs(x) > .44 || y > 2.62 || y < 1.5) return false; } else if (G.churam.on && this.hull(p)) return false; else if (p.y < G.ground(p.x, p.z) + .12 || G.solids.inside(p.x, p.z, .16, p.y)) return false; if (G.open && p.y < 3.4 + G.ground(p.x, p.z) && (G.traffic.over(p.x, p.z, .25) || over(G.wheels, p, .2))) return false; for (const c of G.cast) { if (!c.on || c === skip || c.mode === 'fly') continue; const h = (c.mode === 'sit' ? 1.35 : 1.85) * (c.size || 1); if (p.y > c.pos.y + h || p.y < c.pos.y - .2) continue; if (hyp(p.x - c.pos.x, p.z - c.pos.z) < ARM.body - .04) return false; } return true; }
   // A wish that already stands in a wall is the scene's own doing; only what this file adds has to keep clear.
-  allow(from, add, skip) { const q = this.c; if (!this.free(q.copy(from), skip)) return 1; for (let k = 1; k > .05; k -= .2) { let ok = true; for (const t of [.5, 1]) if (!this.free(q.copy(from).addScaledVector(add, k * t), skip)) { ok = false; break; } if (ok) return k; } return 0; }
+  allow(from, add, skip) { const q = this.c; if (!this.free(q.copy(from), skip)) return 1; for (let k = 1; k > .05; k -= .2) { let ok = true; for (const t of [.25, .5, .75, 1]) if (!this.free(q.copy(from).addScaledVector(add, k * t), skip)) { ok = false; break; } if (ok) return k; } return 0; }
 
   // ---- a new shot
   open(s, P, L, F) {

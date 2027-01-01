@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), sim = (s, d = 1 / 30) => __sim(s, d, false);
 export const STORY = ['hook', 'wake', 'eat', 'cousins', 'junction', 'lucky', 'cliff', 'strike', 'after', 'bus', 'ticket', 'kokka', 'gym', 'rain', 'swing', 'loft', 'ember', 'bridge', 'duel', 'clash', 'rise', 'fall', 'last', 'outro', 'scar'];
-export const MISSIONS = ['blackout', 'bus', 'second', 'festival', 'scar', 'chayarun', 'auto', 'ticket', 'josemon', 'basket'];
+export const MISSIONS = ['blackout', 'bus', 'second', 'festival', 'scar', 'chayarun', 'auto', 'ticket', 'josemon', 'basket', 'posters', 'sajan', 'banana', 'kanal'];
 // ---- triangles round a place, hashed in cells of half a metre
 const C = .5, key = (i, j, k) => (i + 4096) * 8192 * 1024 + (j + 512) * 8192 + k + 4096;
 const soft = o => { const m = o.material; return o.userData.soft || o.isSkinnedMesh || o.isSprite || o.isPoints || !m || m.isShaderMaterial || m.transparent || m.alphaTest > 0 || m.alphaToCoverage; };
