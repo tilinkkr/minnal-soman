@@ -23,4 +23,4 @@ const reels = {
       const e = enc[p]; if (!e) { res.statusCode = 409; return res.end(); } if (op === 'frame') { if (!e.stdin.write(b)) await new Promise(r => e.stdin.once('drain', r)); return res.end('ok'); }
       e.stdin.end(); e.on('close', c => { delete enc[p]; res.end(String(c)); }); }); },
 };
-export default { base: './', plugins: [capture, reels], server: { port: 5199, strictPort: true, watch: { ignored: ['**/captures/**', '**/reels/_raw/**', '**/reels/out/**', '**/reels/voice/**'] } }, build: { chunkSizeWarningLimit: 1500 } };
+export default { base: './', plugins: [capture, reels], server: { port: 5199, strictPort: true, watch: { ignored: ['**/captures/**', '**/reels/_raw/**', '**/reels/out/**', '**/reels/voice/**'] } }, build: { chunkSizeWarningLimit: 1500, rollupOptions: { input: ['index.html', 'cast.html'] } } };

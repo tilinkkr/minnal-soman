@@ -5,12 +5,9 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { N8AOPass } from 'n8ao';
-import { lerp } from './util.js'; import { tier, detect } from './tier.js'; import { Lamps, VLight } from './lamps.js';
+import { lerp } from './util.js'; import { tier, detect } from './tier.js'; import { Lamps, VLight } from './lamps.js'; import { softShadows } from './softshadow.js'; import { Dof } from './dof.js';
 
-// Shadows sharpen where they touch and soften with distance. The map can only answer "is it dark at this depth?", so ask twice, 1.5 m nearer the sun:
-// if it is still dark there, the thing casting the shadow is far away, and the filter opens up.
-{ const C = THREE.ShaderChunk, a = 'vec2 radius = shadowRadius * texelSize;'; if (C.shadowmap_pars_fragment.includes(a)) C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(a, `vec2 radius = shadowRadius * texelSize;
-				if ( shadowRadius > 2.0 ) { float zz = shadowCoord.z - .0095; float nearer = texture( shadowMap, vec3( shadowCoord.xy + texelSize * vec2( 5., 3. ), zz ) ) + texture( shadowMap, vec3( shadowCoord.xy - texelSize * vec2( 3., 5. ), zz ) ); radius *= mix( 2.7, .75, nearer * .5 ); }`); }
+softShadows();
 const vs = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`;
 
 // Ray-marched height fog with a drifting noise field, lit by the sun's phase function, plus
@@ -46,7 +43,7 @@ const Atmosphere = {
     gl_FragColor=vec4(max(col,vec3(0.)),1.);
   }` };
 
-const Grade = {
+export const Grade = {
   uniforms: { tDiffuse: { value: null }, uLift: { value: new THREE.Vector3() }, uGain: { value: new THREE.Vector3(1, 1, 1) }, uSat: { value: 1.08 }, uVig: { value: .34 }, uTime: { value: 0 }, uFade: { value: 1 }, uFlash: { value: 0 }, uRipple: { value: 0 }, uNight: { value: 0 }, uPx: { value: new THREE.Vector2() }, tDepth: { value: null }, uInv: { value: new THREE.Matrix4() }, uPrev: { value: new THREE.Matrix4() }, uBlur: { value: 0 }, uKeep: { value: .9 }, uDash: { value: 0 } },
   vertexShader: vs,
   fragmentShader: `uniform sampler2D tDiffuse; uniform vec3 uLift,uGain; uniform float uSat,uVig,uTime,uFade,uFlash,uRipple,uNight; uniform vec2 uPx; uniform sampler2D tDepth; uniform mat4 uInv,uPrev; uniform float uBlur,uKeep,uDash; varying vec2 vUv;
@@ -126,6 +123,7 @@ export class Render {
     Object.assign(this.ao.configuration, { aoRadius: 1.1, distanceFalloff: 1, intensity: 2.6, halfRes: true, gammaCorrection: false, transparencyAware: false });
     this.ao.setQualityMode('Low'); this.composer.addPass(this.ao); this.composer.addPass(this.plain = new Plain(this));
     this.atmo = new ShaderPass(Atmosphere); this.composer.addPass(this.atmo);
+    this.dof = new ShaderPass(Dof()); this.dof.enabled = false; this.composer.addPass(this.dof); this.ap = this.apTo = 0; this.focus = this.focusTo = 3;
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .30, .5, 1.7); this.composer.addPass(this.bloom);
     // The sun mirrored in water is hundreds of times brighter than a lamp; unclamped it would flood the frame.
     { const m = this.bloom.materialHighPassFilter; m.fragmentShader = m.fragmentShader.replace('gl_FragColor =', 'texel.rgb *= min(1., 5. / max(1e-4, max(texel.r, max(texel.g, texel.b)))); gl_FragColor ='); m.needsUpdate = true; }
@@ -144,7 +142,7 @@ export class Render {
   resize() {
     const w = Math.max(2, innerWidth), h = Math.max(2, innerHeight), dpr = Math.min(devicePixelRatio, 1.5) * this.quality;
     this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false); this.composer.setPixelRatio(dpr); this.composer.setSize(w, h); if (this.plain.enabled) this.atmo.uniforms.tDiffuse.value = this.ao.beautyRenderTarget.texture;
-    this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.grade.uniforms.uPx.value.set(w * dpr, h * dpr);
+    this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.grade.uniforms.uPx.value.set(w * dpr, h * dpr); this.dof.uniforms.uPx.value.set(w * dpr, h * dpr);
   }
   setMood(name, dur = 0) { this.moodFrom = { ...this.mood }; this.moodTo = MOODS[name]; this.moodDur = dur; this.moodT = dur ? 0 : 1; if (!dur) this.mood = { ...MOODS[name] }; this.applyMood(); }
   applyMood() {
@@ -165,6 +163,7 @@ export class Render {
     const q = 48 / this.sun.shadow.mapSize.x * 8, f = this.sun.target.position; f.set(Math.round(focus.x / q) * q, 0, Math.round(focus.z / q) * q);
     this.sun.position.copy(this.sunDir).multiplyScalar(70).add(f);
     this.blur = lerp(this.blur, this.qi === 2 ? 0 : this.blurTo, 1 - Math.exp(-7 * dt)); if (this.blur < .003) this.blur = 0; this.dash = Math.max(0, this.dash - dt * 2.4);
+    this.ap = lerp(this.ap, this.qi === 2 ? 0 : this.apTo, 1 - Math.exp(-5 * dt)); this.focus = this.cut ? this.focusTo : lerp(this.focus, this.focusTo, 1 - Math.exp(-6 * dt)); this.cut = false;
     this.fps = lerp(this.fps, 1 / Math.max(dt, .001), .04);
   }
   // At night a soft warm light rides beside the lens, as a film crew would hold one, so a face is always skin and never a silhouette.
@@ -176,6 +175,7 @@ export class Render {
     u.uInv.value.copy(c.projectionMatrixInverse).premultiply(c.matrixWorld); u.uCam.value.setFromMatrixPosition(c.matrixWorld); u.uSun.value.copy(this.sunDir); u.uTime.value = this.time;
     const s = this.sunDir.clone().multiplyScalar(400).add(u.uCam.value).applyMatrix4(c.matrixWorldInverse); const vis = s.z < 0 ? 1 : 0; s.applyMatrix4(c.projectionMatrix);
     u.uSunScreen.value.set(s.x * .5 + .5, s.y * .5 + .5, vis * Math.max(0, 1.5 - Math.max(Math.abs(s.x), Math.abs(s.y))));
+    { const D = this.dof, v = D.uniforms; D.enabled = this.ap > .02; v.tDepth.value = u.tDepth.value; v.uNF.value.set(c.near, c.far); v.uFocus.value = this.focus; v.uAp.value = this.ap; }
     this.skyU.uTime.value = this.time; const g = this.grade.uniforms; g.uTime.value = this.time % 10; g.uFade.value = this.fade; g.uFlash.value = this.flash * .12; g.uRipple.value = this.ripple;
     { const L = u.uLc.value, P = u.uLp.value, k = m0(this.mood); for (let i = 0; i < 4; i++) { const s = this.lamps.slots[i]; if (!s || !s.src || s.src === this.fill || s.src.quiet || s.l.intensity < .05) { L[i].set(0, 0, 0); continue; } P[i].copy(s.l.position); L[i].set(s.l.color.r, s.l.color.g, s.l.color.b).multiplyScalar(Math.min(40, s.l.intensity) * k); } }
     { const far = c.far, near = c.near, d = Math.max(.3, this.keep), jump = this.eyeWas.distanceToSquared(u.uCam.value) > 9; this.vp.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); g.tDepth.value = u.tDepth.value; g.uInv.value.copy(u.uInv.value); g.uPrev.value.copy(jump ? this.vp : this.was); g.uBlur.value = this.blur; g.uDash.value = this.qi === 2 ? 0 : this.dash; g.uKeep.value = far * (d - near) / (d * (far - near)); this.was.copy(this.vp); this.eyeWas.copy(u.uCam.value); }
