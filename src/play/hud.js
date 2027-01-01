@@ -26,7 +26,7 @@ export class HUD {
   // One line of help: [key, words]... On a phone the buttons carry their own words, so only the plain words are shown.
   help(list) { this.on('plhelp', !!list); if (!list) return; const h = list.filter(q => !touch() || !q[0]).map(([k, t, p]) => k ? `<span><kbd>${k}</kbd>${t}</span>` : `<span>${touch() && p ? p : t}</span>`).join(''); if (this.w.h !== h) { this.w.h = h; $('#plhelp').innerHTML = h; } if (!h) this.on('plhelp', false); }
   // list: [icon, word] for the big button, the second and the third; null hides one.
-  buttons(list) { const k = JSON.stringify(list); if (this.w.b === k) return; this.w.b = k; [...document.querySelectorAll('#plbtn button')].forEach((b, i) => { const q = list?.[i]; b.classList.toggle('on', !!q); if (q) { b.children[0].innerHTML = PI[q[0]]; b.children[1].textContent = q[1]; b.setAttribute('aria-label', q[1]); } }); }
+  buttons(list) { const k = JSON.stringify(list); if (this.w.b === k) return; this.w.b = k; this.on('plbtn', !!list); [...document.querySelectorAll('#plbtn button')].forEach((b, i) => { const q = list?.[i]; b.classList.toggle('on', !!q); if (q) { b.children[0].innerHTML = PI[q[0]]; b.children[1].textContent = q[1]; b.setAttribute('aria-label', q[1]); } }); }
   // v: how full; a, b: the good part.
   bar(v, a = .8, b = .95) { this.on('plbar', v !== null && v !== undefined); if (v == null) return; const e = this.B ??= $('#plbar'); e.style.setProperty('--v', v.toFixed(3)); if (this.w.ba !== a) { this.w.ba = a; e.style.setProperty('--a', a); e.style.setProperty('--z', b); } }
   // Small buttons at the left: [id, icon, word, fn]
