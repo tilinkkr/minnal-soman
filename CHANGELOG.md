@@ -4,6 +4,8 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 
 ## Unreleased
 
+- People walk on nearly straight legs instead of bent knees: the heel lands first, the hips shift over the standing foot, the heel peels off and the knee folds into the next step; running no longer dips at every stride
+- Starting, stopping and standing still look natural, and everyone has their own way of walking, from Amma's short steps to Vasu's wide ones
 - Fixed: leaving the ghat road while it was still loading left the screen black
 - Film names replaced with our own: Joy the tailor and Idival Joy (green and gold, a sun crest), Divakaran and Kanal Divakaran (ash grey, ember-red lightning), Karate Biji; boards and vehicles now say Nellikkavu
 - Running no longer stutters: the stick holds the run, movement steps are evened out, and shadows and puddle mirrors cost about half as much.
