@@ -7,7 +7,7 @@ const PI = Math.PI, rep = t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; retur
 export const SUITS = {
   soman: [
     { id: 'amma', name: 'അമ്മ തുന്നിയത്', en: 'Stitched by Amma', note: 'പഴയ സാരി, ഒരു രാത്രി, ഒരുപാട് സ്നേഹം', top: 0xc4761a, leg: 0x1f5a5c, hat: 0xb3201c, cape: 0xb3201c, trim: 0xe8b33c, glow: 0x4fb4ff, wear: 0 },
-    { id: 'festival', name: 'ഉത്സവത്തിളക്കം', en: 'Festival Satin', note: 'തെയ്യത്തിന്റെ ചുവപ്പും സ്വർണ്ണവും', top: 0xa3161c, leg: 0x1a1c3a, hat: 0xc98a1c, cape: 0xd98e1f, trim: 0xf0c458, glow: 0xffc04a, wear: 1, satin: 1, weave: 'brocade' },
+    { id: 'festival', name: 'ഉത്സവത്തിളക്കം', en: 'Festival Satin', note: 'തെയ്യത്തിന്റെ ചുവപ്പും സ്വർണവും', top: 0xa3161c, leg: 0x1a1c3a, hat: 0xc98a1c, cape: 0xd98e1f, trim: 0xf0c458, glow: 0xffc04a, wear: 1, satin: 1, weave: 'brocade' },
     { id: 'forged', name: 'ആലയിലെ കവചം', en: 'Forge Leather', note: 'തുകലും ചെമ്പും, തീയിൽ ചുട്ടത്', top: 0x4a2c1c, leg: 0x2a241f, hat: 0x5a1a14, cape: 0x6e1a16, trim: 0xb8693a, glow: 0x6fd0ff, wear: 2, weave: 'quilt' },
     { id: 'storm', name: 'മഴമിന്നൽ', en: 'Storm Weave', note: 'ഓരോ നൂലിലും വൈദ്യുതി', top: 0x14243e, leg: 0x0f1a2c, hat: 0x122a4a, cape: 0x173a66, trim: 0x9fb8c8, glow: 0x46c8ff, wear: 3, weave: 'circuit' },
     { id: 'legend', name: 'മിന്നൽ രാജൻ', en: 'Lightning Sovereign', note: 'ഇടിമിന്നലിന് ഒരു മുഖമുണ്ടെങ്കിൽ...', top: 0x7e0f16, leg: 0x15161c, hat: 0x8e1218, cape: 0x9c1118, trim: 0xf2c14e, glow: 0x8fe6ff, wear: 4, weave: 'scale', flake: 1 },
