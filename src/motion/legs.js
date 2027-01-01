@@ -20,7 +20,7 @@ export class Legs {
     for (const f of this.f) {
       const ph = gait.foot(f.i), H = this.home(f, pos, yaw, stance, t1); let swinging = false, prog = 0, left = 0, ahead = 0;
       if (moving) { if (ph.stance) { if (!f.planted) this.plant(f, speed); const u = ph.u; f.pitch = u < .12 ? lerp(heel, 0, smooth(0, .14, u)) : rise(u) * toe; }
-        else { if (f.planted) { f.planted = false; f.from.copy(f.pos); f.fromYaw = f.yaw; f.u0 = ph.u > .2 ? ph.u : 0; } swinging = true; prog = (ph.u - f.u0) / (1 - f.u0); left = (1 - ph.u) * (1 - g.duty) / g.cadence; ahead = g.duty / g.cadence * lerp(.44, .38, smooth(1.8, 2.9, speed)); } }
+        else { if (f.planted) { f.planted = false; f.from.copy(f.pos); f.fromYaw = f.yaw; f.u0 = ph.u > .2 ? ph.u : 0; } swinging = true; prog = clamp((ph.u - f.u0) / (1 - f.u0)); /* when the pace changes in mid-step the share of the swing can fall back behind where the foot started */ left = (1 - ph.u) * (1 - g.duty) / g.cadence; ahead = g.duty / g.cadence * lerp(.44, .38, smooth(1.8, 2.9, speed)); } }
       else if (f.planted) { // standing: hold the plant until the body has clearly left it, then take one corrective step
         f.pitch = lerp(f.pitch, 0, 1 - Math.exp(-14 * dt)); const other = this.f[1 - f.i], off = Math.hypot(H.x - f.pos.x, H.z - f.pos.z), tw = Math.abs(Math.atan2(Math.sin(yaw - f.yaw), Math.cos(yaw - f.yaw))); if (other.planted && (off > .11 || tw > .50) && off + tw * .3 >= this.err(other, pos, yaw, stance) - 1e-4) { f.planted = false; f.from.copy(f.pos); f.fromYaw = f.yaw; f.s = 0; f.rate = 1 / .27; } }
       if (!moving && !f.planted) { f.s = Math.min(1, f.s + dt * (f.rate || 4)); swinging = true; prog = f.s; }
