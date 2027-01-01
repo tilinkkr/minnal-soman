@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from 'three'; import { taped } from './tape.js';
 // Signed-distance sculpting: soft-blended volumes are polygonised with surface nets into one smooth skin.
 // Math.hypot guards against overflow these shapes can never reach, and is many times slower than a plain root.
 export const V = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c);
@@ -24,7 +24,8 @@ export const blend = ops => {
 export const sym = f => (a, b, c) => f(Math.abs(a), b, c);
 
 // O(surface): a coarse grid finds the narrow band, only cells inside it are sampled finely.
-export function polygonise(f, [x0, y0, z0], [x1, y1, z1], h) {
+export const polygonise = (f, a, b, h) => taped(null, 'net' + a + b + h, () => net(f, a, b, h));
+function net(f, [x0, y0, z0], [x1, y1, z1], h) {
   const K = 4, nx = Math.ceil((x1 - x0) / h / K) * K, ny = Math.ceil((y1 - y0) / h / K) * K, nz = Math.ceil((z1 - z0) / h / K) * K, X = nx + 1, Y = ny + 1, Z = nz + 1, D = new Float32Array(X * Y * Z).fill(NaN), lim = h * K * 1.35, R = h * 5.6, XY = X * Y;
   const bx = nx / K, by = ny / K, live = new Uint8Array(bx * by * nz / K), go = (i, j, k) => { look(R); const c = f(x0 + (i + K / 2) * h, y0 + (j + K / 2) * h, z0 + (k + K / 2) * h); centre = false; return c; };
   try {
