@@ -45,6 +45,7 @@ Add `?scene=` and a name to the address to start there.
 | `hook` | Opens the game: the last seconds before the duel | Cut to black, "three days earlier" |
 | `follow`, `strike`, `after` | Soman follows Raghavan to the ice factory. Lightning takes both | Lightning on his fingers |
 | `town` | Free play: five side missions, ten vehicles to drive, traffic, suits | Someone calls from the ice factory |
+| `nadu` | Open country: six panchayats, thirteen missions, free roaming | Opened from the title, without the story |
 | `garage` | Free play, starting at the garage: rent, buy, test drive | |
 | `ember`, `forge` | You become Raghavan, who is told a lie. Three side missions | He goes looking for Soman |
 | `bridge` | They meet, and the lightning dies when they touch | Tomorrow night, alone |
