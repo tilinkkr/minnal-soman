@@ -10,6 +10,7 @@ reels/out/
 reels/_raw/
 reels/voice/*.wav
 reels/music/
+docs/sketches/*.mp4
 __pycache__/
 *.log
 

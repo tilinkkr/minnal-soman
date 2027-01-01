@@ -1,6 +1,6 @@
 // The named people of the town. Each keeps to one spot, breathes, blinks and looks at the player who comes near.
 // They cost nothing outside the open town, and only the near ones move.
-import { Character } from '../actors/character.js'; import { FOLK } from '../actors/villagers.js'; import { loadPeople } from '../actors/people.js'; import { tier } from '../core/tier.js';
+import { Character } from '../actors/character.js'; import { FOLK } from '../actors/townsfolk.js'; import { loadPeople } from '../actors/people.js'; import { tier } from '../core/tier.js';
 const E = Math.PI / 2, W = -Math.PI / 2;
 // x, z, facing. All on the shop side of the pavement, out of the walkers' way. First come first built: weak devices stop early.
 export const SPOTS = {

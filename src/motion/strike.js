@@ -11,6 +11,8 @@ export const MOVES = {
   uppercut: { side: 'R', wind: .13, rec: .32, power: 20, reach: .66, twist: .85, step: .40, hit: 'head', low: .42, rise: .30 },
   haymaker: { side: 'R', wind: .36, rec: .46, power: 12, reach: .83, twist: .85, step: .60, hit: 'head', wideArc: .34, enemy: true },
   shove: { side: 'L', wind: .30, rec: .40, power: 9, reach: .86, twist: .4, step: .55, hit: 'chest', enemy: true },
+  // The last blow: 45 frames of wind-up at 60 a second.
+  smash: { side: 'R', wind: .75, rec: .85, power: 44, reach: .80, twist: 1.05, step: .7, hit: 'chest', low: .30 },
   // A roundhouse thrown in the air: the hips lead, the heel lands.
   axe: { side: 'R', wind: .15, rec: .34, power: 30, reach: .80, twist: .95, step: 0, hit: 'chest', kick: true },
   // Raghavan's iron: 380 ms or more of warning, then a lot of weight.
