@@ -49,7 +49,8 @@ What changed, and why running felt like it lagged:
 - **Run and walk no longer flicker.** The stick asked for 92% tilt to run, so a thumb near the edge switched between 4.6 and 1.6 m/s. Once he runs he now keeps running until the stick is clearly back (62%).
 - **Even steps.** Each frame moved him by its own raw length. The steps are smoothed (`Pace` in `src/core/tier.js`) and the clock stays right.
 - **No heavy frame in every three.** Shadows and the mirror draw the far shapes (`src/core/passes.js`). A new model joins with `light(mesh, lightShape)` or `lighten(group, lods, make)`.
-- **Nothing is prepared while playing.** Shaders, shapes and pictures go to the graphics chip behind the loading screen (`Render.warm`).
+- **Loading in two stages.** Behind the loading screen only what the title shows is prepared (`Render.warm`). The rest follows while playing, a few thousandths of a second in a frame (`src/core/parts.js`): first all shaders, then the townspeople, then shapes and pictures. A scene asked for before that is done is prepared behind the loading bar first (`settle` in `main.js`). `G.partLog` holds the slowest steps.
+- **People are sculpted in background threads** (`src/actors/studio.js`, `sculptor.js`). Each slow step's result is recorded on a tape and replayed by the game (`tape.js`); without threads the game does the work itself.
 - **Small textures on every touch device**, unless High is chosen by hand. 120 Hz phones draw every second frame, to stay cool.
 - **Sculpting skips the parts that cannot reach.** Same shapes to the last digit in half the time (`src/actors/sculpt.js`).
 
