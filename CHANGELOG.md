@@ -6,8 +6,11 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 
 - Fixed: leaving the ghat road while it was still loading left the screen black
 - Film names replaced with our own: Joy the tailor and Idival Joy (green and gold, a sun crest), Divakaran and Kanal Divakaran (ash grey, ember-red lightning), Karate Biji; boards and vehicles now say Nellikkavu
+- Much better picture on phones: about twice the pixels, smooth edges, contact shadows on every level and full-size textures in a packed form. The sharpness now follows what each phone manages, up as well as down
+- A richer level for strong desktop graphics cards: 4K, finer shadows and fog
+- Wet roads no longer glitter
 - Running no longer stutters: the stick holds the run, movement steps are evened out, and shadows and puddle mirrors cost about half as much.
-- A typical phone downloads 4 MB of textures and skies instead of 26, and loading is about a quarter shorter.
+- A typical phone downloads 10 MB of textures and skies instead of 26, and loading is about a quarter shorter.
 - Lighter map on medium and low: town roofs, distant forest, palms, hedges, crowds and far vehicles.
 - Fixed: wet streets and the courtyard floor caused a graphics error on every mirror frame. A font that fails to load no longer stops the game.
 - Garage east of the town (`docs/garage.md`): seven vehicles to rent or buy with Minnal points, a turntable to look at them, and a free timed test drive on the ring road

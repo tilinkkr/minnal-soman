@@ -4,11 +4,19 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from '../core/util.js';
 
 export const wind = { uTime: { value: 0 }, uWind: { value: .5 }, uWet: { value: 0 }, uRoad: { value: .6 }, uHeroPos: { value: new THREE.Vector3() } };
-const tl = new THREE.TextureLoader();
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
+const tl = new THREE.TextureLoader(), packed = {}, SETS = ['bark_brown_02', 'brown_mud_leaves_01', 'clay_roof_tiles_02', 'leafy_grass', 'palm_tree_bark', 'red_dirt_mud_01', 'red_laterite_soil_stones', 'weathered_brown_planks', 'white_plaster_rough_01', 'worn_mossy_plasterwall'], KINDS = ['BaseColor', 'NormalGL', 'Roughness'];
 // Static geometry lives on the GPU only: once uploaded, the copy in main memory is let go.
 const audit = new URLSearchParams(globalThis.location?.search || '').has('audit');
 export function release(g) { if (audit) return g; g.computeBoundingSphere(); g.computeBoundingBox(); const drop = function () { this.array = null; }; for (const k in g.attributes) g.attributes[k].onUpload(drop); if (g.index) g.index.onUpload(drop); return g; }
-const tex = (n, k, srgb) => { const t = tl.load(`${import.meta.env.BASE_URL}${tier.small ? 'lite/' : ''}textures/polyhaven_${n}/${n}_1k_${k}.jpg`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+// Phones and small graphics chips get the full-size pictures too, in a form the chip reads as it is (tools/pack): half the memory of the 512 ones they had, at four times the detail.
+// Whatever cannot be read falls back to the small JPEG.
+export async function loadPacked(renderer) {
+  if (!tier.small) return; const B = import.meta.env.BASE_URL, L = new KTX2Loader().setTranscoderPath(B + 'basis/').setWorkerLimit(Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 2) - 1))).detectSupport(renderer);
+  const all = Promise.all(SETS.flatMap(n => KINDS.map(k => L.loadAsync(`${B}pack/polyhaven_${n}/${n}_1k_${k}.ktx2`).then(t => { packed[n + k] = t; }).catch(e => console.warn('packed picture not read:', n, k, e?.message)))));
+  await Promise.race([all, new Promise(r => setTimeout(r, 25000))]); all.finally(() => L.dispose());
+}
+const tex = (n, k, srgb) => { const t = packed[n + k] || tl.load(`${import.meta.env.BASE_URL}${tier.small ? 'lite/' : ''}textures/polyhaven_${n}/${n}_1k_${k}.jpg`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
 const cache = {};
 export const maps = n => cache[n] ??= { map: tex(n, 'BaseColor', true), normalMap: tex(n, 'NormalGL'), roughnessMap: tex(n, 'Roughness') };
 
