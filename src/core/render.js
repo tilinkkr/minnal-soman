@@ -111,7 +111,7 @@ export class Render {
     this.mood = { ...MOODS.golden }; this.moodFrom = this.moodTo = MOODS.golden; this.moodT = 1; this.moodDur = 1;
     const s = this.sun = new THREE.DirectionalLight(0xffffff, 4); s.castShadow = true; s.shadow.mapSize.set(2048, 2048); s.shadow.bias = -.0004; s.shadow.normalBias = .035; s.shadow.radius = 3;
     Object.assign(s.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 160 }); s.shadow.camera.layers.enable(1);
-    this.scene.add(s, s.target); this.sunDir = new THREE.Vector3(-.62, .36, -.70).normalize();
+    this.scene.add(s, s.target); this.soft = 1; this.sunDir = new THREE.Vector3(-.62, .36, -.70).normalize();
     this.lightning = new THREE.HemisphereLight(0xcfe6ff, 0x56707a, 0); this.scene.add(this.lightning);
     this.fps = 60; this.lamps = new Lamps(this.scene, 4); this.fill = new VLight(0xffd2a6, 0, 7, 1.4); this.fill.snap = true; this.scene.add(this.fill); this.fo = new THREE.Vector3();
   }
@@ -168,13 +168,15 @@ export class Render {
   // Where the sun stands. The sky picture turns with it, so the painted sun and the light agree.
   aim(d) { this.sunDir.set(...d).normalize(); const r = Math.atan2(this.sunDir.z, this.sunDir.x) - (.60 * Math.PI * 2 - Math.PI); this.rots = [r, r]; this.skyU?.r.value.set(r, r); }
   setMood(name, dur = 0) { this.aim(SUNS[name] || SUN0); this.moodFrom = { ...this.mood }; this.moodTo = MOODS[name]; this.moodDur = dur; this.moodT = dur ? 0 : 1; if (!dur) this.mood = { ...MOODS[name] }; this.applyMood(); }
+  // Less glare round the sun, for scenes where a face stands against it. 1 is the full glare.
+  setSoft(k) { if (this.soft !== k) { this.soft = k; this.applyMood(); } }
   applyMood() {
     const m = this.mood, S = this.skyU; if (!S) return;
     S.k.value = m.sky; S.i.value = m.skyI; S.uStorm.value = m.storm;
     const i = m.sky > .5 ? 1 : 0, dip = 1 - .5 * (1 - Math.abs(m.sky - .5) * 2);
     this.scene.environment = this.envs[i]; this.scene.environmentRotation.y = -this.rots[i]; this.scene.environmentIntensity = m.env * dip;
     this.sun.color.setRGB(...m.sun); this.sun.intensity = m.sunI; this.renderer.toneMappingExposure = m.exp;
-    const u = this.atmo.uniforms; u.uFogCol.value.setRGB(...m.fog); u.uSunCol.value.setRGB(...m.fogSun); u.uDensity.value = m.density; u.uShaft.value = m.shaft;
+    const u = this.atmo.uniforms; u.uFogCol.value.setRGB(...m.fog); u.uSunCol.value.setRGB(...m.fogSun).multiplyScalar(this.soft); u.uDensity.value = m.density; u.uShaft.value = m.shaft * this.soft; if (this.bloom) this.bloom.strength = .30 * (1 - (1 - this.soft * this.soft) * Math.min(1, Math.max(0, (m.sunI - 1) / 2)));
     const g = this.grade.uniforms; g.uLift.value.set(...m.lift); g.uGain.value.set(...m.gain); g.uSat.value = m.sat; g.uNight.value = m.night || 0;
   }
   update(dt, focus) {
