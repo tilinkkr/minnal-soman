@@ -7,10 +7,11 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node tools/test-motion.mjs && node tools/test-game.mjs && node tools/test-play.mjs",
+    "test": "node tools/test-motion.mjs && node tools/test-game.mjs && node tools/test-play.mjs && node tools/test-modules.mjs",
     "test:motion": "node tools/test-motion.mjs",
     "test:game": "node tools/test-game.mjs",
     "test:play": "node tools/test-play.mjs",
+    "test:all": "node tools/check/run.mjs",
     "voices": "node tools/voices.mjs",
     "voices2": "node tools/voices2.mjs",
     "voices3": "node tools/voices3.mjs"
@@ -18,6 +19,7 @@
   "dependencies": {
     "@fontsource/baloo-chettan-2": "^6.0.2",
     "@fontsource/manjari": "^6.0.0",
+    "@vercel/speed-insights": "^2.1.1",
     "three": "^0.188.0"
   },
   "devDependencies": {

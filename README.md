@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5199. `npm run build` makes the finished site in `dist/`, and `npm test` checks movement, saving, the boss, the voices, the games of the play grounds and that no key leaks.
+Then open http://localhost:5199. `npm run build` makes the finished site in `dist/`, `npm run test:all` plays the whole game by itself at laptop and phone size and lists what collides or breaks (it needs Playwright), and `npm test` checks movement, saving, the boss, the voices, the games of the play grounds and that no key leaks.
 
 ## Controls
 

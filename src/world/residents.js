@@ -1,6 +1,6 @@
 // The named people of the town. Each keeps to one spot, breathes, blinks and looks at the player who comes near.
 // They cost nothing outside the open town, and only the near ones move.
-import { Character } from '../actors/character.js'; import { FOLK as TOWN } from '../actors/townsfolk.js'; import { LEGENDS } from '../actors/legends.js'; import { CHAT } from '../story/spoken.js'; import { loadPeople } from '../actors/people.js'; import { tier } from '../core/tier.js'; import { ahead } from '../actors/studio.js'; import { withTape } from '../actors/tape.js';
+import { oneKind } from '../core/passes.js'; import { Character, figure, slim } from '../actors/character.js'; import { FOLK as TOWN } from '../actors/townsfolk.js'; import { LEGENDS } from '../actors/legends.js'; import { CHAT } from '../story/spoken.js'; import { loadPeople } from '../actors/people.js'; import { tier } from '../core/tier.js'; import { ahead } from '../actors/studio.js'; import { withTape } from '../actors/tape.js';
 const FOLK = { ...TOWN, ...LEGENDS }, E = Math.PI / 2, W = -Math.PI / 2;
 // x, z, facing. All on the shop side of the pavement, out of the walkers' way. First come first built: weak devices stop early.
 export const SPOTS = {
@@ -13,7 +13,7 @@ export class Residents {
   // They arrive one by one after the game has opened. Whoever is asked for by a mission before that comes first.
   get(k) { return this.wait[k] ??= this.make(k).catch(e => { console.warn('resident', k, e); return null; }); }
   async make(k) { const G = this.G, o = { ...FOLK[k](), grain: 1.45 }, [tape] = await Promise.all([ahead('folk', k, true), loadPeople([o.scan || k])]), [x, z, yaw] = SPOTS[k], c = withTape(tape, () => new Character(o, (a, b) => G.floor(a, b)));
-    c.key = k; c.legend = o; c.grin = (o.smile ?? .12) * 1.5; c.addTo(G.R.scene); c.place(x, G.floor(x, z), z, yaw); c.mood.smile = c.grin; c.target.open = o.smile > .7 && !c.scan ? .16 : 0; c.stance = { wide: .03, stagger: .03 }; o.pose?.(c); c.show(false); if (G.R.qi === 2) G.R.gloss(false, c.root); this.L.push(c); if (this.on) this.stand(c); return c; }
+    c.key = k; c.legend = o; c.grin = (o.smile ?? .12) * 1.5; c.addTo(G.R.scene); c.place(x, G.floor(x, z), z, yaw); c.mood.smile = c.grin; c.target.open = o.smile > .7 && !c.scan ? .16 : 0; c.stance = { wide: .03, stagger: .03 }; o.pose?.(c); c.show(false); if (tier.i) { let t = performance.now(); for (const _ of slim(c)) if (performance.now() - t > 4) { await new Promise(r => setTimeout(r)); t = performance.now(); } figure(c, true); } oneKind(c.root); if (G.R.qi === 2) G.R.gloss(false, c.root); this.L.push(c); if (this.on) this.stand(c); return c; }
   show(on) { this.on = on; if (!on) for (const c of this.L) c.show(false); else for (const c of this.L) this.stand(c); }
   stand(c) { if (c.on) return; const [x, z, yaw] = SPOTS[c.key]; c.place(x, this.G.floor(x, z), z, yaw); c.seen = false; }
   // A mission borrows one of them and gives them back.

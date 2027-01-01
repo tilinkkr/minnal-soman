@@ -2,15 +2,16 @@
 // Blender script that carves the rock (tools/peaks) all read the same shape, so feet, drawing and walls never disagree.
 import { clamp, fbm, lerp, smooth } from '../core/util.js';
 // rx, rz: how far the foot reaches. base: height of the ground round it. h: height of the top. turn: +1 winds clockwise on the map.
+// fall: the direction the waterfall comes down, if there is one.
 // from: the direction the path starts in, in degrees: 0 is east, 90 is south. grade: metres up for each metre walked.
 const DEF = [
   { id: 'karimpara', name: 'കരിമ്പാറ', en: 'Karimpara, the black rock', x: -135, z: 14, rx: 42, rz: 51, base: 5, h: 36, seed: 3, from: 152, turn: 1, grade: .37, flat: 4.2 },
-  { id: 'pulimala', name: 'പുലിമല', en: 'Pulimala, the leopard hill', x: 148, z: 6, rx: 43, rz: 50, base: 3.4, h: 41, seed: 11, from: 125, turn: 1, grade: .38, flat: 4.2 },
+  { id: 'pulimala', name: 'പുലിമല', en: 'Pulimala, the leopard hill', x: 148, z: 6, rx: 43, rz: 50, base: 3.4, h: 41, seed: 11, from: 125, turn: 1, grade: .38, flat: 4.2, fall: 62 },
 ];
 export const TREAD = 1.55; // half the width of the path
 // 0 in the middle, 1 at the foot. The outline is not an oval: ribs and hollows run down it.
 const rim = (p, a) => 1 + .30 * (fbm(Math.cos(a) * 1.5 + 7, Math.sin(a) * 1.5 + 7, p.seed, 3) - .5);
-const rho = (p, x, z) => { const u = (x - p.x) / p.rx, v = (z - p.z) / p.rz, r = Math.hypot(u, v); if (r > 1.6) return r; return r / rim(p, Math.atan2(v, u)); };
+export const rho = (p, x, z) => { const u = (x - p.x) / p.rx, v = (z - p.z) / p.rz, r = Math.hypot(u, v); if (r > 1.6) return r; return r / rim(p, Math.atan2(v, u)); };
 // How much of the full height there is at this distance: a level top, a steep face, a long foot.
 const rise = (p, r) => { const k = clamp((1 - r) / (1 - p.flat / p.rx)); return k * k * (3 - 2 * k) * .62 + Math.pow(k, 1.55) * .38; };
 const bulk = (p, r) => p.base + (p.h - p.base) * rise(p, r);
