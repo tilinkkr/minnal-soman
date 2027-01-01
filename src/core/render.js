@@ -5,7 +5,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { GTAO } from './gtao.js';
-import { lerp } from './util.js'; import { tier, detect } from './tier.js'; import { Lamps, VLight } from './lamps.js';
+import { lerp } from './util.js'; import { tier, detect } from './tier.js'; import { Lamps, VLight } from './lamps.js'; import { thin } from './passes.js';
 
 // Percentage-closer soft shadows (PCSS). The shadow map only answers "is it dark at this depth?", so the blocker search asks four places at three
 // depths: how many still say dark 1.2 m and 4.5 m nearer the sun tells how far away the blocker is, and that sets how wide the edge is filtered.
@@ -105,6 +105,7 @@ export class Render {
   constructor(canvas, opt = {}) {
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     r.toneMapping = THREE.AgXToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.info.autoReset = false;
+    if (r.shadowMap.render) { const S = r.shadowMap, draw = S.render; S.render = (...q) => S.needsUpdate || S.autoUpdate ? thin(() => draw.apply(S, q)) : draw.apply(S, q); }
     this.tier = detect(r.getContext(), opt.quality ?? -1); this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(42, 1, .08, 900);
     this.camera.layers.enable(1); // layer 1: detail the puddle reflections skip
     this.time = 0; this.flash = 0; this.fade = 1; this.ripple = 0; this.quality = 1; this.shake = 0; this.blur = this.blurTo = this.dash = 0; this.keep = 5; this.vp = new THREE.Matrix4(); this.was = new THREE.Matrix4(); this.eyeWas = new THREE.Vector3();
@@ -164,6 +165,15 @@ export class Render {
     const w = Math.max(2, innerWidth), h = Math.max(2, innerHeight), dpr = Math.min(devicePixelRatio, 1.5) * this.quality;
     this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false); this.composer.setPixelRatio(dpr); this.composer.setSize(w, h);
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.grade.uniforms.uPx.value.set(w * dpr, h * dpr);
+  }
+  // Everything the story will need goes to the graphics chip while the loading screen is up. Otherwise each new street, face or shader stops
+  // the picture for a moment the first time it comes into view, which is mostly while running.
+  async warm() {
+    const r = this.renderer, S = this.scene, was = []; const into = on => r.setRenderTarget(on ? this.ao.beautyRenderTarget : null);
+    into(true); const ready = r.compileAsync(S, this.camera); into(false); await Promise.race([ready, new Promise(f => setTimeout(f, 8000))]);
+    S.traverse(o => { if (o.isLight) return; was.push(o, o.visible, o.frustumCulled); o.visible = true; o.frustumCulled = false; }); const c = this.camera.layers.mask, k = r.info.render.frame; this.camera.layers.enableAll();
+    try { r.shadowMap.needsUpdate = true; into(true); r.setScissorTest(true); r.setScissor(0, 0, 2, 2); this.ao.beautyRenderTarget.scissorTest = true; this.ao.beautyRenderTarget.scissor.set(0, 0, 2, 2); into(true); r.render(S, this.camera); }
+    finally { this.ao.beautyRenderTarget.scissorTest = false; r.setScissorTest(false); into(false); this.camera.layers.mask = c; for (let i = 0; i < was.length; i += 3) { was[i].visible = was[i + 1]; was[i].frustumCulled = was[i + 2]; } }
   }
   // Where the sun stands. The sky picture turns with it, so the painted sun and the light agree.
   aim(d) { this.sunDir.set(...d).normalize(); const r = Math.atan2(this.sunDir.z, this.sunDir.x) - (.60 * Math.PI * 2 - Math.PI); this.rots = [r, r]; this.skyU?.r.value.set(r, r); }

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { tier } from '../core/tier.js';
+import { tier } from '../core/tier.js'; import { still } from '../core/passes.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from '../core/util.js';
 
@@ -8,7 +8,7 @@ const tl = new THREE.TextureLoader();
 // Static geometry lives on the GPU only: once uploaded, the copy in main memory is let go.
 const audit = new URLSearchParams(globalThis.location?.search || '').has('audit');
 export function release(g) { if (audit) return g; g.computeBoundingSphere(); g.computeBoundingBox(); const drop = function () { this.array = null; }; for (const k in g.attributes) g.attributes[k].onUpload(drop); if (g.index) g.index.onUpload(drop); return g; }
-const tex = (n, k, srgb) => { const t = tl.load(`${import.meta.env.BASE_URL}${tier.lite ? 'lite/' : ''}textures/polyhaven_${n}/${n}_1k_${k}.jpg`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+const tex = (n, k, srgb) => { const t = tl.load(`${import.meta.env.BASE_URL}${tier.small ? 'lite/' : ''}textures/polyhaven_${n}/${n}_1k_${k}.jpg`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
 const cache = {};
 export const maps = n => cache[n] ??= { map: tex(n, 'BaseColor', true), normalMap: tex(n, 'NormalGL'), roughnessMap: tex(n, 'Roughness') };
 
@@ -60,31 +60,33 @@ export class Batch {
   }
   box(mat, w, h, d, x, y, z, color, o = {}) { return this.add(mat, xf(new THREE.BoxGeometry(w, h, d), x, y, z, o.rx, o.ry, o.rz), color, o.uv); }
   cyl(mat, r0, r1, h, x, y, z, color, o = {}) { return this.add(mat, xf(new THREE.CylinderGeometry(r0, r1, h, o.n || 14, o.hs || 1, !!o.open), x, y, z, o.rx, o.ry, o.rz), color, o.uv); }
-  ball(mat, r, x, y, z, color, s = [1, 1, 1]) { return this.add(mat, xf(new THREE.SphereGeometry(r, 16, 12), x, y, z, 0, 0, 0, s), color); }
+  ball(mat, r, x, y, z, color, s = [1, 1, 1]) { return this.add(mat, xf(r < .08 && tier.i ? new THREE.SphereGeometry(r, 8, 6) : new THREE.SphereGeometry(r, 16, 12), x, y, z, 0, 0, 0, s), color); }
   lathe(mat, pts, x, y, z, color, n = 24) { return this.add(mat, xf(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), n), x, y, z), color); }
   tube(mat, pts, r, color, seg = 24, n = 6) { return this.add(mat, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), seg, r, n), color); }
   build(matrix, o = {}) {
     const g = new THREE.Group();
-    for (const [mat, list] of this.b) { const geo = mergeGeometries(list); if (matrix) geo.applyMatrix4(matrix); const m = new THREE.Mesh(geo, mat); m.castShadow = !mat.transparent && mat !== M.bulb; m.receiveShadow = true; release(geo); if (o.layer) m.layers.set(o.layer); g.add(m); }
+    for (const [mat, list] of this.b) { const geo = mergeGeometries(list); if (matrix) geo.applyMatrix4(matrix); const m = new THREE.Mesh(geo, mat); m.castShadow = !mat.transparent && mat !== M.bulb; m.receiveShadow = true; release(geo); if (o.layer) m.layers.set(o.layer); g.add(still(m)); }
     return g;
   }
 }
 
 // One slope of a Mangalore-tile roof: eave line a-b, ridge line c-d. Real tile relief, per-tile colour and moss.
-export function tileSlope(a, b, c, d, seed = 1, damage) {
+// lean: two bends to a tile instead of four, for roofs that are only seen from the street.
+export function tileSlope(a, b, c, d, seed = 1, damage, lean = false) {
+  lean = tier.i === 2 || lean && tier.i === 1;
   const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), C = new THREE.Vector3(...c), D = new THREE.Vector3(...d), R = rng(seed);
   const W = A.distanceTo(B), H = A.clone().lerp(B, .5).distanceTo(C.clone().lerp(D, .5)), cols = Math.round(W / .25), rows = Math.round(H / .30);
   const n = B.clone().sub(A).cross(C.clone().sub(A)).normalize(); if (n.y < 0) n.negate();
-  const SG = tier.i === 2 ? 2 : 1, prof = [0, .035, .05, .035, .004], pos = [], nor = [], col = [], P = new THREE.Vector3(), L = new THREE.Vector3(), Q = new THREE.Vector3(), k = new THREE.Color();
+  const prof = lean ? [0, .05, .004] : [0, .035, .05, .035, .004], ns = prof.length - 1, pos = [], nor = [], col = [], P = new THREE.Vector3(), L = new THREE.Vector3(), Q = new THREE.Vector3(), k = new THREE.Color();
   const at = (u, v, h) => { L.lerpVectors(A, B, u); Q.lerpVectors(C, D, u); return P.lerpVectors(L, Q, v).addScaledVector(n, h).clone(); };
   for (let r = 0; r < rows; r++) for (let c0 = 0; c0 < cols; c0++) {
     if (damage?.(c0 / cols, r / rows)) continue;
     const j = R(); k.setHSL(.028 + j * .022, .52 + R() * .16, .23 + R() * .13); const moss = Math.max(0, 1 - r / rows * 1.5) * R(); if (moss > .4) k.lerp(new THREE.Color(0x3c4423), moss * .6); if (R() < .05) k.multiplyScalar(.5);
     const lift = R() * .012;
-    for (let s = 0; s < 4; s += SG) { const u0 = (c0 + s / 4) / cols, u1 = (c0 + (s + SG) / 4) / cols; // a weak device gets half the folds
-      const p0 = at(u0, r / rows, prof[s] + .03 + lift), p1 = at(u1, r / rows, prof[s + SG] + .03 + lift), p2 = at(u1, (r + 1.06) / rows, prof[s + SG] + lift), p3 = at(u0, (r + 1.06) / rows, prof[s] + lift);
-      const e0 = at(u0, r / rows, prof[s] - .005), e1 = at(u1, r / rows, prof[s + SG] - .005);
-      for (const [x, y, z] of [[p0, p1, p2], [p0, p2, p3], [e0, e1, p1], [e0, p1, p0]]) { const N = y.clone().sub(x).cross(z.clone().sub(x)).normalize(); if (N.dot(n) < -.01) N.negate(); for (const w of [x, y, z]) { pos.push(w.x, w.y, w.z); nor.push(N.x, N.y, N.z); col.push(k.r, k.g, k.b); } } }
+    for (let s = 0; s < ns; s++) { const u0 = (c0 + s / ns) / cols, u1 = (c0 + (s + 1) / ns) / cols;
+      const p0 = at(u0, r / rows, prof[s] + .03 + lift), p1 = at(u1, r / rows, prof[s + 1] + .03 + lift), p2 = at(u1, (r + 1.06) / rows, prof[s + 1] + lift), p3 = at(u0, (r + 1.06) / rows, prof[s] + lift);
+      const e0 = at(u0, r / rows, prof[s] - .005), e1 = at(u1, r / rows, prof[s + 1] - .005);
+      for (const [x, y, z] of tier.i === 2 ? [[p0, p1, p2], [p0, p2, p3]] : [[p0, p1, p2], [p0, p2, p3], [e0, e1, p1], [e0, p1, p0]]) { const N = y.clone().sub(x).cross(z.clone().sub(x)).normalize(); if (N.dot(n) < -.01) N.negate(); for (const w of [x, y, z]) { pos.push(w.x, w.y, w.z); nor.push(N.x, N.y, N.z); col.push(k.r, k.g, k.b); } } }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return g;
 }
