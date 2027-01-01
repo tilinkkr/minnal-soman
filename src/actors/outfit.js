@@ -1,6 +1,7 @@
 // Things people wear and carry. Soft pieces (pockets, straps, tapes) are laid on the shirt's own surface and skinned with it,
 // so they bend when the body bends. Hard pieces hang from one bone. Everything is merged by bone and finish: a few draw calls each.
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'; import { surface } from './surface.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { blend, cone, ell, smax, sym, polygonise, V } from './sculpt.js';
 import { skin, paint, rest, wShirt, wWide, wLeg, shirtShape, strands, fabric, munduGeo, folds, rag, bandOf } from './character.js';
@@ -9,10 +10,10 @@ import { canvasTex } from '../world/kit.js'; import { rng, lerp, smooth, clamp, 
 const v3 = (...a) => new THREE.Vector3(...a), PI = Math.PI;
 
 const FINISH = {
-  cloth: () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .88, side: THREE.DoubleSide }),
-  leather: () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .48, side: THREE.DoubleSide }),
-  metal: () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .28, metalness: .9, side: THREE.DoubleSide }),
-  glass: () => new THREE.MeshPhysicalMaterial({ color: 0xdfe8ee, roughness: .05, transparent: true, opacity: .16, clearcoat: 1, depthWrite: false }),
+  cloth: () => surface(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .88, side: THREE.DoubleSide }), 'cloth', .7),
+  leather: () => surface(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .52, side: THREE.DoubleSide, clearcoat: .45, clearcoatRoughness: .32 }), 'leather'), // polished, but worn: the coat is smooth, the hide under it is not
+  metal: () => surface(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .30, metalness: .9, side: THREE.DoubleSide, clearcoat: .3, clearcoatRoughness: .12 }), 'metal'),
+  glass: () => new THREE.MeshPhysicalMaterial({ color: 0xdfe8ee, roughness: .05, transparent: true, opacity: .07, clearcoat: 1, depthWrite: false }),
 };
 const shared = {}, finish = k => shared[k] ??= FINISH[k]();
 // A hand's own frame: -y runs along the fingers, x is through the palm, z towards the thumb. Origin at the wrist.
@@ -52,7 +53,8 @@ export class Kit {
 }
 
 // ---------- small shapes ----------
-export const box = (w, h, d, x = 0, y = 0, z = 0, r) => { const g = new THREE.BoxGeometry(w, h, d); if (r) g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...r))); return g.translate(x, y, z); };
+// Nothing real has a knife edge: every box is bevelled, so its edges catch the light.
+export const box = (w, h, d, x = 0, y = 0, z = 0, r) => { const t = Math.min(w, h, d), g = t > .0055 ? new RoundedBoxGeometry(w, h, d, 2, Math.min(.004, t * .28)) : new THREE.BoxGeometry(w, h, d); if (r) g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...r))); return g.translate(x, y, z); };
 export const tube = (pts, r, n = 24, m = 6, closed = false) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => v3(...p)), closed), n, r, m, closed);
 export const ring = (R, r, x = 0, y = 0, z = 0, rot = [PI / 2, 0, 0]) => new THREE.TorusGeometry(R, r, 8, 30).applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...rot))).translate(x, y, z);
 // A rounded solid from a distance function, for bags and shoes.
@@ -62,9 +64,9 @@ const limb = (g, s, t) => { const [x, y, z] = along(s, t); return g.applyMatrix4
 
 // ---------- clothing ----------
 // The vest under an open shirt: the same torso, a little smaller, with a scooped neck.
-export function vest(c, add, { color = 0xe8e0cc, scoop = 1.335, rib = true, emblem = null, hem = .95 } = {}) {
+export function vest(c, add, { color = 0xe8e0cc, scoop = 1.335, rib = true, emblem = null, hem = .95, marks } = {}) {
   const o = { ...c.o, sleeve: .1 }, f0 = shirtShape(o), f = (x, y, z) => { let d = f0(x, y, z) + .004 + Math.max(z < .02 ? .012 : 0, .026 * smooth(.045, .12, Math.abs(x))) - (rib ? .0008 * Math.sin(Math.atan2(x, z + .02) * 150) : 0); d = smax(d, hem - y, .005); d = smax(d, Math.abs(x) - .122, .006); return smax(d, y - 1.43 + (z > -.03 ? (1.43 - scoop) * Math.exp(-((x / .062) ** 4)) : .03 * Math.exp(-((x / .07) ** 2))), .005); };
-  return add(skin(rest(paint(polygonise(f, [-.24, hem - .03, -.22], [.24, 1.46, .26], .0078), k => k.setScalar(1))), wWide), fabric(color, null, 1, .9, undefined, -9, emblem));
+  return add(skin(rest(paint(polygonise(f, [-.24, hem - .03, -.22], [.24, 1.46, .26], .0078), k => k.setScalar(1))), wWide), fabric(color, null, 1, .9, undefined, -9, emblem, null, marks));
 }
 // A school pinafore bodice: a second skin over the blouse with a square neck and shoulder straps.
 export function bodice(c, add, color) {

@@ -6,6 +6,10 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 
 - Sixteen new 3D characters from the concept sheets, and a page to look at them: `/cast.html`
 - Ten of them now stand in the town and look at you when you come near (seven on medium quality, three on low)
+- Everyone looks more real up close: creased and woven cloth, stains and dusty hems, bevelled and lacquered hard things, a soft hairline, lashes, wet eyes, stubble, and faces that differ more from each other
+- Eyes, brows and heads move a little all the time, and people rest their weight on one leg
+- In close shots of a conversation the background goes out of focus, and dust floats in the sunlight (high and medium quality)
+- Shirt collars no longer have torn edges
 - Fixed a small dark mark on the back of everyone's neck
 
 ## 0.2.1 (2027-01-01)

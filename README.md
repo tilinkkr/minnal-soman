@@ -53,7 +53,7 @@ Add `?scene=` and a name to the address to start there.
 
 ## Characters
 
-`/cast.html` shows every person from the concept sheets on plain paper, one at a time; drag to turn, pinch or scroll to come closer. `?who=sajan` opens one of them. Each person is a few lines of data in `src/actors/villagers.js` or `src/actors/legends.js`: face, build, clothes, what they carry and how they stand. The pieces they wear are in `src/actors/outfit.js`. Where the townspeople stand is in `src/world/residents.js`.
+`/cast.html` shows every person from the concept sheets in a courtyard at dusk, one at a time; drag to turn, pinch or scroll to come closer. `?who=sajan` opens one of them. Each person is a few lines of data in `src/actors/villagers.js` or `src/actors/legends.js`: face, build, clothes, what they carry and how they stand. The pieces they wear are in `src/actors/outfit.js`. Creases, weave, stains and lacquer are in `src/actors/surface.js`, and `marks` on a person places the stains. Where the townspeople stand is in `src/world/residents.js`.
 
 ## Saving
 
