@@ -83,11 +83,16 @@ export const MOODS = {
   still: { sky: 1, skyI: .14, env: .34, sun: [.5, .85, .85], sunI: 1.1, fog: [.045, .10, .10], fogSun: [.05, .12, .1], density: .015, shaft: 0, exp: 1.75, lift: [-.004, .012, .012], gain: [.92, 1.03, 1.03], sat: .92, wind: 0, rain: 1, wet: 1, storm: 1 },
 };
 MOODS.day = { ...MOODS.golden, skyI: .62, env: .66, sun: [1.0, .84, .62], sunI: 4.2, density: .0010, shaft: .03, exp: 1.18, fog: [.30, .38, .46], fogSun: [.17, .13, .08], sat: 1.22, gain: [1.02, 1.0, .97], wet: .1 };
+// The hill road on a cool morning: clear near by, blue further off, and a fog that hides everything for the rescue.
+MOODS.ghat = { ...MOODS.day, sky: .45, skyI: .58, env: .64, sun: [1.0, .87, .68], sunI: 3.9, density: .0042, fog: [.36, .45, .52], fogSun: [.22, .17, .10], sat: 1.16, wet: .25, wind: .8 };
+MOODS.mist = { ...MOODS.ghat, skyI: .50, env: .74, sunI: .7, density: .085, fog: [.50, .56, .60], fogSun: [.06, .05, .04], sat: .92, wet: .6 };
 MOODS.night = { ...MOODS.storm, skyI: .026, env: .14, sun: [.40, .58, 1.0], sunI: .62, lift: [-.008, .003, .018], gain: [1.05, 1.0, .97], sat: 1.12, fog: [.022, .030, .046], fogSun: [.03, .05, .08], density: .010, exp: 1.4, wind: .9, rain: 0, wet: .55, storm: .35, night: 1 };
 MOODS.monsoon = { ...MOODS.storm, skyI: .022, env: .13, sun: [.36, .54, 1.0], sunI: .55, fog: [.012, .019, .030], fogSun: [.02, .03, .05], density: .013, exp: 1.35, lift: [-.010, .003, .020], gain: [1.05, 1.0, .97], sat: 1.12, wind: 1.7, night: 1, storm: .75 };
 MOODS.dawn = { ...MOODS.golden, sky: .4, skyI: .36, env: .5, sun: [1.0, .66, .46], sunI: 2.6, density: .009, exp: 1.3, wet: .8, night: .15 };
 // The storm is over: one low sun under the cloud, and every grain of dust in the yard holding its light.
 MOODS.rain = { ...MOODS.storm, skyI: .30, env: .62, sun: [.72, .84, .96], sunI: 1.1, fog: [.17, .205, .215], fogSun: [.06, .08, .09], density: .0105, exp: 1.42, lift: [-.004, .004, .010], gain: [1.02, 1.0, .99], sat: 1.10, wind: .9, rain: .8, wet: .9, storm: .35, night: 0 };
+// The same rain seen from inside a house where the lamps are lit.
+MOODS.lamprain = { ...MOODS.rain, skyI: .20, env: .50, sun: [.95, .84, .70], sunI: .8, gain: [1.08, 1.0, .91], lift: [.004, .002, .002], sat: 1.16 };
 MOODS.ember = { ...MOODS.golden, skyI: .50, env: .46, sun: [1.0, .60, .28], sunI: 6.2, fog: [.34, .22, .13], fogSun: [1.15, .62, .24], density: .017, shaft: .55, exp: 1.12, lift: [.006, .000, .004], gain: [1.10, .99, .88], sat: 1.14, wind: .7, rain: 0, wet: .55, storm: 0 };
 const SUNS = { ember: [.42, .30, .86] }, SUN0 = [-.62, .36, -.70];
 for (const k in MOODS) MOODS[k].night ??= k === 'storm' ? .7 : 0;

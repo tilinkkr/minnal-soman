@@ -23,7 +23,7 @@ function leafMat(o, sway, key) {
   m.customProgramCacheKey = () => 'leaf' + key; return wettable(m, .5);
 }
 const depthFor = () => null;
-class Geo { constructor() { this.p = []; this.c = []; this.f = []; this.u = []; }
+export class Geo { constructor() { this.p = []; this.c = []; this.f = []; this.u = []; }
   tri(a, b, c, col, fa, fb, fc, uv) { for (const [v, f, k] of [[a, fa, 0], [b, fb, 1], [c, fc, 2]]) { this.p.push(v[0], v[1], v[2]); this.c.push(col.r, col.g, col.b); this.f.push(f); this.u.push(...(uv ? uv[k] : [0, 0])); } }
   quad(a, b, c, d, col, fa, fb, fc, fd, uv) { this.tri(a, b, c, col, fa, fb, fc, uv && [uv[0], uv[1], uv[2]]); this.tri(a, c, d, col, fa, fc, fd, uv && [uv[0], uv[2], uv[3]]); }
   done(up = 0) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setAttribute('flex', new THREE.Float32BufferAttribute(this.f, 1)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.computeVertexNormals();

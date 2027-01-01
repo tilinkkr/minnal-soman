@@ -2,7 +2,7 @@
 // Graph scenes save the game; the pieces of the duel between them (bout1, clash...) carry `from`, the scene a retry returns to.
 import * as THREE from 'three';
 import { HOUSE } from '../world/village.js'; import { COURT, CAR, HOOD, SCOOT, BALC, FORGEC } from '../world/court.js'; import { ICE, deckY } from '../world/town.js'; import { roadX } from '../world/terrain.js';
-import { clamp, damp, smooth, lerp } from '../core/util.js'; import { along, J, L1 } from '../actors/skeleton.js'; import { stage, cut, endCut, play, hang, slowTo, face, lose, walkers } from './chapter1.js'; import { wardrobe } from '../screens.js'; import { fly } from '../game/flight.js';
+import { clamp, damp, smooth, lerp } from '../core/util.js'; import { along, J, L1 } from '../actors/skeleton.js'; import { stage, cut, endCut, play, hang, slowTo, face, lose, walkers } from './chapter1.js'; import { wardrobe } from '../screens.js'; import { fly } from '../game/flight.js'; import { warm } from './hills.js';
 const v = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI, C = (x, y, z) => [COURT.x + x, y, COURT.z + z], CV = (...a) => v(...C(...a)), Y = COURT.y;
 const SCAR = +(new URLSearchParams(globalThis.location?.search || '').get('sc') ?? -.9);
 const curve = (...p) => new THREE.CatmullRomCurve3(p.map(a => v(...a))), at = (c, x, z, yaw) => c.place(COURT.x + x, Y, COURT.z + z, yaw), toward = (a, b) => Math.atan2(b.pos.x - a.pos.x, b.pos.z - a.pos.z);
@@ -52,9 +52,9 @@ export const chapter2 = {
 
   // SCENE 2. Morning at home. Something is wrong with his fingers.
   after: {
-    enter(G) { G.save.reach('after'); const h = open(G, 'soman', [G.amma], 'village', 'dawn'), A = G.amma; G.powers = true; G.door = 1; const hy = G.floor(HOUSE.x - 5, HOUSE.z); h.place(HOUSE.x - 5.0, hy, HOUSE.z + .9, -PI / 2); A.place(HOUSE.x - 4.1, hy, HOUSE.z - .5, -PI / 2 + .6); A.look = h; G.R.fade = 0;
+    enter(G) { G.save.reach('after'); G.churam.build().then(() => warm(G)).catch(() => { }); const h = open(G, 'soman', [G.amma], 'village', 'dawn'), A = G.amma; G.powers = true; G.door = 1; const hy = G.floor(HOUSE.x - 5, HOUSE.z); h.place(HOUSE.x - 5.0, hy, HOUSE.z + .9, -PI / 2); A.place(HOUSE.x - 4.1, hy, HOUSE.z - .5, -PI / 2 + .6); A.look = h; G.R.fade = 0;
       cut(G, async S => { G.fadeTo = [1, .8]; S.shot({ from: [HOUSE.x - 7.7, 1.75, HOUSE.z - 1.6], to: [HOUSE.x - 7.4, 1.7, HOUSE.z - 1.2], look: v(HOUSE.x - 4.7, 1.95, HOUSE.z + .2), dur: 6, fov: 36 }); await S.wait(.5); await S.say('after_1', A, { gap: .1 }); h.look = v(); h.setHand(1, o => h.root.localToWorld(o.set(-.10, 1.24, .34))); h.curl[1] = .06; G.zap = dt => { const p = h.fist(1); h.look.copy(p); if (Math.random() < dt * 9) G.fx.spark(p, 2, .3, 1); }; S.shot({ dur: 5, fov: 46, near: h, lift: .13 }); await S.say('after_2', h, { gap: .1 });
-        S.shot({ from: [HOUSE.x - 7.0, 1.85, HOUSE.z + 1.7], to: [HOUSE.x - 6.8, 1.85, HOUSE.z + 1.5], look: A, dur: 4, fov: 30 }); A.mood.smile = 0; await S.say('after_3', A, { gap: .15 }); G.zap = null; h.setHand(1, null); h.look = null; }, 'town'); },
+        S.shot({ from: [HOUSE.x - 7.0, 1.85, HOUSE.z + 1.7], to: [HOUSE.x - 6.8, 1.85, HOUSE.z + 1.5], look: A, dur: 4, fov: 30 }); A.mood.smile = 0; await S.say('after_3', A, { gap: .15 }); G.zap = null; h.setHand(1, null); h.look = null; }, 'bus'); },
     update(G, dt) { walkers(G, dt); G.zap?.(dt); }, exit(G) { endCut(G); G.zap = null; G.suit.setHand(1, null); },
   },
 
