@@ -16,7 +16,7 @@ Then open http://localhost:5199. `npm run build` makes the finished site in `dis
 | Key | Action |
 |---|---|
 | W A S D | walk, ride, steer |
-| Shift | run (do not run with a full kettle) |
+| Shift | run |
 | E | pick up, put down, punch |
 | F | dodge |
 | Space | jump, brake a vehicle |
@@ -38,10 +38,11 @@ Add `?scene=` and a name to the address to start there.
 
 | Name | What happens | How it closes |
 |---|---|---|
-| `wake`, `home`, `eat` | Amma calls him to eat. He carries the kettle, steadies the table, brings the plates and finds a letter | A scooter with no brakes |
+| `wake`, `home`, `palm`, `eat` | The goat steals his love letter to Meera; from the top of a palm he sees strangers measuring the land; breakfast and another letter | A scooter with no brakes |
 | `cousins`, `ride` | Shaji and Unni arrive. He drives down to the junction | Half a bridge, in mid air |
 | `junction` | Meera at the post office. Bullies at Raghavan's forge | He gives his name for the first time |
 | `brawl`, `lucky` | The fist fight, then Vasu and the iron rod | A win he cannot explain |
+| `vadam`, `vallam` | The festival: tug of war with Raghavan as anchor, then the snake boat race. The love letter stays in his pocket | "Tell me tomorrow" |
 | `walk`, `cliff` | The walk home under a strange sky. Meera gets into a black car | A spark between his fingers |
 | `hook` | Opens the game: the last seconds before the duel | Cut to black, "three days earlier" |
 | `follow`, `strike`, `after` | Soman follows Raghavan to the ice factory. Lightning takes both | Lightning on his fingers |

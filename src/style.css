@@ -102,3 +102,4 @@ body.cine[data-tap] #warn .tk{display:none}body.cine[data-tap] #side>#warn.on{po
 .cine #hub,.cine #gain,.cine #timer,.cine #grip,.cine #veh{opacity:0!important;pointer-events:none!important}
 /* Skip sits at the top in a scene, so that it never covers the end of a subtitle. */
 .cine #skip{top:calc(1% + env(safe-area-inset-top));bottom:auto}
+body.beat #pad,body.beat #stick,body.beat #touch .tS{opacity:0!important;pointer-events:none!important}

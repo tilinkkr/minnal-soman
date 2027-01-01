@@ -4,6 +4,8 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 
 ## Unreleased
 
+- Four village missions in chapter one in place of the kettle and the plates: the goat and the love letter, climbing the palm for tender leaves, tug of war, and the snake boat race (`src/story/early.js`)
+- The thirteen missions follow the story: the contractor's plan for the land runs through all of them, and in the story's town the five main ones open after the last scene. The errand of carrying tea across the town is gone.
 - Fixed: leaving the ghat road while it was still loading left the screen black
 - Film names replaced with our own: Joy the tailor and Idival Joy (green and gold, a sun crest), Divakaran and Kanal Divakaran (ash grey, ember-red lightning), Karate Biji; boards and vehicles now say Nellikkavu
 - Running no longer stutters: the stick holds the run, movement steps are evened out, and shadows and puddle mirrors cost about half as much.

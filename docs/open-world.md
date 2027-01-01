@@ -31,6 +31,10 @@ Ground and roads are always drawn in squares; villages and woods only within 165
 
 ## Missions
 
+Chapter one has four village missions of its own in `src/story/early.js` (`home` goat, `palm`, `vadam` tug of war, `vallam` boat race). They are scenes of the story, run by the same engine through `G.tasks.solo`. `tools/storybot.js` plays them: `(await import('/tools/storybot.js')).story('vallam')`.
+
+What ties the open country's missions to the story: the contractor is the third person the lightning touched, and he wants the land cheap. Each side mission has one line about that. In the scene `town` the main missions wait until `scar` has been seen, because they tell how the story ends; in free roam (`nadu`) they are always there.
+
 The missions are in `src/story/missions.js`, one entry each: name, place, points, the villagers it needs (`cast`) and `run(M, G)`, which is read from top to bottom like a script. `src/game/mission.js` is the engine behind `M`.
 
 | | Missions |
