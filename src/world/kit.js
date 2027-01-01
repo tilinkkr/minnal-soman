@@ -99,4 +99,4 @@ export function hipRoof(B, w, d, y, h, o = .9, inset = 0.5, seed = 1, damage) { 
   for (const s of [-1, 1]) { B.box(M.wood, .05, .2, Z * 2, s * X * .99, lo - .02, 0, 0x6b4630); B.box(M.wood, X * 2, .2, .05, 0, lo - .02, s * Z * .99, 0x6b4630); }
   const slope = Math.atan2(h + .25, X), len = Math.hypot(h + .25, X); for (let z = -i; z <= i; z += .6) for (const s of [-1, 1]) B.box(M.wood, len, .1, .06, s * X / 2, (lo + t) / 2 - .09, z, 0x5b3a26, { rz: -s * slope });
 }
-export function canvasTex(w, h, draw, srgb = true) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+export function canvasTex(w, h, draw, srgb = true) { if (typeof document === 'undefined') return new THREE.Texture(); /* the sculptor's thread needs no pictures */ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }

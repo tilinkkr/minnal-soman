@@ -1,0 +1,37 @@
+// Life in the open country. A crash, a vehicle that hits him or the river costs a little of it, and a few quiet seconds give it back.
+// Nothing here runs in a fight, a scene or the villages of chapter one: those have their own rules. The bar shows only while it is not full.
+import * as THREE from 'three'; import { clamp } from '../core/util.js'; import { riverZ } from '../world/terrain.js'; import { DECKS, WORLD, inHole, nearest, holds } from '../world/naadu.js'; import { OUCH } from '../story/spoken.js';
+export const MAX = 5, WET = 10.4, LEVEL = -.25, REST = 5, HEAL = .4, DEEP = .95;
+// What a blow costs: a tenth of the bar at most for a hard crash, so only many in a row are dangerous.
+export const cost = v => clamp(.1 + v * .035, .2, .6);
+const near = (x, z, e) => DECKS.some(d => Math.abs(x - d.x) < d.hw + e && Math.abs(z - d.z) < d.hl + .5);
+export const river = (x, z) => !inHole(x, z) && Math.abs(x) < WORLD.x - 4 && Math.abs(z - riverZ(x)) < WET + .05 && !near(x, z, .45);
+const V = new THREE.Vector3();
+export class Life {
+  constructor(G) { this.G = G; this.hp = MAX; this.calm = 0; this.safe = 0; this.quiet = 0; this.last = [1e9, 0]; this.spots = []; this.t = 0; this.slow = 1; this.el = document.querySelector('#life'); this.bar = this.el.querySelector('i'); this.edge = document.querySelector('#ouch'); }
+  get on() { const G = this.G; return G.open && G.tasks.on && !G.fight.on && !G.sky.on && !G.mission.cutting && !G.dir.shot; }
+  reset() { this.hp = MAX; this.sunk = null; this.safe = 0; this.slow = 1; this.spots.length = 0; this.draw(); }
+  draw() { const k = Math.round(this.hp / MAX * 50) / 50, show = k < 1 && this.G.tasks.on; if (k === this.k && show === this.sh) return; this.k = k; this.sh = show; this.G.ui.show('life', show); this.bar.style.transform = `scaleX(${k})`; this.el.classList.toggle('low', k < .35); }
+  // May p stand here although it is river? Keeps somebody in the water from climbing a bridge's side or the edge of the old village.
+  pass(p) { if (!this.on || this.sunk) return false; if (river(p.x, p.z)) { this.last[0] = p.x; this.last[1] = p.z; return true; } const [x, z] = this.last; if (Math.hypot(x - p.x, z - p.z) < 1.2 && (inHole(p.x, p.z) || near(p.x, p.z, .45) && !holds(p.x, p.z)) && river(x, p.z)) { p.x = x; return true; } return false; }
+  lose(n, kind) { const G = this.G; this.hp = Math.max(0, this.hp - n); this.calm = 0; this.draw(); this.edge.className = kind; this.edge.animate([{ opacity: .9 }, { opacity: 0 }], { duration: 520, easing: 'ease-out' }); navigator.vibrate?.(kind === 'wet' ? 60 : 35); if (this.hp <= 0) this.faint(); }
+  say(k) { const G = this.G; if (this.quiet > 0 || G.dir.line || G.mission.on) return; this.quiet = 20; G.dir.speak(OUCH[k], G.hero); }
+  // His own vehicle ran into something. bump: metres a second lost against it.
+  crash(bump, g) { if (!this.on || this.sunk) return; G_dust(this.G, g, bump); this.lose(cost(bump)); if (bump > 7 && this.hp > 0) this.say('crash'); }
+  // A moving vehicle ran into him on foot.
+  hit(o) { const G = this.G, h = G.hero; if (!this.on || this.sunk || this.safe > 0 || o.v < 1.8 || h.rag.on || G.traffic.aboard) return; this.safe = 2.2; const v = o.v, q = o.g.position, d = V.set(h.pos.x - q.x, 0, h.pos.z - q.z).normalize(), w = new THREE.Vector3(Math.sin(o.yaw) * .7 + d.x * .5, 0, Math.cos(o.yaw) * .7 + d.z * .5).normalize(); o.v = Math.min(o.v, .6); o.horn = 2.5; G.audio.horn(o); G.audio.thud(.8); G.audio.punch(.5); G.eye.hit(.5); G.fx.dust(h.pos, 8, 1.2);
+    if (v > 4.2 && !G.carry.obj) h.knock(w.multiplyScalar(1.4 + v * .22).setY(1.5), 'chest', false); else { const y = h.root.rotation.y; h.flinch.hit(new THREE.Vector3(w.x * Math.cos(y) - w.z * Math.sin(y), 0, w.x * Math.sin(y) + w.z * Math.cos(y)), 1, 'chest'); G.vel.set(w.x * 2.4, 0, w.z * 2.4); } this.lose(cost(v)); }
+  splash(p, n, k) { const G = this.G, R = Math.random; for (let i = 0; i < n; i++) { const a = R() * 6.28, s = (.4 + R()) * k; G.fx.d.put(p.x + Math.cos(a) * .25, LEVEL + .05, p.z + Math.sin(a) * .25, Math.cos(a) * s, 1 + R() * 2.2 * k, Math.sin(a) * s, .78, .86, .88, .42, .07 + R() * .1 * k, .45 + R() * .4, 7, .6); } }
+  noise(v) { const A = this.G.audio; A.burst(900, .5, .5, .55 * v, 'lowpass', 220); A.burst(3200, .6, .35, .22 * v, 'bandpass', 900); }
+  // The river: he wades in to the waist; deeper than that the water takes him, and he is back on the bank a second later.
+  water(dt) { const G = this.G, W = G.wheels, o = W.on ? W.cur : null, p = o ? o.g.position : G.hero.pos, d = river(p.x, p.z) ? LEVEL - G.ground(p.x, p.z) : 0, v = o ? Math.abs(o.v) : G.vel.length(); this.slow = d > .1 ? clamp(1 - d * .6, .45, 1) : 1;
+    if (d > .12) { if (!this.in) { this.in = 1; this.noise(o ? 1 : .6); this.splash(p, o ? 34 : 14, o ? 1.7 : 1); if (o) G.eye.hit(.35); } if (o) o.v *= Math.exp(-2.4 * d * dt); if (v > .4 && Math.random() < dt * 16) this.splash(p, 2, .7); if ((this.drip = (this.drip || 0) - dt) < 0 && v > .4) { this.drip = .45; G.audio.step(true); } } else if (d <= .02) this.in = 0;
+    if (d > (o ? .6 : DEEP)) { this.sunk = { t: 0, o }; this.noise(1); this.splash(p, 40, 1.5); G.ctl = false; G.vel.set(0, 0, 0); G.ui.prompt(null); } }
+  rescue(dt) { const G = this.G, s = this.sunk; if (G.mission.cutting || !G.tasks.on) { this.sunk = null; G.R.fade = 1; return; } s.t += dt; if (!s.back) { G.R.fade = Math.max(0, 1 - s.t / .45); G.fadeTo = null; if (s.t < .6) return; s.back = 1; this.home(); G.ctl = true; G.fadeTo = [1, .6]; this.sunk = null; this.in = 0; G.ui.warn('പുഴയിൽ വീണു!'); G.tip = 2.2; this.lose(s.o ? 1 : .6, 'wet'); this.say('river'); } }
+  // Back to where he last stood well clear of the water.
+  home() { const G = this.G, W = G.wheels, h = G.hero, p = W.on ? W.cur.g.position : h.pos; let q = this.spots[0]; if (!q || river(q[0], q[1])) { const n = nearest(p.x, p.z) || [p.x, p.z]; q = [n[0], n[1] + Math.sign(n[1] - riverZ(n[0])) * 4, h.yaw]; } this.spots.length = 0; if (W.on) { W.park(W.cur, q[0], q[1], q[2]); W.cy = undefined; W.seatHero(); } else h.place(q[0], G.floor(q[0], q[1]), q[1], q[2]); this.last[0] = 1e9; G.in.yaw = q[2]; G.eye.reset?.(); }
+  faint() { const G = this.G, h = G.hero; if (G.wheels.on) G.wheels.exit(); this.sunk = null; G.ui.warn('തലകറങ്ങി! ഒന്നു വിശ്രമിച്ചു'); G.tip = 3; G.R.fade = 0; G.fadeTo = [1, 1.4]; if (G.tasks.a) G.tasks.fail('ജീവൻ തീർന്നു! വീണ്ടും ശ്രമിക്കൂ'); this.home(); h.getUp = 0; G.ctl = true; this.hp = MAX; this.safe = 3; this.draw(); this.say('faint'); }
+  update(dt) { if (dt <= 0) return; const G = this.G; if (!G.open || !G.tasks.on) { if (this.hp < MAX || this.sunk) this.reset(); this.slow = 1; return; } if (this.safe > 0) this.safe -= dt; if (this.quiet > 0) this.quiet -= dt; if (this.sunk) { this.rescue(dt); return; } if (!this.on) { this.slow = 1; return; } if ((this.calm += dt) > REST && this.hp < MAX) { this.hp = Math.min(MAX, this.hp + HEAL * dt); this.draw(); } if (G.ctl !== true || G.traffic.aboard) return; this.water(dt); if (this.sunk) return;
+    if ((this.t -= dt) < 0) { this.t = .4; const W = G.wheels, p = W.on ? W.cur.g.position : G.hero.pos; if (Math.abs(p.z - riverZ(p.x)) > WET + 2.5 && !G.hero.rag.on && !G.hero.air.up) { this.spots.push([p.x, p.z, W.on ? W.cur.yaw : G.hero.yaw]); if (this.spots.length > 3) this.spots.shift(); } } }
+}
+function G_dust(G, g, bump) { const s = Math.sin(g.rotation.y), c = Math.cos(g.rotation.y), p = V.set(g.position.x + s * g.len / 2, g.position.y + .4, g.position.z + c * g.len / 2); G.fx.cloud(p, 3 + bump * .5 | 0, .35, 1); }

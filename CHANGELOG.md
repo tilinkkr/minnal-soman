@@ -7,6 +7,19 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 - The lightning strikes the two men in two places, and each half is told through that man's own eyes, one after the other. Soman climbs Karimpara at night to cry over Meera and is struck on the top; in the same hour Raghavan runs home with Lakshmi's medicine and is struck in his own yard. It is still one bolt that splits in the cloud, so the bridge and the duel keep their meaning
 - Soman now sees Meera with the contractor before he climbs, and the player sees who put his hat beside Raghavan and crushed the medicine
 - The scene where both were struck together in the ice factory is gone, with four recorded lines that only fitted it. Old saves left there open on the hill. Fourteen new lines wait for a recording (`UNVOICED` in `src/story/script.js`); `npm run voices2` makes them
+- New mission "കനലും ഇടിവാളും" at Deepakkavu with Joy the tailor, Idival Joy, Divakaran and Kanal Divakaran. Joy, Divakaran, Karate Biji and Josemon also stand in the town and can be talked to, and the older missions use the fuller characters
+- Every spoken line in the missions and town tasks has a voice (170 recordings, loaded one mission at a time)
+- Fixed: the hero and vehicles could pass inside the hill beside the town, and vehicles sank into the country road
+- A life bar: hitting things with a vehicle or being hit by one costs a little, and it comes back by itself. The river slows him, and deep water carries him back to the bank
+- Fixed: his hands did not reach the kettle and plates when lifting them, and in the tea task the kettle appeared from nowhere
+- Main and side missions are numbered and led in order, one at a time, with a list on the big map (`മിഷനുകൾ`)
+- Loading shows a percentage
+- The title opens after a shorter load (about 5 seconds instead of 13 on phone settings, measured on one laptop): people are sculpted in background threads, and townspeople and far scenery follow in small steps while playing
+- Fixed: when somebody changed pace in mid-step a foot could lose its place, and a scene aimed near it lost its picture
+- Fixed: a hard line across the river where the town's water met the open country's
+- People walk on nearly straight legs instead of bent knees: the heel lands first, the hips shift over the standing foot, the heel peels off and the knee folds into the next step; running no longer dips at every stride
+- Starting, stopping and standing still look natural, and everyone has their own way of walking, from Amma's short steps to Vasu's wide ones
+- Vehicle engines, starts, horns, skids, doors, air brakes and the wet road are now real recordings (Freesound, CC0; listed in `docs/vehicles.md`), 0.7 MB in all, fetched one vehicle at a time
 - Fixed: leaving the ghat road while it was still loading left the screen black
 - Film names replaced with our own: Joy the tailor and Idival Joy (green and gold, a sun crest), Divakaran and Kanal Divakaran (ash grey, ember-red lightning), Karate Biji; boards and vehicles now say Nellikkavu
 - Running no longer stutters: the stick holds the run, movement steps are evened out, and shadows and puddle mirrors cost about half as much.
