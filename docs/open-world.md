@@ -43,7 +43,7 @@ The missions are in `src/story/missions.js`, one entry each: name, place, points
 - `M.go`, `use`, `collect`, `pick`, `fight`, `rail` and `bring` are the things a mission can ask for. Each returns a promise; leaving or losing the mission ends all of them.
 - Cameras in scenes go through `M.clear`, which walks round to a free view when a wall or a person is in the way. Use `M.sun()` to keep the sun behind the camera.
 - A person who is not in the cast of the branch is played by a stand-in (`PART`).
-- New lines are written in place as `[name, Malayalam, English]`. They have subtitles and no recorded voice yet.
+- New lines are written in place as `[name, Malayalam, English]`. `npm run voices3` records every line that has no voice yet into `public/voices/m/`; the file name comes from the Malayalam text, so a changed line is recorded again.
 - Points go through `G.save.earn`. A choice in `posters` is kept with `G.save.like`.
 
 To play one by itself in the page: `(await import('/tools/missionbot.js')).mission('blackout')`, with `{ watch: true }` to let the scenes run.

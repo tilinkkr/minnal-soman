@@ -4,6 +4,14 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 
 ## Unreleased
 
+- New mission "കനലും ഇടിവാളും" at Deepakkavu with Joy the tailor, Idival Joy, Divakaran and Kanal Divakaran. Joy, Divakaran, Karate Biji and Josemon also stand in the town and can be talked to, and the older missions use the fuller characters
+- Every spoken line in the missions and town tasks has a voice (170 recordings, loaded one mission at a time)
+- Fixed: the hero and vehicles could pass inside the hill beside the town, and vehicles sank into the country road
+- A life bar: hitting things with a vehicle or being hit by one costs a little, and it comes back by itself. The river slows him, and deep water carries him back to the bank
+- Fixed: his hands did not reach the kettle and plates when lifting them, and in the tea task the kettle appeared from nowhere
+- Main and side missions are numbered and led in order, one at a time, with a list on the big map (`മിഷനുകൾ`)
+- Loading shows a percentage
+- Fixed: a hard line across the river where the town's water met the open country's
 - Fixed: leaving the ghat road while it was still loading left the screen black
 - Film names replaced with our own: Joy the tailor and Idival Joy (green and gold, a sun crest), Divakaran and Kanal Divakaran (ash grey, ember-red lightning), Karate Biji; boards and vehicles now say Nellikkavu
 - Running no longer stutters: the stick holds the run, movement steps are evened out, and shadows and puddle mirrors cost about half as much.

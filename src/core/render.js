@@ -169,9 +169,10 @@ export class Render {
   }
   // Everything the story will need goes to the graphics chip while the loading screen is up. Otherwise each new street, face or shader stops
   // the picture for a moment the first time it comes into view, which is mostly while running.
-  async warm() {
+  // tell(k): how many of the shaders are ready, 0 to 1.
+  async warm(tell) {
     const r = this.renderer, S = this.scene, was = []; const into = on => r.setRenderTarget(on ? this.ao.beautyRenderTarget : null);
-    into(true); const ready = r.compileAsync(S, this.camera); into(false); await Promise.race([ready, new Promise(f => setTimeout(f, 8000))]);
+    into(true); const ready = r.compileAsync(S, this.camera); into(false); const look = setInterval(() => { const P = r.info.programs; tell?.(P.length ? P.filter(p => p.isReady()).length / P.length : 0); }, 120); await Promise.race([ready, new Promise(f => setTimeout(f, 8000))]); clearInterval(look);
     S.traverse(o => { if (o.isLight) return; was.push(o, o.visible, o.frustumCulled); o.visible = true; o.frustumCulled = false; }); const c = this.camera.layers.mask, k = r.info.render.frame; this.camera.layers.enableAll();
     try { r.shadowMap.needsUpdate = true; into(true); r.setScissorTest(true); r.setScissor(0, 0, 2, 2); this.ao.beautyRenderTarget.scissorTest = true; this.ao.beautyRenderTarget.scissor.set(0, 0, 2, 2); into(true); r.render(S, this.camera); }
     finally { this.ao.beautyRenderTarget.scissorTest = false; r.setScissorTest(false); into(false); this.camera.layers.mask = c; for (let i = 0; i < was.length; i += 3) { was[i].visible = was[i + 1]; was[i].frustumCulled = was[i + 2]; } }
