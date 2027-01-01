@@ -4,6 +4,7 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 
 ## Unreleased
 
+- Fixed: leaving the ghat road while it was still loading left the screen black
 - Film names replaced with our own: Joy the tailor and Idival Joy (green and gold, a sun crest), Divakaran and Kanal Divakaran (ash grey, ember-red lightning), Karate Biji; boards and vehicles now say Nellikkavu
 - Running no longer stutters: the stick holds the run, movement steps are evened out, and shadows and puddle mirrors cost about half as much.
 - A typical phone downloads 4 MB of textures and skies instead of 26, and loading is about a quarter shorter.
