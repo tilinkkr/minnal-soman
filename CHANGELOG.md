@@ -4,6 +4,16 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 
 ## Unreleased
 
+- Open country: five new panchayats round Nellikkavu, joined by a ring road, with their own shops, homes, people and traffic
+- The little map now shows the whole country round Soman, his real position and the way to the goal; a tap (or M) opens the full map with every mission, play area, vehicle, bus and shop on it, and a key to hide or show each kind
+- A tap on the full map sets a pin. The gold line leads there by road, with the next turn, the distance and the time beside the little map; the pin also works during a mission, with a blue line
+- "നാട് ചുറ്റാം" on the title opens the country without the story
+- Thirteen missions in the open country: five that tell one story (the blackout, the runaway bus, the second lightning man, the festival, Amma's scar) and eight side missions. Each has its own scenes at the start, in between and at the end
+- Soman walks about in plain clothes and changes into the suit by lightning when a mission begins
+- Less glare when walking or driving towards the low sun in the open country
+- The Skip button sits at the top, clear of the subtitles
+- Level ground kept for football, cricket and the auditorium
+- Notes in `docs/open-world.md`
 - Malayalam corrected in 40 places (25 spoken lines, 15 on screen); two lines recorded again
 - New mission after the power arrives: the KSRTC bus over the mountain pass. Ticket, brake failure, the drop, lifting the bus in the mist, and an excuse about the gym
 - New evening at home: the glove, Amma on the swing, the loft
@@ -16,7 +26,11 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 - Ten vehicles remodelled from the drawn model sheets: bus, auto, Ambassador, police jeep, scooter and bicycle have new looks; the Bullet, the hatchback, the goods carrier and the truck are new
 - All but the bus can be driven
 - `vehicles.html` shows any vehicle on its own; notes in `docs/vehicles.md`
-- Places to play without missions, in three parts of the map: football in a harvested paddy field (kandam), village cricket, and an auditorium with chess, carrom and aadu puli attam (goats and tigers). Open them from കളിസ്ഥലം on the first screen or from their signs; notes in `docs/play-grounds.md`
+- Places to play without missions, in three parts of the map: football in a harvested paddy field (kandam), village cricket, and an auditorium with chess, carrom and aadu puli attam (goats and tigers). Open them from കളിസ്ഥലം on the first screen or from their gates in the open country; notes in `docs/play-grounds.md`
+- Running straight with the thumb stick goes straight: a slight slant no longer turns the hero and leaves the camera at his side
+- The camera stays further back when he runs, and no longer ends up inside a bus or a wall ahead
+- Runners lean about half as much in a turn
+- Townspeople walk properly: knees bend on the forward step, feet stay where they land, arms swing, mundus and skirts hang whole, and bodies face the way they move
 
 ## 0.2.1 (2027-01-01)
 

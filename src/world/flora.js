@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng, fbm, smooth } from '../core/util.js';
 import { M, wind, wettable, canvasTex } from './kit.js';
-import { groundY, roadX, trackX, PADDY } from './terrain.js';
+import { groundY, roadX, trackX, PADDY } from './terrain.js'; import { CORE, inHole } from './naadu.js';
 
 // Foliage: vertex-shader wind (cost O(1) on the CPU for any number of plants) and sun shining through leaves.
 function leafMat(o, sway, key) {
@@ -64,9 +64,9 @@ export function buildFlora(scene, colliders) {
   const R = rng(77), O = new THREE.Object3D(), C = new THREE.Color();
   // Plants are bucketed into map cells in one O(n) pass. Each cell is its own InstancedMesh, so the camera,
   // the shadow map and the reflection each draw only the cells they can see.
-  const cells = [];
+  const cells = []; const bare = (x, z) => !inHole(x, z) || Math.abs(x) > CORE.x1 && Math.abs(z + 122) < 9; // the open country plants its own (land.js), and the ring road starts here
   const inst = (geo, mat, list, { shadow = true, layer = 0, cell = 26, far = 0, refl = 1e9 } = {}) => { const by = new Map(); for (const p of list) { const k = Math.floor(p[0] / cell) + ',' + Math.floor(p[2] / cell); by.has(k) ? by.get(k).push(p) : by.set(k, [p]); }
-    for (const l of by.values()) { const m = new THREE.InstancedMesh(geo, mat, l.length); let cx = 0, cz = 0; l.forEach((p, i) => { cx += p[0] / l.length; cz += p[2] / l.length; O.position.set(p[0], p[1], p[2]); O.rotation.set(p[5] || 0, p[3], p[6] || 0); O.scale.setScalar(p[4]); O.updateMatrix(); m.setMatrixAt(i, O.matrix); const k = .82 + R() * .34; m.setColorAt(i, C.setRGB(k * (.95 + R() * .12), k, k * .95)); }); m.castShadow = shadow; m.receiveShadow = true; m.userData.soft = mat !== M.palmBark && mat !== M.bark; m.layers.set(layer); m.computeBoundingSphere(); m.boundingSphere.radius += 1.5; scene.add(m); if (far) cells.push([m, cx, cz, far + cell * .7]); } };
+    for (const l of by.values()) { const m = new THREE.InstancedMesh(geo, mat, l.length); let cx = 0, cz = 0; l.forEach((p, i) => { cx += p[0] / l.length; cz += p[2] / l.length; O.position.set(p[0], p[1], p[2]); O.rotation.set(p[5] || 0, p[3], p[6] || 0); O.scale.setScalar(bare(p[0], p[2]) ? 0 : p[4]); O.updateMatrix(); m.setMatrixAt(i, O.matrix); const k = .82 + R() * .34; m.setColorAt(i, C.setRGB(k * (.95 + R() * .12), k, k * .95)); }); m.castShadow = shadow; m.receiveShadow = true; m.userData.soft = mat !== M.palmBark && mat !== M.bark; m.layers.set(layer); m.computeBoundingSphere(); m.boundingSphere.radius += 1.5; scene.add(m); if (far) cells.push([m, cx, cz, far + cell * .7]); } };
   const palmLeaf = leafMat({ roughness: .6 }, .55, 'palm'), soft = leafMat({}, .16, 'soft'), card = leafMat({ map: leafCard(), alphaTest: .45 }, .12, 'card');
   const blocked = (x, z, m = 0) => onPlot(x, z, m) || (m > 0 && GROVE.some(g => Math.hypot(g[0] - x, g[1] - z) < 1.6)) || (z < -54 + m && z > -176 - m && Math.abs(x) < 70 + m) || (z < 15 && z > -24 && Math.abs(x - trackX(z)) < 2.2 + m) || (x > -10.5 - m && x < -3 && z > -38.5 - m && z < -29.5 + m) || Math.abs(x - roadX(z)) < 3.1 + m || (x > 6 - m && x < 21 + m && z > 10 - m && z < 33 + m) || (x > 3.4 - m && x < 14 + m && z > -43 - m && z < -13 + m);
   const home = (x, z, m = .6) => x > 20 - m && x < 39 + m && z > 11 - m && z < 33 + m; // Soman's back yard: cleared ground

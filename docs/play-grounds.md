@@ -1,6 +1,6 @@
 # Play grounds
 
-Places to play without missions. They open from **കളിസ്ഥലം** on the first screen, or from a sign by the road during free play. Leaving puts the player back where he stood.
+Places to play without missions. They open from **കളിസ്ഥലം** on the first screen, or from their gates in the open country (they are on the map under കളിസ്ഥലങ്ങൾ). Leaving puts the player back where he stood.
 
 | Scene | Place | Game |
 |---|---|---|
@@ -30,5 +30,5 @@ Places to play without missions. They open from **കളിസ്ഥലം** on 
 - `play.js` is the only file the game loop knows. It lists the grounds, loads one when it is wanted, and takes over floor, walls and camera while a game is on.
 - `*-sim.js`, `chess.js`, `carrom.js`, `tigers.js` hold rules and computer players with no graphics. `npm run test:play` plays whole matches with them.
 - `football.js`, `cricket.js`, `hall.js` and `table-*.js` draw them. `anim.js` has the kicks, dives, bowling arm and throws; `scenery.js` the ground, trees and crowd; `hud.js` and `play.css` everything on the screen.
-- Where a ground stands: `own` in the list, far from the village, with its own scenery. When the open country (`G.land`) is in the game, its plots `kandam`, `cricket` and `auditorium` are used and the ground is made while the player is on his way to it.
+- Where a ground stands: on the plots `kandam`, `cricket` and `auditorium` in `src/world/naadu.js`. It is made while the player is on his way to it.
 - To add a ground: one row in `SPOTS`, and a module with a `Game` class (`build`, `enter`, `leave`, `update`, `camera`, `control`, `floor`).
