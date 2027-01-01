@@ -5,7 +5,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { GTAO } from './gtao.js';
-import { lerp } from './util.js'; import { tier, detect, level } from './tier.js'; import { Lamps, VLight } from './lamps.js'; import { thin } from './passes.js'; import { Dof } from './dof.js'; import { Haze, OVER } from './haze.js';
+import { lerp } from './util.js'; import { tier, detect, level } from './tier.js'; import { Lamps, VLight } from './lamps.js'; import { thin, settle } from './passes.js'; import { Dof } from './dof.js'; import { Haze, OVER } from './haze.js';
 
 // Percentage-closer soft shadows (PCSS). The shadow map only answers "is it dark at this depth?", so the blocker search asks four places at three
 // depths: how many still say dark 1.2 m and 4.5 m nearer the sun tells how far away the blocker is, and that sets how wide the edge is filtered.
@@ -109,6 +109,10 @@ for (const k in MOODS) MOODS[k].night ??= k === 'storm' ? .7 : 0;
 const mixMood = (a, b, t) => { const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) ? a[k].map((v, i) => lerp(v, b[k][i], t)) : lerp(a[k], b[k], t); return o; };
 
 // The scene is drawn once, into the buffer every later pass reads.
+// Solid things from near to far, in rings that double in width, so a wall behind another wall is never shaded. Inside a ring, things of one material stay together.
+// Leaves and grass, full of holes, come after what hides them; the ground and the sky come last.
+const ring = o => { const m = o.material; return (m.alphaTest > 0 || m.alphaToCoverage ? 64 : 0) + (o.z > 1 ? Math.log2(o.z) * 2 | 0 : 0); };
+const nearFirst = (a, b) => a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || ring(a) - ring(b) || a.material.id - b.material.id || a.z - b.z || a.id - b.id;
 class Plain { constructor(R) { this.R = R; this.enabled = true; this.needsSwap = false; this.clear = false; this.renderToScreen = false; } setSize() { } dispose() { } render(r) { const old = r.autoClear; r.autoClear = true; r.setRenderTarget(this.R.ao.beautyRenderTarget); r.render(this.R.scene, this.R.camera); r.autoClear = old; } }
 const m0 = m => .16 * Math.min(.018, m.density + .003 * (m.night || 0));
 export class Render {
@@ -116,7 +120,7 @@ export class Render {
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     r.toneMapping = THREE.AgXToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.info.autoReset = false;
     if (r.shadowMap.render) { const S = r.shadowMap, draw = S.render; S.render = (...q) => S.needsUpdate || S.autoUpdate ? thin(() => draw.apply(S, q)) : draw.apply(S, q); }
-    this.tier = detect(r.getContext(), opt.quality ?? -1); this.dev = tier; this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(42, 1, .08, 900);
+    this.tier = detect(r.getContext(), opt.quality ?? -1); this.dev = tier; this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false; this.renderer.setOpaqueSort(nearFirst); this.camera = new THREE.PerspectiveCamera(42, 1, .08, 900);
     this.camera.layers.enable(1); // layer 1: detail the puddle reflections skip
     this.time = 0; this.flash = 0; this.fade = 1; this.ripple = 0; this.shake = 0; this.blur = this.blurTo = this.dash = 0; this.keep = 5; this.vp = new THREE.Matrix4(); this.was = new THREE.Matrix4(); this.eyeWas = new THREE.Vector3();
     this.mood = { ...MOODS.golden }; this.moodFrom = this.moodTo = MOODS.golden; this.moodT = 1; this.moodDur = 1;
@@ -151,10 +155,10 @@ export class Render {
           vec3 dk=mix(vec3(.10,.13,.16),vec3(.62,.70,.74),m); dk+=vec3(.35,.8,.7)*uEye*exp(-rr*3.2)*.9; float hz=smoothstep(0.,.35,d.y);
           c=mix(c,dk*2.2,uStorm*(.55+.45*hz)); }
         gl_FragColor=vec4(c*i,1.); }` }));
-    this.sky.frustumCulled = false; this.sky.renderOrder = -10; this.scene.add(this.sky);
+    this.sky.frustumCulled = false; this.sky.renderOrder = 20; /* after everything solid: only the sky that is really seen is worked out */ this.scene.add(this.sky);
 
     this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType }));
-    this.ao = new GTAO(); this.ao.camera(this.camera); this.composer.addPass(this.plain = new Plain(this)); this.composer.addPass(this.ao);
+    this.ao = new GTAO(); if (tier.i) this.slim = this.ao.slim(this.renderer); this.ao.camera(this.camera); this.composer.addPass(this.plain = new Plain(this)); this.composer.addPass(this.ao);
     this.atmo = new ShaderPass(Atmosphere); { const u = this.atmo.uniforms; this.haze = new Haze(vs, Atmosphere.hazeShader, u); u.tHaze.value = this.haze.texture; u.uHz.value = this.haze.size; this.composer.addPass(this.haze); } this.atmo.textureID = '_'; this.atmo.uniforms.tDiffuse.value = this.ao.beautyRenderTarget.texture; this.atmo.uniforms.tAO.value = this.ao.texture; this.composer.addPass(this.atmo);
     this.dof = new ShaderPass(Dof()); this.dof.enabled = false; this.composer.addPass(this.dof); this.ap = this.apTo = 0; this.focus = this.focusTo = 3;
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .30, .5, 1.7); this.composer.addPass(this.bloom);
@@ -162,7 +166,8 @@ export class Render {
     { const m = this.bloom.materialHighPassFilter; m.fragmentShader = m.fragmentShader.replace('gl_FragColor =', 'texel.rgb *= min(1., 5. / max(1e-4, max(texel.r, max(texel.g, texel.b)))); gl_FragColor ='); m.needsUpdate = true; }
     this.composer.addPass(new OutputPass());
     this.grade = new ShaderPass(Grade); this.composer.addPass(this.grade);
-    addEventListener('resize', () => this.resize()); this.resize(); this.applyMood();
+    { /* A phone tells its new size late, after turning or when the address bar slides away; some tell it only once. So the page itself is watched, and a size that does not fit is noticed. */
+      const fit = () => { if (innerWidth !== this.seenW || innerHeight !== this.seenH) this.resize(); }, later = () => { fit(); for (const t of [120, 400, 1000]) setTimeout(fit, t); }; for (const k of ['resize', 'orientationchange', 'fullscreenchange', 'pageshow']) addEventListener(k, later); globalThis.visualViewport?.addEventListener('resize', later); } this.resize(); this.applyMood();
   }
   // 0 high, 1 medium, 2 low. Everything that costs time scales here; what the player must read (faces, telegraphs, signs) never does.
   setTier(i) {
@@ -171,12 +176,14 @@ export class Render {
     this.ao.enabled = true; this.atmo.uniforms.uAO.value = 1; A.uSlices.value = L.ao[0]; A.uSteps.value = L.ao[1]; this.ao.samples(L.samples);
     this.haze.scale = L.haze; this.atmo.uniforms.uSteps.value = L.fog; this.lamps.resize(L.lamps); this.gloss(i < 2); this.resize();
   }
+  // The weakest phones: 1 draws the last pass on fewer pixels, 2 goes below the usual least. The level's own table is never changed.
+  lean(n) { this.leaned = n; const L = this.L = { ...level(this.qi) }; if (n) { L.out = n > 1 ? .5 : .75; L.min = n > 1 ? .24 : .3; L.good = n > 1 ? .3 : .38; L.px = Math.min(L.px, n > 1 ? .32 : .42); this.px = Math.min(this.px, L.px); } this.ao.samples(n ? 4 : L.samples); /* phone chips smooth edges inside their own tiles, almost for nothing, and few pixels need it most */ this.resize(); }
   // Lacquer and cloth sheen are extra light loops in the shader. Weak devices drop them, and get the value back if the setting is raised.
   gloss(on, root = this.scene) { const seen = new Set(); root.traverse(o => { for (const m of o.material ? Array.isArray(o.material) ? o.material : [o.material] : []) { if (!m.isMeshPhysicalMaterial || seen.has(m)) continue; seen.add(m); const k = m.userData.gloss ??= [m.clearcoat, m.sheen, m.transmission, m.iridescence]; [m.clearcoat, m.sheen, m.transmission, m.iridescence] = on ? k : [0, 0, 0, 0]; m.needsUpdate = true; } }); }
   // Two sizes. The screen gets its own pixels, as far as an eye can tell them apart; the world is drawn on `px` million of them and brought up in the
   // last pass. So buttons of light, edges and grain stay crisp while the heavy part of the work is whatever this device can carry.
   resize() {
-    const w = Math.max(2, innerWidth), h = Math.max(2, innerHeight), L = this.L || level(tier.start), n = w * h / 1e6, out = Math.min(devicePixelRatio || 1, Math.max(1, Math.sqrt(L.out / n))), s = this.ratio = Math.min(out, Math.sqrt(Math.max(.1, this.px || 1) / n));
+    this.seenW = innerWidth; this.seenH = innerHeight; const w = Math.max(2, innerWidth), h = Math.max(2, innerHeight), L = this.L || level(tier.start), n = w * h / 1e6, out = Math.min(devicePixelRatio || 1, Math.max(this.leaned ? .8 : 1, Math.sqrt(L.out / n))), s = this.ratio = Math.min(out, Math.sqrt(Math.max(.1, this.px || 1) / n));
     this.renderer.setPixelRatio(out); this.renderer.setSize(w, h, false); (this.inner ??= new THREE.Vector2()).set(Math.round(w * s), Math.round(h * s)); this.composer.setPixelRatio(1); this.composer.setSize(this.inner.x, this.inner.y);
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); const g = this.grade.uniforms; this.renderer.getDrawingBufferSize(g.uPx.value); g.uSrc.value.copy(this.inner); g.uSharp.value = .28 + .5 * Math.min(1, out / s - 1); this.dof.uniforms.uPx.value.copy(this.inner); this.atmo.uniforms.uNF.value.set(this.camera.near, this.camera.far);
   }
@@ -229,7 +236,10 @@ export class Render {
   }
   // At night a soft warm light rides beside the lens, as a film crew would hold one, so a face is always skin and never a silhouette.
   light(dt, subject) { const c = this.camera, n = this.mood.night || 0, f = this.fill, d = Math.min(3, c.position.distanceTo(subject)); f.position.set(-1.1, .75, -Math.max(0, d - 1.7)).applyMatrix4(c.matrixWorld); f.intensity = n * (this.fillK ?? 1) * 5.2; this.lamps.update(dt, this.fo.copy(subject)); }
+  // Called by whoever draws first in a frame: the mirror or the picture itself.
+  place() { if (this.placed) return; settle(this.scene); this.placed = true; }
   render() {
+    this.place(); this.placed = false;
     const c = this.camera; c.updateMatrixWorld();
     if (this.shake > 0) { const s = this.shake * .02, t = this.time * 31; c.rotateX(Math.sin(t * 1.3) * s * .5); c.rotateY(Math.sin(t) * s * .5); c.updateMatrixWorld(); }
     const u = this.atmo.uniforms; u.tDepth.value = this.ao.beautyRenderTarget.depthTexture;

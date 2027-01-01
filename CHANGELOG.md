@@ -4,6 +4,13 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 
 ## Unreleased
 
+- A poster of everybody in the story behind the loading bar, one for wide and one for tall screens, about 60 KB each (`tools/poster.js`)
+- Much less work per frame: lighter shapes for everything far away, in shadow or in a puddle; people and things behind the camera are left out; materials no longer change their shader again and again
+- The weakest phones get two more, lighter steps before the game stutters; shadows, fog and light always stay
+- Phones: no black bars over the picture in cut scenes, and nobody is left half in the picture at the side
+- Upright phones show the hero on the title, and the small "loading the rest" line goes away when it is done
+- `tools/phones.mjs` plays the game on eight made-up phones, from an iPhone 15 Pro to a Redmi 9A
+- Vercel Speed Insights on the published site
 - Cut scenes are filmed by one smooth, motion-controlled camera: it glides from shot to shot, follows whoever it films, and cuts only for a jump in time or place (`docs/movement/17_scene_camera.md`)
 - Laptop, phone held sideways and phone held upright each have their own framing
 - People no longer stand inside each other, walls or vehicles in the story scenes and the mission scenes

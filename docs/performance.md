@@ -104,3 +104,10 @@ For anything new: give it a light shape (`light`, `lighten` in `src/core/passes.
 | Every side mission | `.tasks('town')` and `.tasks('forge')` from the same file |
 | Every vehicle | `.drive()` from the same file |
 | Controls that overlap or leave the screen | `(await import('/tools/phone.js')).clash()` |
+| Speed on eight made-up phones | `node tools/phones.mjs redmi12c,iphone12 --scenes town,ride` with the dev server running and the game closed everywhere else |
+
+## Made-up phones
+
+`tools/phones.mjs` gives the game the real screen size, touch and chip name of a phone, so it picks the level it would pick there. The speed is worked out: the time measured on the laptop, set right against a fixed job, times how much slower that phone is. Those factors are rough, so the numbers are good for comparing before and after, not as a promise for a real phone.
+
+What gives way when frames take too long, in this order: pixels, the picture level (0, 1, 2), then `G.less()` steps 1 and 2, which draw fewer pixels in the last pass, refresh shadows and puddles less often, use the light shapes sooner and thin out passers-by.

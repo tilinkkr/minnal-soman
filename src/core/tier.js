@@ -7,16 +7,16 @@ export const tier = { i: 0, start: 0, lite: false, small: false, touch: false, r
 export const LEVELS = {
   0: { px: 2.6, min: 1.3, good: 2, max: 4.2, out: 5, shadow: 2048, radius: 3, ao: [2, 5], samples: 4, haze: 1, fog: 10, lamps: 4 },
   rich: { px: 3.7, min: 2, good: 2.8, max: 8.3, out: 8.3, shadow: 4096, radius: 4.5, ao: [3, 6], fog: 14 },
-  phone: { px: 1.3, min: .8, good: 1.1, max: 2.2, out: 2.6, shadow: 1536, radius: 2.6, ao: [2, 3], samples: 2, haze: .5, fog: 8 }, // high, on a phone
-  1: { px: 1, min: .6, good: .8, max: 1.7, out: 2.2, shadow: 1536, radius: 2.6, ao: [1, 3], samples: 2, haze: .5, fog: 6, lamps: 3 },
-  2: { px: .6, min: .38, good: .5, max: .95, out: 1.5, shadow: 1024, radius: 1.6, ao: [1, 2], samples: 2, haze: .5, fog: 4, lamps: 2 },
+  phone: { px: 1.1, min: .5, good: .6, max: 2.2, out: 2.2, shadow: 1536, radius: 2.6, ao: [2, 3], samples: 2, haze: .5, fog: 8 }, // high, on a phone
+  1: { px: .8, min: .45, good: .5, max: 1.7, out: 1.8, shadow: 1536, radius: 2.6, ao: [1, 3], samples: 2, haze: .5, fog: 6, lamps: 3 },
+  2: { px: .55, min: .33, good: .42, max: .95, out: 1.1, shadow: 1024, radius: 1.6, ao: [1, 2], samples: 2, haze: .5, fog: 4, lamps: 2 },
 };
 export const level = i => i ? LEVELS[i] : { ...LEVELS[0], ...tier.rich ? LEVELS.rich : tier.touch ? LEVELS.phone : {} };
 // Which level suits a device. Little memory alone does not make a picture coarse any more: packed textures need a quarter of it. The graphics chip decides.
 export function judge({ gpu = '', mem = 8, cores = 8, touch = false }) {
-  if (mem <= 2 || /SwiftShader|llvmpipe|Basic Render|Mali-(4|T|G3|G5[12])|Adreno \(TM\) ([2-5]\d\d|61[0-5])|PowerVR (SGX|Rogue G)/i.test(gpu)) return { i: 2, start: 2 };
+  if (mem <= 2 || /SwiftShader|llvmpipe|Basic Render|Mali-(4|T|G3|G5[127]|G68)|Adreno \(TM\) ([2-5]\d\d|6[1-4]\d)|PowerVR (SGX|Rogue G|B-Series)/i.test(gpu)) return { i: 2, start: 2 };
   if (touch) return { i: 1, start: mem >= 8 && /Adreno \(TM\) (7[3-9]\d|8\d\d)|Immortalis|Mali-G(71[05]|72\d)|Apple GPU/i.test(gpu) ? 0 : 1 };
-  if (/Intel|Iris|HD Graphics|Adreno|Mali|PowerVR/i.test(gpu) && !/Arc/.test(gpu)) { const i = mem <= 4 || cores <= 4 ? 2 : 1; return { i, start: i }; }
+  if (/Intel|Iris|HD Graphics|Adreno|Mali|PowerVR/i.test(gpu) && !/Arc/.test(gpu)) { const i = mem <= 4 || cores <= 4 || /Intel.*\bU?HD Graphics/i.test(gpu) ? 2 : 1; /* measured: 1.1 million triangles a frame against 0.73, and the eye finds no difference */ return { i, start: i }; }
   return { i: 0, start: 0, rich: /RTX|Radeon RX [5-9]\d{3}|Apple M\d+ (Pro|Max|Ultra)/i.test(gpu) };
 }
 export function detect(gl, saved) {

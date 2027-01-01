@@ -19,6 +19,7 @@
   "dependencies": {
     "@fontsource/baloo-chettan-2": "^6.0.2",
     "@fontsource/manjari": "^6.0.0",
+    "@vercel/speed-insights": "^2.1.1",
     "three": "^0.188.0"
   },
   "devDependencies": {

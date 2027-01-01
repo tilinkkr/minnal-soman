@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { tier } from '../core/tier.js'; import { still } from '../core/passes.js';
+import { tier } from '../core/tier.js'; import { still, hold } from '../core/passes.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from '../core/util.js';
 
@@ -8,7 +8,7 @@ import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 const tl = new THREE.TextureLoader(), packed = {}, SETS = ['bark_brown_02', 'brown_mud_leaves_01', 'clay_roof_tiles_02', 'leafy_grass', 'palm_tree_bark', 'red_dirt_mud_01', 'red_laterite_soil_stones', 'weathered_brown_planks', 'white_plaster_rough_01', 'worn_mossy_plasterwall'], KINDS = ['BaseColor', 'NormalGL', 'Roughness'];
 // Static geometry lives on the GPU only: once uploaded, the copy in main memory is let go.
 const audit = new URLSearchParams(globalThis.location?.search || '').has('audit');
-export function release(g) { if (audit) return g; g.computeBoundingSphere(); g.computeBoundingBox(); const drop = function () { this.array = null; }; for (const k in g.attributes) g.attributes[k].onUpload(drop); if (g.index) g.index.onUpload(drop); return g; }
+export function release(g) { if (audit) return g; g.computeBoundingSphere(); g.computeBoundingBox(); const big = hold(g, (g.index || g.attributes.position).count), drop = function () { if (big && !this.late) this.sent = true; else this.array = null; }; for (const k in g.attributes) g.attributes[k].onUpload(drop); if (g.index) g.index.onUpload(drop); return g; }
 // Phones and small graphics chips get the full-size pictures too, in a form the chip reads as it is (tools/pack): half the memory of the 512 ones they had, at four times the detail.
 // Whatever cannot be read falls back to the small JPEG.
 export async function loadPacked(renderer) {

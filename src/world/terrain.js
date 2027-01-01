@@ -62,7 +62,7 @@ export class Terrain {
         .replace('#include <opaque_fragment>', `
           if(gPud>.01){ vec4 pc=uReflM*vec4(vW.x,0.,vW.z,1.); vec2 ruv=pc.xy/pc.w; ruv+=wn.xz*.10*gPud; vec3 V=normalize(cameraPosition-vW); float fr=.05+.95*pow(1.-clamp(V.y,0.,1.),4.); outgoingLight=mix(outgoingLight,texture2D(uRefl,clamp(ruv,.002,.998)).rgb,clamp(fr*1.15+.18,0.,.94)*gPud); }
           #include <opaque_fragment>`); };
-    this.mat = mat; this.mesh = new THREE.Mesh(g, mat); this.mesh.receiveShadow = true; scene.add(this.mesh);
+    this.mat = mat; this.mesh = new THREE.Mesh(g, mat); this.mesh.receiveShadow = true; this.mesh.renderOrder = 10; /* under everything, so drawn after it */ scene.add(this.mesh);
 
     // Flooded paddy: same reflection buffer, tinted and rippled by the wind.
     const wg = new THREE.PlaneGeometry(PADDY.x1 - PADDY.x0, PADDY.z1 - PADDY.z0); wg.rotateX(-Math.PI / 2);
@@ -112,7 +112,7 @@ export class Reflection {
   render() {
     const { renderer: r, camera: c, scene } = this.R, k = this.cam; this.v.copy(this.R.inner); const w = Math.max(2, this.v.x * this.scale | 0), h = Math.max(2, this.v.y * this.scale | 0); if (this.rt.width !== w || this.rt.height !== h) this.rt.setSize(w, h);
     c.updateMatrixWorld(); if (c.matrixWorld.elements[13] < .02) return;
-    k.position.setFromMatrixPosition(c.matrixWorld); c.getWorldDirection(this.t); this.u.set(0, 1, 0).transformDirection(c.matrixWorld); this.t.add(k.position);
+    this.R.place(); k.position.setFromMatrixPosition(c.matrixWorld); c.getWorldDirection(this.t); this.u.set(0, 1, 0).transformDirection(c.matrixWorld); this.t.add(k.position);
     k.position.y *= -1; this.t.y *= -1; this.u.y *= -1; k.up.copy(this.u).negate(); k.up.set(this.u.x, this.u.y, this.u.z); k.lookAt(this.t); k.projectionMatrix.copy(c.projectionMatrix); k.updateMatrixWorld();
     this.T.reflM.value.copy(this.bias).multiply(k.projectionMatrix).multiply(k.matrixWorldInverse);
     this.pl.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, -.03, 0)).applyMatrix4(k.matrixWorldInverse); this.cp.set(this.pl.normal.x, this.pl.normal.y, this.pl.normal.z, this.pl.constant);
