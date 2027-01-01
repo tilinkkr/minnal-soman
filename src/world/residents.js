@@ -1,6 +1,6 @@
 // The named people of the town. Each keeps to one spot, breathes, blinks and looks at the player who comes near.
 // They cost nothing outside the open town, and only the near ones move.
-import { Character } from '../actors/character.js'; import { FOLK } from '../actors/villagers.js'; import { tier } from '../core/tier.js';
+import { Character } from '../actors/character.js'; import { FOLK } from '../actors/villagers.js'; import { loadPeople } from '../actors/people.js'; import { tier } from '../core/tier.js';
 const E = Math.PI / 2, W = -Math.PI / 2;
 // x, z, facing. All on the shop side of the pavement, out of the walkers' way. First come first built: weak devices stop early.
 export const SPOTS = {
@@ -9,7 +9,7 @@ export const SPOTS = {
 };
 export class Residents {
   constructor(G, tick) { this.G = G; this.tick = tick; this.L = []; this.on = false; }
-  async build() { const t0 = performance.now(), n = [10, 7, 3][tier.i]; for (const k of Object.keys(SPOTS).slice(0, n)) { const [x, z, yaw] = SPOTS[k], o = { ...FOLK[k](), grain: 1.45 }, c = new Character(o, (a, b) => this.G.floor(a, b)); c.key = k; c.addTo(this.G.R.scene); c.place(x, this.G.floor(x, z), z, yaw); c.mood.smile = (o.smile ?? .12) * 1.5; c.target.open = o.smile > .7 ? .16 : 0; c.stance = { wide: .03, stagger: .03 }; o.pose?.(c); c.show(false); this.L.push(c); await this.tick(); } this.ms = Math.round(performance.now() - t0); }
+  async build() { const t0 = performance.now(), n = [10, 7, 3][tier.i]; await loadPeople(Object.keys(SPOTS).slice(0, n)); for (const k of Object.keys(SPOTS).slice(0, n)) { const [x, z, yaw] = SPOTS[k], o = { ...FOLK[k](), grain: 1.45 }, c = new Character(o, (a, b) => this.G.floor(a, b)); c.key = k; c.addTo(this.G.R.scene); c.place(x, this.G.floor(x, z), z, yaw); c.mood.smile = (o.smile ?? .12) * 1.5; c.target.open = o.smile > .7 && !c.scan ? .16 : 0; c.stance = { wide: .03, stagger: .03 }; o.pose?.(c); c.show(false); this.L.push(c); await this.tick(); } this.ms = Math.round(performance.now() - t0); }
   show(on) { this.on = on; if (!on) for (const c of this.L) c.show(false); else for (const c of this.L) { const [x, z, yaw] = SPOTS[c.key]; c.place(x, this.G.floor(x, z), z, yaw); c.seen = false; } }
   push(q, gap) { if (!this.on) return; for (const c of this.L) { const dx = q.x - c.pos.x, dz = q.z - c.pos.z, m = dx * dx + dz * dz; if (m > gap * gap) continue; const d = Math.sqrt(m) || 1e-4; q.x += dx / d * (gap - d); q.z += dz / d * (gap - d); } }
   update(dt, cam, hero) { if (!this.on) return; const q = this.G.qi || 0, far = [34, 26, 18][q], live = [16, 12, 8][q], lim = [2.7, 1.9, 1.15][q];
