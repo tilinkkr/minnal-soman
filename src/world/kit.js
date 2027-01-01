@@ -3,7 +3,7 @@ import { tier } from '../core/tier.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from '../core/util.js';
 
-export const wind = { uTime: { value: 0 }, uWind: { value: .5 }, uWet: { value: 0 }, uHeroPos: { value: new THREE.Vector3() } };
+export const wind = { uTime: { value: 0 }, uWind: { value: .5 }, uWet: { value: 0 }, uRoad: { value: .6 }, uHeroPos: { value: new THREE.Vector3() } };
 const tl = new THREE.TextureLoader();
 // Static geometry lives on the GPU only: once uploaded, the copy in main memory is let go.
 const audit = new URLSearchParams(globalThis.location?.search || '').has('audit');

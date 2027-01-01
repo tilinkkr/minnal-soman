@@ -51,6 +51,10 @@ Add `?scene=` and a name to the address to start there.
 | `scar` | Home | The same mark on Amma's arm |
 | `wardrobe` | Five suits each for both men; only the first is unlocked | |
 
+## Characters
+
+`/cast.html` shows every person from the concept sheets in a courtyard at dusk, one at a time; drag to turn, pinch or scroll to come closer. `?who=sajan` opens one of them. Each person is a few lines of data in `src/actors/villagers.js` or `src/actors/legends.js`: face, build, clothes, what they carry and how they stand. The pieces they wear are in `src/actors/outfit.js`. Creases, weave, stains and lacquer are in `src/actors/surface.js`, and `marks` on a person places the stains. Where the townspeople stand is in `src/world/residents.js`.
+
 ## Saving
 
 The game asks first. After a yes, the place in the story, points, upgrades and missions stay in the browser's local storage. After a no, nothing is written.
