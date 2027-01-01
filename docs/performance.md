@@ -51,12 +51,42 @@ What changed, and why running felt like it lagged:
 - **No heavy frame in every three.** Shadows and the mirror draw the far shapes (`src/core/passes.js`). A new model joins with `light(mesh, lightShape)` or `lighten(group, lods, make)`.
 - **Loading in two stages.** Behind the loading screen only what the title shows is prepared (`Render.warm`). The rest follows while playing, a few thousandths of a second in a frame (`src/core/parts.js`): first all shaders, then the townspeople, then shapes and pictures. A scene asked for before that is done is prepared behind the loading bar first (`settle` in `main.js`). `G.partLog` holds the slowest steps.
 - **People are sculpted in background threads** (`src/actors/studio.js`, `sculptor.js`). Each slow step's result is recorded on a tape and replayed by the game (`tape.js`); without threads the game does the work itself.
-- **Small textures on every touch device**, unless High is chosen by hand. 120 Hz phones draw every second frame, to stay cool.
+- 120 Hz phones draw every second frame, to stay cool.
 - **Sculpting skips the parts that cannot reach.** Same shapes to the last digit in half the time (`src/actors/sculpt.js`).
+
+## Good looking on a small device: the quality levels
+
+The speed work above left phones with a poor picture: Medium drew a sixth of a phone screen's pixels and Low a ninth, Low had jagged edges and no shade where things touch, and both used 512-pixel textures. What a level means now (`LEVELS` in `src/core/tier.js`):
+
+| | Low | Medium | High, phone | High, desktop | High, strong card |
+|---|---|---|---|---|---|
+| Who starts here | oldest and cheapest chips, 2 GB | most phones, Intel laptops | newest phones with 8 GB | desktop cards | RTX, RX 5000 and up, Apple Pro and Max |
+| World drawn on, million pixels | 0.38 to 0.95 | 0.6 to 1.7 | 0.8 to 2.2 | 1.3 to 4.2 | 2 to 8.3 |
+| Last pass, up to | 1.5 | 2.2 | 2.6 | 5 | 8.3 (4K) |
+| Shadow picture | 1024 | 1536 | 1536 | 2048 | 4096 |
+| Contact shade, slices x steps | 1 x 2 | 1 x 3 | 2 x 3 | 2 x 5 | 3 x 6 |
+| Edge smoothing | 2x | 2x | 2x | 4x | 4x |
+| Fog steps | 4, half size | 6, half size | 8, half size | 10 | 14 |
+| Models | light | light | light | full | full |
+
+- **The graphics chip decides the level, not memory alone.** A 4 GB phone used to get Low whatever its chip.
+- **Two sizes of picture.** The world is drawn on as many pixels as the device manages; the last pass brings it to the screen's own pixels (Catmull-Rom, then sharpening that leaves strong edges alone). `R.inner` is the world's size, for anything measured in pixels.
+- **The size follows the device, both ways** (`Governor`). It starts from a short timing behind the loading screen (`Render.probe`), falls when frames are late and climbs again when they are not. Down to `good` it holds out for 60 frames a second; below that it accepts 30 rather than blur more. If fewer pixels did not help, it gives them back. Only then does a level go.
+- **Packed textures** (`tools/pack`, `public/pack`): the full 1024 pictures in KTX2, which the chip reads as they are. They hold four times the detail of the 512 ones, in about half the graphics memory on a phone (21 MB against 42). All thirty are 7.2 MB to download, against 2 for the small ones and 26 for the JPEGs, which only High on a desktop still uses.
+- **Fog at half size** (`src/core/haze.js`), laid over the picture by depth, so edges stay clean.
+- **Wet roads read a blurred copy of the mirror** instead of scattered points of it: three reads on every level and no glitter.
+
+Measured on the same computer without a graphics card, both at the same number of pixels: a frame on Medium takes 502 ms against 559. Low takes 222 against 208 without edge smoothing, which a phone's chip does almost for free but this computer does not (282 with it). No real phone yet: `G.R.px`, `G.R.probed` and `G.gov.p50` in the console say what a device settled on.
+
+### Work and memory grow in line with what is there
+
+Each frame does one pass over the people, vehicles and lamps nearby, and walls are looked up in a grid, so twice as much costs twice as much and never four times. Passes over the picture cost the same per pixel. The governor keeps two arrays of 48 numbers, however long the game runs.
+
+For anything new: give it a light shape (`light`, `lighten` in `src/core/passes.js`), put surfaces that read the mirror on layer 1, build it before the game starts so that `src/core/parts.js` prepares it, take counts from `tier.i` (what is built) or `G.qi` (what runs), and use `maps(name)` for textures so phones get the packed ones. A new picture in `public/textures` needs `tools/pack/pack.mjs` and a line in `SETS` in `src/world/kit.js`.
 
 ## How it is done
 
-- **Three levels**, picked from the graphics chip and changed while playing if most frames miss the budget (`src/core/tier.js`).
+- **Three levels** and a richer one for strong desktop cards, see the next part (`src/core/tier.js`).
 - **Geometry first.** Halving the pixels only saved a tenth, so the work went into triangles: far characters, crowd and vehicles use simpler shapes, and solid shapes are sculpted on a wider grid on weak devices.
 - **Lamps are a pool.** Dozens of lamps exist; only the nearest 2 to 4 are real lights.
 - **Shadows and reflections** refresh every second to fourth frame.
