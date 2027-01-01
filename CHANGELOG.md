@@ -22,6 +22,16 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 - In close shots of a conversation the background goes out of focus, and dust floats in the sunlight (high and medium quality)
 - Shirt collars no longer have torn edges
 - Fixed a small dark mark on the back of everyone's neck
+- Open country: five new panchayats round Nellikkavu, joined by a ring road, with their own shops, homes, people and traffic
+- The little map now shows the whole country round Soman, his real position and the way to the goal; a tap (or M) opens the full map with every mission, play area, vehicle, bus and shop on it, and a key to hide or show each kind
+- A tap on the full map sets a pin. The gold line leads there by road, with the next turn, the distance and the time beside the little map; the pin also works during a mission, with a blue line
+- "നാട് ചുറ്റാം" on the title opens the country without the story
+- Thirteen missions in the open country: five that tell one story (the blackout, the runaway bus, the second lightning man, the festival, Amma's scar) and eight side missions. Each has its own scenes at the start, in between and at the end
+- Soman walks about in plain clothes and changes into the suit by lightning when a mission begins
+- Less glare when walking or driving towards the low sun in the open country
+- The Skip button sits at the top, clear of the subtitles
+- Level ground kept for football, cricket and the auditorium
+- Notes in `docs/open-world.md`
 - Malayalam corrected in 40 places (25 spoken lines, 15 on screen); two lines recorded again
 - New mission after the power arrives: the KSRTC bus over the mountain pass. Ticket, brake failure, the drop, lifting the bus in the mist, and an excuse about the gym
 - New evening at home: the glove, Amma on the swing, the loft
@@ -31,6 +41,10 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 - Soft shadows that widen with distance (PCSS) and ambient occlusion (GTAO) on stronger machines
 - Phones: turn-the-phone notice, icon buttons, hold and tap actions, and a lighter picture (fewer folds, nearer reflections)
 - The left corner says where Soman is and what is near
+- Running straight with the thumb stick goes straight: a slight slant no longer turns the hero and leaves the camera at his side
+- The camera stays further back when he runs, and no longer ends up inside a bus or a wall ahead
+- Runners lean about half as much in a turn
+- Townspeople walk properly: knees bend on the forward step, feet stay where they land, arms swing, mundus and skirts hang whole, and bodies face the way they move
 
 ## 0.2.1 (2027-01-01)
 

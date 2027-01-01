@@ -54,7 +54,7 @@ export class Motors {
   scene(kind, v, load) { this.sc = { kind, v, load }; } sceneOff() { this.sc = null; }
 
   update(dt, cam, R) {
-    if (!this.ctx || this.ctx.state !== 'running') return; const G = this.G, W = G.wheels, T = G.traffic, cur = W.on ? W.cur : null; this.cam = cam; R = this.R = { x: R.x, z: R.z }; this.wet = clamp(Math.max(wind.uWet.value, G.open && cam.z < -75 ? wind.uRoad.value : 0)); this.out().gain.setTargetAtTime(this.A.cur ? .5 : 1, this.ctx.currentTime, .15); if (dt <= 0) { if (G.frozen) for (const V of this.v.values()) V.out.gain.setTargetAtTime(0, this.ctx.currentTime, .1); return; }
+    if (!this.ctx || this.ctx.state !== 'running') return; const G = this.G, W = G.wheels, T = G.traffic, cur = W.on ? W.cur : null; this.cam = cam; R = this.R = { x: R.x, z: R.z }; this.wet = clamp(Math.max(wind.uWet.value, G.open && cam.z < -75 && !G.land?.out(cam.x, cam.z) ? wind.uRoad.value : 0)); this.out().gain.setTargetAtTime(this.A.cur ? .5 : 1, this.ctx.currentTime, .15); if (dt <= 0) { if (G.frozen) for (const V of this.v.values()) V.out.gain.setTargetAtTime(0, this.ctx.currentTime, .1); return; }
     const keep = new Set(); this.need('scooter'); // chapter one wants it at once
     if (G.open && !cur) for (const o of W.list) if (Math.abs(o.g.position.x - cam.x) + Math.abs(o.g.position.z - cam.z) < 16) this.need(o.kind); // ready before he gets on
     // the one being driven
