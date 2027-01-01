@@ -1,6 +1,7 @@
 // What comes after the main loading, part by part, while the title is up or the game already runs: first the shaders of everything out of view,
 // then the townspeople one by one, then the shapes and pictures of the far places. Never more than a few thousandths of a second in a frame.
 const frame = () => new Promise(r => { let done = false; const go = () => { if (done) return; done = true; const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); }; requestAnimationFrame(go); setTimeout(go, 34); }); // after the picture is drawn; a hidden page draws none
+import { stand, counts, oneKind } from './passes.js'; import { coarse } from '../actors/character.js';
 export async function parts(G, tell = () => { }) {
   const R = G.R, S = R.scene, P = R.renderer.info.programs, t0 = performance.now(), log = G.partLog = { steps: 0, worst: [], ms: {} }; let from = 0, to = 0, n = 1, i = 0, spent = 0;
   const share = (a, b, count) => { from = a; to = b; n = count || 1; i = 0; }, on = () => tell(from + (to - from) * Math.min(1, ++i / n)); // each of the three parts has its own share of the percentage
@@ -12,5 +13,6 @@ export async function parts(G, tell = () => { }) {
   const mark = k => { log.ms[k] = Math.round(performance.now() - t0); };
   await frame(); await shaders(S, true); mark('shaders');
   const N = G.residents.plan; share(.35, .65, N.length); for (const [q, k] of N.entries()) { const c = await G.residents.get(k); await frame(); if (c) { await shaders(c.root); await shapes(c.root); } i = q; on(); } mark('people');
-  await shapes(S, true); mark('shapes'); tell(1); return log;
+  await shapes(S, true); mark('shapes'); tell(1);
+  oneKind(S); const no = new Set([...G.cast.map(c => c.root), ...G.cast.map(c => c.clothMesh), ...G.residents.L.map(c => c.root), ...[...G.traffic.list, ...G.wheels.list].map(o => o.g), G.hens, G.court.root].filter(Boolean)); for (const it = stand(S, no, coarse); ;) { let end; spent = 9; await step('lighter', () => { end = it.next().done; }); if (end) break; } mark('lighter'); log.counts = counts(); return log;
 }

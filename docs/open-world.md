@@ -7,6 +7,10 @@ Six panchayats on a 600 by 472 m map: Nellikkavu (the village and town of the st
 | `src/world/naadu.js` | All the facts as plain numbers: places, play grounds, roads, bridges, where one may walk, the shortest way along the roads |
 | `src/world/land.js` | Draws the ground, roads, river and woods; builds a village when the player comes near and lets it go when he is far |
 | `src/world/gramam.js` | What stands in each village (`PLAN`) and how each kind of thing is drawn and bumped into (`KIND`) |
+| `src/world/peaks.js` | The two hills one can climb as plain numbers: outline, height, path, and where one may stand |
+| `src/world/mountains.js` | Draws the hills, the blue ranges round the map, the boulders and the waterfall from the shapes made in Blender |
+| `src/world/nadan.js` | What makes a village lived in: yards, fences, houses, reading room, banyan, animals, footpaths. `MORE` lists it for each village |
+| `src/world/greens.js` | Trees with real branches near by, lumpy crowns far off, and the grass that travels with the player |
 | `src/game/minimap.js` | The round map, and the picture of the whole country both maps use. `guide()` is the navigation: distance by road, time, next turn, and the point the marker hangs on |
 | `src/game/bhupadam.js` | The full map: tap the round map or press M. Drag, pinch, tap a place to set a pin (`G.pin`). The key on the left hides or shows each kind; `marks()` lists what a finger can find |
 
@@ -51,3 +55,22 @@ The missions are in `src/story/missions.js`, one entry each: name, place, points
 - Points go through `G.save.earn`. A choice in `posters` is kept with `G.save.like`.
 
 To play one by itself in the page: `(await import('/tools/missionbot.js')).mission('blackout')`, with `{ watch: true }` to let the scenes run.
+
+## Hills and animals made in Blender
+
+| Hill | Middle (x, z) | Top | The path starts |
+| --- | --- | --- | --- |
+| Karimpara, the black rock | -135, 14 | 36 m, bare and level for 4 m round the middle | West side, from the ring road at Vanchikkara |
+| Pulimala, with the waterfall | 148, 6 | 41 m | South side, from the ring road east of Chembakathara |
+
+`SUMMIT` in `peaks.js` is the top of Karimpara, kept free of trees for 24 m, for the scene there. The walked ground is read from the carved shape itself, so feet and rock agree.
+
+To make the shapes again (needs `pip install bpy numpy scipy pillow`), after any change in `peaks.js`:
+
+```
+node tools/peaks/field.mjs /tmp/field
+python3 tools/peaks/make.py /tmp/field public/peaks all
+python3 tools/nadan/animals.py public/nadan
+```
+
+Village things are kept off the roads, off each other and off the mission spots by their numbers in `MORE`; `walks(p)` in `gramam.js` finds where people can stroll. Most triangles in view are measured standing in each place and looking four ways, against the version before: phone settings (`?q=2`) 1 to 9% more, medium 7 to 14%, high 9 to 16%.
