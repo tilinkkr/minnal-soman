@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { VLight } from '../core/lamps.js'; import { M, Batch, xf, canvasTex, maps, wind } from './kit.js'; import { rng, clamp, damp, lerp, smooth } from '../core/util.js'; import { car, moped } from './vehicles.js'; import { shatterBox } from './fracture.js'; import { Ruin } from './ruin.js'; import { bolt } from '../actors/character.js'; import { along, J, L1, A } from '../actors/skeleton.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), PI = Math.PI, F = '"Baloo Chettan 2"';
-export const COURT = { x: 38, z: -155, hw: 10, hd: 8.5, y: .12 }, CAR = { x: 6.2, z: -1.0 }, HOOD = { z: .55, y: 1.06 }, FORGEC = [-4.2, -7.1], LAMP = [-8.7, -1.6], BALC = [-9.9, 3.5, 2.4], SCOOT = [-7.2, 4.6, 2.2];
+export const COURT = { x: 38, z: -155, hw: 10, hd: 8.5, y: .12 }, CAR = { x: 6.2, z: -1.0 }, HOOD = { z: .55, y: 1.0 }, FORGEC = [-4.2, -7.1], LAMP = [-8.7, -1.6], BALC = [-9.9, 3.5, 2.4], SCOOT = [-7.2, 4.6, 2.2];
 const CRATES = [[-7.7, 6.6, .74, .2], [-6.8, 6.9, .62, -.4], [-7.4, 6.7, .56, .5, .74], [7.9, 6.3, .74, .1], [8.2, 5.3, .6, .7], [3.4, -6.9, .7, .3]];
 // Iron that glows by temperature, from the physics of a black body: dull red near 900 K, orange at 1400, yellow-white past 2000.
 export function blackbody(o = {}) { const m = new THREE.MeshStandardMaterial({ color: 0x2c2a2a, metalness: .92, roughness: .46, side: THREE.DoubleSide, emissive: 0xffffff, ...o }), u = m.userData.u = { uHeat: { value: 0 } }; m.customProgramCacheKey = () => 'blackbody'; m.onBeforeCompile = s => { s.uniforms.uHeat = u.uHeat; s.vertexShader = 'varying vec3 vBB;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vBB=position;'); s.fragmentShader = `uniform float uHeat; varying vec3 vBB;

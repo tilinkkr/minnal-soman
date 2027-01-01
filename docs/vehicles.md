@@ -1,0 +1,38 @@
+# Vehicles
+
+Ten vehicles, each modelled in code from a drawn model sheet (side, front, rear and plan). There are no model files. `src/world/vehicles.js` holds the vehicles and `src/world/vkit.js` the tools they are built with.
+
+| Builder | Vehicle | On the road | To drive |
+| --- | --- | --- | --- |
+| `bus` | Minnal Express bus | two | |
+| `auto` | Suresh Auto | two | yes |
+| `car` | Ambassador | one | yes |
+| `jeep` | Kerala Police jeep | one | yes |
+| `hatch` | small red hatchback | one | yes |
+| `goods` | goods carrier | one | yes |
+| `lorry` | All Kerala Permit truck | one | yes |
+| `bullet` | Bullet motorcycle | | yes |
+| `scooter`, `moped` | Chetak scooter (Chapter 1's has a crate instead of the spare wheel) | | yes |
+| `cycle` | bicycle | | two |
+
+## How one is made
+
+1. **Body.** The outlines on the sheet are typed in as points in metres: side, front and plan. `hull` keeps the space inside all three, and `polygonise` turns it into a mesh.
+2. **Paint.** `Sheet` is one canvas for each vehicle, holding both sides, the front and the rear. Stripes, seams, rust, lettering and closed windows are drawn there, and the shader lays it on by position. Roughness is in the alpha channel.
+3. **Parts.** Bumpers, mirrors, racks and seats go into a `Kit`. They end up as one mesh, whatever they are made of. Glass is one more, lamps another.
+4. **Distance.** Every vehicle carries a near and a far shape. `k.fine = true` leaves small parts out of the far one. `vehicleDetail(g, far)` swaps them.
+
+Axes: +z is forward, +x is the vehicle's own left, and the origin is on the ground between the axles. The driver sits on the right, at −x.
+
+`assemble(name, draw)` builds a shape once and shares it between copies. The result carries `wheels`, `front`, `lamp`, `len`, `wid`, `base`, and for open vehicles `seat`, `grip` and `foot`, so that a rider fits.
+
+## Looking at one
+
+Run `npm run dev` and open `/vehicles.html?v=bus&view=side`. Views are `three`, `side`, `front` and `rear`; `far=1` shows the distant shape.
+
+## Choices
+
+- Closed vehicles have dark glass with seats painted behind it. The auto and the jeep have real interiors.
+- The truck sheet shows different rear axles in different views. The model has one, with twin tyres.
+- Makers' badges are replaced by plain ornaments.
+- Misspelt lettering on the sheets is corrected.
