@@ -96,6 +96,8 @@ body[data-hint=E] #touch .tE,body[data-hint=F] #touch .tF,body[data-hint=Space] 
 body.cine[data-tap] #warn .tk{display:none}body.cine[data-tap] #side>#warn.on{position:fixed;left:50%;bottom:24%;transform:translateX(-50%);font-size:1.25em;animation:none}}
 @media(pointer:coarse) and (orientation:portrait){#touch .tU,#touch .tD{--b1:190px}#touch .tU{--r1:26px}#touch .tD{--r1:92px}#ui>#side{width:54vw}#boss{top:calc(var(--t) + 60px);width:80vw}}
 @media(orientation:portrait){#gar .wp{background:linear-gradient(transparent,rgba(5,10,9,.9) 9%)}.wp{top:auto;left:0;width:100%;height:56%;background:linear-gradient(transparent,rgba(5,10,9,.92) 9%);padding:2.2em var(--r) var(--b) var(--l)}#title{justify-content:flex-end;background:linear-gradient(0deg,rgba(5,10,9,.9),rgba(5,10,9,.1) 70%)}h1{font-size:17vmin}}
+/* a low screen has no room for the task, the title card and the thumb stick under each other: the card stands alone for its three seconds */
+@media(pointer:coarse) and (max-height:420px){#side>#obj:has(~#card.on){display:none!important}}
 @media(max-height:480px){#title{gap:.7em}#title .mark{margin:0}}
 #ui:has(#pause.on,#fail.on) :is(#touch,#way,#side,#pts,#life,#hearts,#prompt){opacity:0!important;visibility:hidden}
 @media(prefers-reduced-motion:reduce){#ui *{animation:none!important}}
