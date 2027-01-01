@@ -44,7 +44,7 @@ Add `?scene=` and a name to the address to start there.
 | `walk`, `cliff` | The walk home under a strange sky. Meera gets into a black car | A spark between his fingers |
 | `hook` | Opens the game: the last seconds before the duel | Cut to black, "three days earlier" |
 | `follow`, `strike`, `after` | Soman follows Raghavan to the ice factory. Lightning takes both | Lightning on his fingers |
-| `town` | Free play: five side missions, six vehicles, traffic, suits | Someone calls from the ice factory |
+| `town` | Free play: five side missions, ten vehicles to drive, traffic, suits | Someone calls from the ice factory |
 | `ember`, `forge` | You become Raghavan, who is told a lie. Three side missions | He goes looking for Soman |
 | `bridge` | They meet, and the lightning dies when they touch | Tomorrow night, alone |
 | `duel`, `bout1`, `clash`, `bout2`, `rise`, `sky`, `fall`, `outro` | The courtyard fight in two rounds, then the third in the storm above it | A third man has it too |
@@ -74,6 +74,7 @@ Put the username in `src/config.js`. Until then the button says the link is comi
 | `src/world`, `src/core` | village, weather, water, rendering |
 | `src/story` | lines, cutscene director, Chapters 1 and 2, story map |
 | `docs/performance.md` | speed on weak devices, measured, and the test checklist |
+| `docs/vehicles.md` | the ten vehicles: how they are modelled and how to look at one |
 | `tools` | tests, voice maker, and helpers that play the game by themselves |
 | `archive/chuzhali` | the earlier game |
 
