@@ -94,3 +94,8 @@ body.cine[data-tap] #warn .tk{display:none}body.cine[data-tap] #side>#warn.on{po
 @media(max-height:480px){#title{gap:.7em}#title .mark{margin:0}}
 #ui:has(#pause.on,#fail.on) :is(#touch,#way,#side,#pts,#hearts,#prompt){opacity:0!important;visibility:hidden}
 @media(prefers-reduced-motion:reduce){#ui *{animation:none!important}}
+
+/* Scenes inside a mission: nothing of the game stays on top of the picture. */
+.cine #hub,.cine #gain,.cine #timer,.cine #grip,.cine #veh{opacity:0!important;pointer-events:none!important}
+/* Skip sits at the top in a scene, so that it never covers the end of a subtitle. */
+.cine #skip{top:calc(1% + env(safe-area-inset-top));bottom:auto}

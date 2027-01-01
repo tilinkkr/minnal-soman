@@ -28,3 +28,22 @@ To build one, add its things to `PLAN` in `gramam.js` and any new sort of thing 
 ## Cost
 
 Ground and roads are always drawn in squares; villages and woods only within 165 to 250 m, by quality level. Only one piece of a village is built in a frame.
+
+## Missions
+
+The missions are in `src/story/missions.js`, one entry each: name, place, points, the villagers it needs (`cast`) and `run(M, G)`, which is read from top to bottom like a script. `src/game/mission.js` is the engine behind `M`.
+
+| | Missions |
+|---|---|
+| Main, one after the other (`after`) | `blackout`, `bus`, `second`, `festival`, `scar` |
+| Side, open from the start | `chayarun`, `auto`, `ticket`, `josemon`, `basket`, `posters`, `sajan`, `banana` |
+
+- `M.cut(scene, end, { suit })` plays a scene. `end` puts everything where the scene leaves it, so that skipping gives the same result. `suit: 1` makes sure he wears the suit afterwards.
+- `M.change(S)` is the change into the suit. `guise(G, 'suit' | 'plain')` swaps without a scene. The tasks put him back in plain clothes after the mission.
+- `M.go`, `use`, `collect`, `pick`, `fight`, `rail` and `bring` are the things a mission can ask for. Each returns a promise; leaving or losing the mission ends all of them.
+- Cameras in scenes go through `M.clear`, which walks round to a free view when a wall or a person is in the way. Use `M.sun()` to keep the sun behind the camera.
+- A person who is not in the cast of the branch is played by a stand-in (`PART`).
+- New lines are written in place as `[name, Malayalam, English]`. They have subtitles and no recorded voice yet.
+- Points go through `G.save.earn`. A choice in `posters` is kept with `G.save.like`.
+
+To play one by itself in the page: `(await import('/tools/missionbot.js')).mission('blackout')`, with `{ watch: true }` to let the scenes run.

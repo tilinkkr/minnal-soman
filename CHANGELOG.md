@@ -7,6 +7,10 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 - Open country: five new panchayats round Nellikkavu, joined by a ring road, with their own shops, homes, people and traffic
 - The little map now shows the whole country round Soman, his real position and the way to the goal; a tap (or M) opens the full map, where a tap sets a flag to follow
 - "നാട് ചുറ്റാം" on the title opens the country without the story
+- Thirteen missions in the open country: five that tell one story (the blackout, the runaway bus, the second lightning man, the festival, Amma's scar) and eight side missions. Each has its own scenes at the start, in between and at the end
+- Soman walks about in plain clothes and changes into the suit by lightning when a mission begins
+- Less glare when walking or driving towards the low sun in the open country
+- The Skip button sits at the top, clear of the subtitles
 - Level ground kept for football, cricket and the auditorium
 - Notes in `docs/open-world.md`
 - Malayalam corrected in 40 places (25 spoken lines, 15 on screen); two lines recorded again

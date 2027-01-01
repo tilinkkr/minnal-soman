@@ -11,7 +11,7 @@ export class Director {
       shot: o => { alive(); D.shot = { t: 0, dur: 5, fov: 42, ease: 1, hand: .5, ...o }; D.shot.to ??= o.from; D.shot.look2 ??= o.look; D.shot.fov2 ??= D.shot.fov; },
       say: async (id2, who, o = {}) => { alive(); D.speak(id2, who); const h = D.line; if (o.bg) return; await S.until(() => D.line !== h); await S.wait(o.gap ?? .12); } };
     fn(S).then(() => { alive(); done(); }).catch(e => { if (e !== DEAD) { console.error(e); if (id === this.token) done(); } }); }
-  speak(id, who) { this.hush(); this.line = this.G.audio.say(id); this.line.who = who; if (who) who.talk = 1; this.G.ui.subtitle(LINES[id]); }
+  speak(id, who) { this.hush(); this.line = this.G.audio.say(id); this.line.who = who; if (who) who.talk = 1; this.G.ui.subtitle(Array.isArray(id) ? id : LINES[id]) /* a line may also be given whole: [speaker, Malayalam, English] */; }
   // The first shot after play grows out of the player's own view, if it is near enough; further away it is an honest cut.
   leave() { const c = this.G.R.camera; this.mix = { p: c.position.clone(), q: c.quaternion.clone(), f: c.fov, t: 0 }; }
   hush() { const w = this.line?.who; if (w) { w.talk = 0; w.target.open = w.target.wide = w.target.round = 0; } this.line = null; this.G.ui.subtitle(null); }
