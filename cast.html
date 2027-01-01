@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ml">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Minnal Soman: the people of Nellikkavu</title>
+<meta name="claude:search" content="A 3D character viewer for a Malayalam village superhero browser game. Pick one of sixteen people, drag to turn, pinch or scroll to zoom. Plain paper background, full figures with clothes and props.">
+<style>
+html,body{margin:0;height:100%;background:#e9dfc8;overflow:hidden;font-family:"Baloo Chettan 2",Manjari,system-ui,sans-serif;color:#2b2118}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#who{position:fixed;left:max(16px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));pointer-events:none}
+#who b{display:block;font-size:28px;line-height:1.15}#who span{font-size:15px;opacity:.75}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;overflow-x:auto;padding:10px 12px max(12px,env(safe-area-inset-bottom));scrollbar-width:none}
+nav button{flex:none;min-height:44px;border:1px solid #2b211855;background:#fff8e8dd;border-radius:22px;padding:0 16px;font:inherit;font-size:15px;color:inherit;cursor:pointer}
+nav button[aria-pressed=true]{background:#2b2118;color:#fff3da}nav button:focus-visible{outline:3px solid #b3261e;outline-offset:2px}
+</style>
+</head>
+<body><canvas id="c" aria-label="3D character. Drag to turn, scroll or pinch to zoom."></canvas><div id="who" aria-live="polite"><b>Minnal Soman</b><span>Making the first person…</span></div><nav aria-label="Characters"></nav>
+<script type="module" src="/src/cast.js"></script></body>
+</html>
