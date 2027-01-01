@@ -24,6 +24,10 @@ export const M = {};
 export function initMaterials() {
   M.plaster = std({ ...maps('white_plaster_rough_01'), color: 0xffffff }); M.mossy = std({ ...maps('worn_mossy_plasterwall') });
   M.tile = std({ normalMap: maps('white_plaster_rough_01').normalMap, roughness: .82, color: 0xffffff, side: THREE.DoubleSide }, 1);
+  { const was = M.tile.onBeforeCompile; M.tile.userData.key = 'under'; M.tile.onBeforeCompile = (s, r) => { was.call(M.tile, s, r); // seen from below, a roof is in the dark: the sky cannot reach it
+    s.vertexShader = 'varying vec3 vTP;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vTP=(modelMatrix*vec4(transformed,1.)).xyz;');
+    s.fragmentShader = 'varying vec3 vTP;\n' + s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      { vec3 gT=normalize(cross(dFdx(vTP),dFdy(vTP))); if(gT.y<0.) gT=-gT; if(gT.y>.3&&dot(gT,cameraPosition-vTP)<0.){ reflectedLight.indirectDiffuse*=.20; reflectedLight.indirectSpecular*=.08; reflectedLight.directDiffuse*=.7; reflectedLight.directSpecular*=.2; } }`); }; }
   M.wood = std({ ...maps('weathered_brown_planks'), color: 0xffffff }, .7); M.bark = std({ ...maps('bark_brown_02') }); M.palmBark = std({ ...maps('palm_tree_bark') });
   M.laterite = std({ ...maps('red_laterite_soil_stones'), color: 0xffffff });
   M.oxide = new THREE.MeshPhysicalMaterial({ color: 0x6b2418, roughness: .42, clearcoat: .25, clearcoatRoughness: .3, envMapIntensity: .45, vertexColors: true, normalMap: maps('white_plaster_rough_01').normalMap, normalScale: new THREE.Vector2(.25, .25) });
@@ -71,15 +75,15 @@ export function tileSlope(a, b, c, d, seed = 1, damage) {
   const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), C = new THREE.Vector3(...c), D = new THREE.Vector3(...d), R = rng(seed);
   const W = A.distanceTo(B), H = A.clone().lerp(B, .5).distanceTo(C.clone().lerp(D, .5)), cols = Math.round(W / .25), rows = Math.round(H / .30);
   const n = B.clone().sub(A).cross(C.clone().sub(A)).normalize(); if (n.y < 0) n.negate();
-  const prof = [0, .035, .05, .035, .004], pos = [], nor = [], col = [], P = new THREE.Vector3(), L = new THREE.Vector3(), Q = new THREE.Vector3(), k = new THREE.Color();
+  const SG = tier.i === 2 ? 2 : 1, prof = [0, .035, .05, .035, .004], pos = [], nor = [], col = [], P = new THREE.Vector3(), L = new THREE.Vector3(), Q = new THREE.Vector3(), k = new THREE.Color();
   const at = (u, v, h) => { L.lerpVectors(A, B, u); Q.lerpVectors(C, D, u); return P.lerpVectors(L, Q, v).addScaledVector(n, h).clone(); };
   for (let r = 0; r < rows; r++) for (let c0 = 0; c0 < cols; c0++) {
     if (damage?.(c0 / cols, r / rows)) continue;
     const j = R(); k.setHSL(.028 + j * .022, .52 + R() * .16, .23 + R() * .13); const moss = Math.max(0, 1 - r / rows * 1.5) * R(); if (moss > .4) k.lerp(new THREE.Color(0x3c4423), moss * .6); if (R() < .05) k.multiplyScalar(.5);
     const lift = R() * .012;
-    for (let s = 0; s < 4; s++) { const u0 = (c0 + s / 4) / cols, u1 = (c0 + (s + 1) / 4) / cols;
-      const p0 = at(u0, r / rows, prof[s] + .03 + lift), p1 = at(u1, r / rows, prof[s + 1] + .03 + lift), p2 = at(u1, (r + 1.06) / rows, prof[s + 1] + lift), p3 = at(u0, (r + 1.06) / rows, prof[s] + lift);
-      const e0 = at(u0, r / rows, prof[s] - .005), e1 = at(u1, r / rows, prof[s + 1] - .005);
+    for (let s = 0; s < 4; s += SG) { const u0 = (c0 + s / 4) / cols, u1 = (c0 + (s + SG) / 4) / cols; // a weak device gets half the folds
+      const p0 = at(u0, r / rows, prof[s] + .03 + lift), p1 = at(u1, r / rows, prof[s + SG] + .03 + lift), p2 = at(u1, (r + 1.06) / rows, prof[s + SG] + lift), p3 = at(u0, (r + 1.06) / rows, prof[s] + lift);
+      const e0 = at(u0, r / rows, prof[s] - .005), e1 = at(u1, r / rows, prof[s + SG] - .005);
       for (const [x, y, z] of [[p0, p1, p2], [p0, p2, p3], [e0, e1, p1], [e0, p1, p0]]) { const N = y.clone().sub(x).cross(z.clone().sub(x)).normalize(); if (N.dot(n) < -.01) N.negate(); for (const w of [x, y, z]) { pos.push(w.x, w.y, w.z); nor.push(N.x, N.y, N.z); col.push(k.r, k.g, k.b); } } }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return g;

@@ -10,26 +10,26 @@ const grime = (c, w, h, n = 260) => { const R = rng(w + h); for (let i = 0; i < 
 
 export const HOUSE = { x: 14.5, z: 20 }, SHOP = { x: 8.6, z: -34 }, PUDDLE = { x: roadX(-14), z: -14 };
 
-function windowAt(B, x, y, z, w = 1, h = 1.15) { // wall faces -x
-  B.box(M.dark, .06, h, w, x + .1, y, z); const fr = 0x4a2f1f; for (const s of [-1, 1]) { B.box(M.wood, .12, h + .16, .08, x - .02, y, z + s * (w / 2 + .03), fr); B.box(M.wood, .12, .08, w + .16, x - .02, y + s * (h / 2 + .03), z, fr); }
+function windowAt(B, x, y, z, w = 1, h = 1.15, open = 0) { // wall faces -x
+  if (!open) B.box(M.dark, .06, h, w, x + .1, y, z); const fr = 0x4a2f1f; for (const s of [-1, 1]) { B.box(M.wood, .12, h + .16, .08, x - .02, y, z + s * (w / 2 + .03), fr); B.box(M.wood, .12, .08, w + .16, x - .02, y + s * (h / 2 + .03), z, fr); }
   for (let i = 1; i < 7; i++) B.cyl(M.metal, .009, .009, h, x - .01, y, z - w / 2 + i * w / 7, 0x2a2a2a, { n: 6 });
   for (const s of [-1, 1]) { const c = 0x2f6a5c; B.box(M.paint, .035, h, w / 2, x - .16, y, z + s * (w / 2 + .18), c, { ry: s * .55 }); for (const q of [-.27, .27]) B.box(M.paint, .05, h * .4, w * .34, x - .175, y + q * h, z + s * (w / 2 + .18), 0x275a4e, { ry: s * .55 }); }
 }
 
 export function buildHouse(scene, col) {
   const B = new Batch(), W = 7, D = 10.5, wall = 0xe7c98c; // front faces -x
-  B.box(M.laterite, W + 3.4, .6, D + .8, -1.1, .18, 0, 0xc07a5c, { uv: 1.1 }); B.box(M.oxide, W + 3.46, .05, D + .86, -1.1, .5, 0);
+  B.box(M.laterite, 2.8, .6, D + .8, -4.9, .18, 0, 0xc07a5c, { uv: 1.1 }); B.box(M.oxide, 2.83, .05, D + .86, -4.915, .5, 0);
   for (let i = 0; i < 3; i++) B.box(M.oxide, .34, .17 * (3 - i), 2.1, -6.35 - i * .32, .085 * (3 - i) - .02, 0);
   const fx = -W / 2; const seg = (z0, z1, y0, y1) => B.box(M.plaster, .24, y1 - y0, z1 - z0, fx + .12, (y0 + y1) / 2, (z0 + z1) / 2, wall, { uv: 2 });
-  seg(-D / 2, -.62, .5, 3.5); seg(.62, D / 2, .5, 3.5); seg(-.62, .62, 2.65, 3.5); B.box(M.plaster, .24, 3, D, W / 2 - .12, 2, 0, wall, { uv: 2 }); for (const s of [-1, 1]) B.box(M.plaster, W, 3, .24, 0, 2, s * (D / 2 - .12), wall, { uv: 2 });
-  for (const s of [-1, 1]) B.box(M.paint, .03, .72, D / 2 - .62, fx - .012, .88, s * (D / 4 + .31), 0x7c2a1d); B.box(M.dark, 2.4, 2.4, 2.6, fx + 1.6, 1.7, 0); B.box(M.oxide, 2.4, .04, 2.6, fx + 1.2, .53, 0);
+  for (const s of [-1, 1]) for (const [a, b, lo, hi] of [[.62, 2.125, .5, 3.75], [3.275, D / 2, .5, 3.75], [2.125, 3.275, .5, 1.275], [2.125, 3.275, 2.425, 3.75]]) s > 0 ? seg(a, b, lo, hi) : seg(-b, -a, lo, hi); seg(-.62, .62, 2.65, 3.75); // the rooms behind this wall are in home.js
+  for (const s of [-1, 1]) B.box(M.paint, .03, .72, D / 2 - .62, fx - .012, .88, s * (D / 4 + .31), 0x7c2a1d);
   for (const s of [-1, 1]) B.box(M.wood, .3, 2.2, .1, fx + .1, 1.6, s * .6, 0x5a3520); B.box(M.wood, .34, .14, 1.5, fx + .08, 2.7, 0, 0x5a3520);
-  windowAt(B, fx, 1.85, -2.7, 1.15); windowAt(B, fx, 1.85, 2.7, 1.15);
+  windowAt(B, fx, 1.85, -2.7, 1.15, 1.15, 1); windowAt(B, fx, 1.85, 2.7, 1.15, 1.15, 1);
   // Verandah: turned pillars, carved brackets and the charupadi bench.
   const vx = -5.55, zs = [-4.9, -2.9, -1.2, 1.2, 2.9, 4.9]; for (const z of zs) { B.box(M.laterite, .36, .5, .36, vx, .76, z, 0xb06a4c); B.lathe(M.wood, [[.13, 0], [.13, .1], [.095, .16], [.11, .3], [.08, .4], [.075, 1.1], [.1, 1.25], [.075, 1.35], [.075, 1.6], [.13, 1.7], [.13, 1.82]], vx, 1.0, z, 0x7a4a2c); for (const s of [-1, 1]) B.box(M.wood, .07, .42, .07, vx, 2.66, z + s * .16, 0x5f3a24, { rx: s * -.75 }); }
   B.box(M.wood, .16, .18, 10.4, vx, 2.92, 0, 0x5f3a24);
   for (const [a, b] of [[-4.9, -2.9], [-2.9, -1.2], [1.2, 2.9], [2.9, 4.9]]) { const c = (a + b) / 2, l = b - a - .2; B.box(M.wood, .5, .06, l, vx + .06, 1.03, c, 0x8a5733); B.box(M.wood, .05, .07, l, vx - .4, 1.55, c, 0x7a4a2c); for (let z = a + .2; z < b - .1; z += .13) B.tube(M.wood, [[vx - .12, 1.04, z], [vx - .24, 1.22, z], [vx - .28, 1.4, z], [vx - .4, 1.53, z]], .015, 0x6b4128, 6, 5); }
-  hipRoof(B, W, D, 3.5, 2.5, .55, .5, 3, (u, v) => 3.25 + v * 2.75 < 2.76 + (2.45 + v * 4.05) * .3226); B.add(M.tile, tileSlope([-6.5, 2.72, -5.9], [-6.5, 2.72, 5.9], [-3.4, 3.72, -5.9], [-3.4, 3.72, 5.9], 9), 0, 1);
+  B.add(M.tile, tileSlope([-6.5, 2.72, -5.9], [-6.5, 2.72, 5.9], [-3.4, 3.72, -5.9], [-3.4, 3.72, 5.9], 9), 0, 1);
   for (let z = -5.7; z < 5.8; z += .55) B.box(M.wood, 3.3, .08, .05, -4.95, 3.14, z, 0x5b3a26, { rz: .312 }); B.box(M.wood, .04, .16, 11.8, -6.5, 2.72, 0, 0x6b4630);
   // Mukhappu: carved gable over the entrance.
   B.add(M.tile, tileSlope([-6.7, 3.0, -1.7], [-3.2, 3.0, -1.7], [-6.7, 4.35, 0], [-3.2, 4.35, 0], 12, (u, v) => 3.0 + v * 1.35 < 2.70 + (u * 3.5 - .2) * .3226), 0, 1); B.add(M.tile, tileSlope([-3.2, 3.0, 1.7], [-6.7, 3.0, 1.7], [-3.2, 4.35, 0], [-6.7, 4.35, 0], 13, (u, v) => 3.0 + v * 1.35 < 2.70 + ((1 - u) * 3.5 - .2) * .3226), 0, 1);
@@ -42,7 +42,7 @@ export function buildHouse(scene, col) {
   const g = B.build(at(HOUSE.x, groundY(HOUSE.x, HOUSE.z), HOUSE.z)); scene.add(g);
   // Double door, hinged so the intro can open it.
   const doors = []; for (const s of [-1, 1]) { const b = new Batch(); b.box(M.wood, .06, 2.1, .54, 0, 0, -s * .27, 0x6e3d22); for (const y of [-.62, 0, .62]) b.box(M.wood, .09, .42, .36, 0, y, -s * .27, 0x7d4a2b); b.cyl(M.brass, .02, .02, .12, -.06, 0, -s * .47); const d = b.build(); d.position.set(HOUSE.x + fx + .05, groundY(HOUSE.x, HOUSE.z) + 1.6, HOUSE.z + s * .55); d.userData.s = s; scene.add(d); doors.push(d); }
-  col.push({ x0: HOUSE.x + fx - .1, x1: HOUSE.x + 3.6, z0: HOUSE.z - 5.3, z1: HOUSE.z + 5.3 }, { x0: HOUSE.x - 6, x1: HOUSE.x - 5.2, z0: HOUSE.z - 5.2, z1: HOUSE.z - 1.1 }, { x0: HOUSE.x - 6, x1: HOUSE.x - 5.2, z0: HOUSE.z + 1.1, z1: HOUSE.z + 5.2 });
+  col.push({ x0: HOUSE.x + fx - .1, x1: HOUSE.x + fx + .24, z0: HOUSE.z - 5.3, z1: HOUSE.z - .58, h: 3.16 }, { x0: HOUSE.x + fx - .1, x1: HOUSE.x + fx + .24, z0: HOUSE.z + .58, z1: HOUSE.z + 5.3, h: 3.16 }, { x0: HOUSE.x - 6, x1: HOUSE.x - 5.2, z0: HOUSE.z - 5.2, z1: HOUSE.z - 1.1 }, { x0: HOUSE.x - 6, x1: HOUSE.x - 5.2, z0: HOUSE.z + 1.1, z1: HOUSE.z + 5.2 });
 
   // Yard: tulsi platform, well, clothesline, laterite compound wall and gate.
   const Y = new Batch(), y = .16; Y.box(M.plaster, .8, .7, .8, 9.6 - 1.2, y + .35, 23.6, 0xd8b27a); Y.box(M.oxide, .92, .08, .92, 8.4, y + .74, 23.6); Y.lathe(M.tile, [[0, 0], [.16, 0], [.24, .3], [.2, .3], [0, .25]], 8.4, y + .78, 23.6, 0x9c4a2a);
