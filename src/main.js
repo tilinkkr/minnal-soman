@@ -6,6 +6,7 @@ import { Eye } from './game/camera.js'; import { FX } from './game/fx.js'; impor
 
 const chapter = { ...chapter1, ...chapter2, ...hills, ...nadu }, ui = new UI(), canvas = document.querySelector('#c'); ui.show('load');
 const G = { ui, slow: 1, still: 0, hitStop: 0, rawDt: 0, door: 0, paused: false, ctl: false, frozen: false, skipTo: null, warp: new Warp(), rock: new Osc(1.5, .06), tableRock: 0, vel: new THREE.Vector3(), night: 0, who: 'soman', rects: [VILLAGE, BACKYARD] };
+import { Play } from './play/play.js'; G.play = new Play(G); Object.assign(chapter, G.play.scenes(chapter)); // places to play without missions
 { let store = null; try { store = localStorage; } catch { } G.save = new Save(store); }
 const tick = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
 
@@ -67,6 +68,7 @@ function upright() { const need = TALL.matches && !G.anyway && !['title', 'end',
 const V3M = new THREE.Matrix4(), V1 = new THREE.Vector3(), V2 = new THREE.Vector3();
 // Keys give a wanted velocity; the body eases into it, so a tap is a step and a hold is a stride.
 function control(dt) {
+  if (G.play.on && G.play.control(dt)) return;
   if (G.sky.on) { G.sky.control(dt, G.in, G.in.axis()); return; }
   const h = G.hero, I = G.in, F = G.fight.on, W = G.wheels, a = F || W.on ? I.axis() : I.walk(); if (W.on) { W.update(dt, a, I.held('Space')); if (I.pressed('KeyE') && Math.abs(W.cur.v) < 2.5) { W.exit(); I.hit.delete('KeyE'); } return; } let mx = a.x, my = a.y; const l = Math.hypot(mx, my); if (l > 1) { mx /= l; my /= l; } if (F) G.fight.control(dt, I, { x: mx, y: my });
   const y = I.yaw, carry = !!G.carry.obj, stuck = G.ctl !== true || G.warp.on || (F && (h.atk || G.fight.dodge > 0 || G.fight.stun > 0)) || h.air.state === 'brace', sp = stuck ? 0 : carry ? (a.run ? 2.7 : 1.15) : F ? (a.run ? 3.4 : 2.0) : a.run ? 4.6 * (1 + .07 * G.save.level(G.who, 'speed')) : 1.6;
@@ -85,6 +87,7 @@ function frame(raw) {
   G.edge.update(dt, G); G.churam.update(dt); G.land.update(G, R.camera);
   if (G.fadeTo) { R.fade = Math.min(G.fadeTo[0], R.fade + raw / G.fadeTo[1]); if (R.fade >= G.fadeTo[0]) G.fadeTo = null; }
   const m = R.mood, gw = m.wind; if (!G.frozen) { wind.uTime.value += dt * (.8 + m.wind * .35); wind.uWind.value = gw; wind.uWet.value = m.wet; } G.night = m.night; G.terrain.rain.value = m.rain; G.lamp.intensity = lerp(8, 15, m.storm);
+  G.play.update(dt);
   // Carried things move first, then the hands are solved onto them in the same frame.
   if (dt > 0) { G.carry.update(dt); G.chaya.update(dt); }
   for (const c of G.cast) { if (!c.on) continue; const dx = c.pos.x - R.camera.position.x, dz = c.pos.z - R.camera.position.z, air = c.mode === 'fly', near = air || dx * dx + dz * dz < 1300; c.root.visible = near && !(G.ctl && c !== h && !air && dx * dx + dz * dz < (G.fight?.on && c !== G.fight.focus ? 2.4 : .85)); if (c.clothMesh) c.clothMesh.visible = near; if (!near) continue; c.shade(G.qi !== 2 || c === h || air || dx * dx + dz * dz < 150); { const e = Math.sqrt(dx * dx + dz * dz) * R.camera.fov / 45; const lim = [2.7, 1.9, 1.15][G.qi || 0]; c.detail(c.far ? e > lim * .86 : e > lim); } c.wind.set(gw * .8, 0, gw * .5); if (air) c.wind.addScaledVector(c.fly.v, -.45); c.update(dt, soft); }

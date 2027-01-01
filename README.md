@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5199. `npm run build` makes the finished site in `dist/`, and `npm test` checks movement, saving, the boss, the voices and that no key leaks.
+Then open http://localhost:5199. `npm run build` makes the finished site in `dist/`, and `npm test` checks movement, saving, the boss, the voices, the games of the play grounds and that no key leaks.
 
 ## Controls
 
@@ -45,6 +45,7 @@ Add `?scene=` and a name to the address to start there.
 | `hook` | Opens the game: the last seconds before the duel | Cut to black, "three days earlier" |
 | `follow`, `strike`, `after` | Soman follows Raghavan to the ice factory. Lightning takes both | Lightning on his fingers |
 | `town` | Free play: five side missions, ten vehicles to drive, traffic, suits | Someone calls from the ice factory |
+| `football`, `cricket`, `hall` | Play without missions: football in a harvested paddy field, two-over cricket, and an auditorium with chess, carrom and goats and tigers | The score, then once more or out |
 | `nadu` | Open country: six panchayats, thirteen missions, free roaming | Opened from the title, without the story |
 | `ember`, `forge` | You become Raghavan, who is told a lie. Three side missions | He goes looking for Soman |
 | `bridge` | They meet, and the lightning dies when they touch | Tomorrow night, alone |
@@ -73,8 +74,10 @@ Put the username in `src/config.js`. Until then the button says the link is comi
 | `src/game` | camera, fight, scooter, careful carrying |
 | `src/actors` | sculpted characters, layered skin, hair, clothes |
 | `src/world`, `src/core` | village, weather, water, rendering |
+| `src/play` | the play grounds: football, cricket, chess, carrom, goats and tigers |
 | `src/story` | lines, cutscene director, Chapters 1 and 2, story map |
 | `docs/performance.md` | speed on weak devices, measured, and the test checklist |
+| `docs/play-grounds.md` | football, cricket and the board games: rules, controls, how to add one |
 | `docs/vehicles.md` | the ten vehicles: how they are modelled and how to look at one |
 | `tools` | tests, voice maker, and helpers that play the game by themselves |
 | `archive/chuzhali` | the earlier game |
