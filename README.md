@@ -59,6 +59,10 @@ The game asks first. After a yes, the place in the story, points, upgrades and m
 
 Put the username in `src/config.js`. Until then the button says the link is coming soon.
 
+## Versions
+
+`CHANGELOG.md` lists what changed in each version. `main` always holds the working game; try bigger things, such as a new chapter, on a branch first (`git switch -c chapter-3`). `git switch --detach v0.2.0` opens an old version and `git switch main` comes back.
+
 ## Folders
 
 | Folder | What it holds |
