@@ -29,10 +29,10 @@ export class Audio {
   zap(v = 1) { this.burst(2600, .6, .22, .6 * v, 'bandpass', 700); this.tone(1900, 110, .20, .16 * v, 'sawtooth'); this.burst(6500, .5, .4, .16 * v, 'highpass'); this.tone(70, 38, .4, .5 * v); }
   coin(i = 0) { this.tone(880 * 2 ** (i / 12), 890 * 2 ** (i / 12), .16, .05, 'triangle'); this.tone(1760 * 2 ** (i / 12), 1770 * 2 ** (i / 12), .22, .03, 'sine', .05); }
   smash() { for (let i = 0; i < 7; i++) this.tone(1800 + Math.random() * 3600, 1500 + Math.random() * 2000, .10 + Math.random() * .2, .05, 'triangle', Math.random() * .16); this.burst(3200, .6, .22, .4, 'highpass'); }
-  horn() { for (const f of [392, 494]) this.tone(f, f * .99, .5, .10, 'square'); }
-  // Two-stroke: a buzzy saw chopped at firing rate.
-  engine(v, load = 1) { if (!this.ctx) return; if (!this.eng) { const c = this.ctx, o = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth'; o2.type = 'square'; f.type = 'lowpass'; f.frequency.value = 700; g.gain.value = 0; o.connect(f); o2.connect(f); f.connect(g).connect(this.master); o.start(); o2.start(); this.eng = { o, o2, f, g }; } const t = this.ctx.currentTime, E = this.eng, hz = 34 + v * 62 * load; E.o.frequency.setTargetAtTime(hz * (1 + Math.random() * .04), t, .05); E.o2.frequency.setTargetAtTime(hz * .5, t, .05); E.f.frequency.setTargetAtTime(420 + v * 900, t, .08); E.g.gain.setTargetAtTime(v < 0 ? 0 : .045 + v * .035, t, .06); }
-  engineOff() { this.eng?.g.gain.setTargetAtTime(0, this.ctx.currentTime, .15); }
+  // Engines and horns live in motors.js. horn(o): the machine that sounds it. engine: a machine that a scene moves itself, v from 0 (idle) to 1.
+  horn(o) { this.motors?.horn(o); }
+  engine(v, load = 1, kind = 'scooter') { this.motors?.scene(kind, v, load); }
+  engineOff() { this.motors?.sceneOff(); }
   hush() { this.tone(70, 32, 2.8, .7); this.tone(1240, 1236, 3.5, .035); this.tone(1866, 1850, 3.0, .02); }
   static(v) { this.stat = v; }
   update(dt, m, freeze) { if (!this.ctx) return; const L = this.L, t = this.ctx.currentTime, k = 1 - freeze; this.t += dt; const s = (p, v) => p.setTargetAtTime(v, t, .25), gust = .65 + .35 * Math.sin(this.t * .7) * Math.sin(this.t * .31 + 1); s(L.wind.g, (.03 + m.wind * .11) * gust * k); s(L.wind.f, 240 + m.wind * 130 * gust); s(L.howl.g, Math.max(0, m.wind - 1.2) * .11 * gust * k); s(L.howl.f, 420 + 260 * gust); s(L.rain.g, m.rain * .10 * k); s(L.low.g, m.storm * .5 * k); s(L.stat.g, (this.stat || 0) * .06); this.master.gain.setTargetAtTime(this.muted ? 0 : .8, t, .05);
