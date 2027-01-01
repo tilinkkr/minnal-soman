@@ -1,4 +1,4 @@
-# The fifteen people, each matched to a concept sheet by eye. python faces.py jaison,biji 0,35,80 renders those angles to out/.
+# The fifteen people, each matched to a concept sheet by eye. python faces.py joy,biji 0,35,80 renders those angles to out/.
 import time; t0=time.time()
 from person import *
 X='expression/units/caucasian/'; np_=np.array
@@ -31,11 +31,11 @@ low=lambda d:[d]*12
 IND=J_(lr('eyes/@-eye-scale-incr',.75),lr('eyes/@-eye-height2-incr',.25),{'nose/nose-scale-horiz-incr':.3,'nose/nose-point-width-incr':.25,'forehead/forehead-scale-vert-decr':.55,'head/head-round':.2})
 RECD=[.0,.10,.25,.25,.1,0,0,0,0,0,0,0]
 P={
-'jaison':dict(m=('male',28,.62,.5),t=J_(SMILE(.95,.6),lr('cheek/@-cheek-volume-incr',.25),{'head/head-oval':.3,'nose/nose-hump-incr':.15,'mouth/mouth-scale-horiz-incr':.3,'chin/chin-width-incr':.25,'chin/chin-bones-incr':.25}),
+'joy':dict(m=('male',28,.62,.5),t=J_(SMILE(.95,.6),lr('cheek/@-cheek-volume-incr',.25),{'head/head-oval':.3,'nose/nose-hump-incr':.15,'mouth/mouth-scale-horiz-incr':.3,'chin/chin-width-incr':.25,'chin/chin-bones-incr':.25}),
   skin=M,tone='#b47e5f',hair=BLK,stub=.45,mous=(.31,-.01,.95),ml=.10,browp=(0,0,1.15),hl=[-.16,-.16,-.16,-.10]+[0]*8,st=swept(.75,.55,.30,.95,.24,.30,.22,.55,.10,1.0,.16),n=1150,K=9,cl=11,ti=.85),
-'shibu':dict(mk=0,m=('male',39,.55,.36),t=J_(SAD(.9),lr('eyes/@-eye-bag-incr',.6),{'head/head-rectangular':.35,'nose/nose-hump-incr':.5,'nose/nose-scale-vert-incr':.3,'head/head-fat-decr':.4}),
+'divakaran':dict(mk=0,m=('male',39,.55,.36),t=J_(SAD(.9),lr('eyes/@-eye-bag-incr',.6),{'head/head-rectangular':.35,'nose/nose-hump-incr':.5,'nose/nose-scale-vert-incr':.3,'head/head-fat-decr':.4}),
   skin=MM,tone='#a17558',hair='#211a15',stub=1.1,mous=(.31,.03,.9),ml=.07,beard=(.06,900),browp=(0,0,1.1),hl=[-.05]*4+[0]*8,st=mop(1.35,.34,1.05,1.1,.22,.42,.16,.2,.62),n=900,cl=10,ti=.85,K=10),
-'minnalshibu':dict(mk=0,m=('male',39,.66,.36),t=J_(STERN(1.1),lr('eyes/@-eye-bag-incr',.7),{'head/head-rectangular':.35,'nose/nose-hump-incr':.5,'nose/nose-scale-vert-incr':.3,'head/head-fat-decr':.55}),
+'kanal':dict(mk=0,m=('male',39,.66,.36),t=J_(STERN(1.1),lr('eyes/@-eye-bag-incr',.7),{'head/head-rectangular':.35,'nose/nose-hump-incr':.5,'nose/nose-scale-vert-incr':.3,'head/head-fat-decr':.55}),
   skin=MM,tone='#a87659',hair='#211a15',stub=1.1,mous=(.31,.03,.9),ml=.07,beard=(.06,900),browp=(0,0,1.25),hl=[-.05]*4+[0]*8,st=mop(1.4,.42,1.1,1.2,.28,.35,.16,.2,.5),n=900,cl=10,ti=.85,K=10,wound=True),
 'biji':dict(m=('female',27,.6,.42),t=J_(STERN(.75),{'head/head-oval':.3,'mouth/mouth-scale-horiz-decr':.1}),skin=F_,tone='#ad7656',hair='#1f1511',lip='#9c6453',browp=(.0,.06,.85),hl=low(-.10),st=tied([(-.14,7.98,-.50)],True,.06),n=900,pony=True,loose=26),
 'josemon':dict(calm=.5,m=('male',9,.5,.5),t=J_(J_(SMILE(.62,.5),lr('eyes/@-eye-scale-incr',.3)),{'head/head-round':.3}),skin=M,tone='#b37b59',hair=BLK,browp=(0,0,.95),hl=low(-.10),st=mop(.62,.2,.5,.9,.26,.25,.13,.2,.85),n=850,orbit=.5),

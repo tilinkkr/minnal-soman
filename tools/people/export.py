@@ -1,4 +1,4 @@
-# Writes the faces for the game: python export.py <folder> base,jaison,...   base is what all faces share. Read back by src/actors/people.js.
+# Writes the faces for the game: python export.py <folder> base,joy,...   base is what all faces share. Read back by src/actors/people.js.
 import sys, json; from faces import *
 OUT=sys.argv[1]; os.makedirs(OUT,exist_ok=True)
 c=NEU[HF].mean(1); keep=(c[:,1]>6.95)|((c[:,1]>6.22)&(np.hypot(c[:,0],c[:,2]-.37)<1.05)); F=HF[keep].astype(int); FT=HFT[keep].astype(int)
