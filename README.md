@@ -57,7 +57,7 @@ Add `?scene=` and a name to the address to start there.
 
 `/cast.html` shows every person from the concept sheets in a courtyard at dusk, one at a time; drag to turn, pinch or scroll to come closer. `?who=sajan` opens one of them. Each person is a few lines of data in `src/actors/townsfolk.js` or `src/actors/legends.js`: face, build, clothes, what they carry and how they stand. The pieces they wear are in `src/actors/outfit.js`. Creases, weave, stains and lacquer are in `src/actors/surface.js`, and `marks` on a person places the stains. Where the townspeople stand is in `src/world/residents.js`.
 
-Their faces come from Blender. `tools/people/faces.py` describes each one (age, build, face shape, skin tone, hair, beard), `tools/people/run.sh` makes them again and writes `public/faces`, and `src/actors/people.js` loads them, about 180 KB a person. If a file does not load, the person keeps a face sculpted in code. Clothes, hands and movement are the same as for the rest of the cast.
+Their faces come from Blender. `tools/people/faces.py` describes each one (age, build, face shape, skin tone, hair, beard), `tools/people/fit` holds the shape measured from the drawing (`tools/people/match` says how), `tools/people/run.sh` makes them again and writes `public/faces`, and `src/actors/people.js` loads them, about 180 KB a person. If a file does not load, the person keeps a face sculpted in code. Clothes, hands and movement are the same as for the rest of the cast.
 
 ## Saving
 
