@@ -2,7 +2,7 @@
 // +z is forward, +x is the vehicle's left, the origin is on the ground midway between the axles. Steering is on the right, as in Kerala.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { polygonise, ell, cone, blend, sym, smax, V } from '../actors/sculpt.js'; import { tier } from '../core/tier.js'; import { M, Batch, xf } from './kit.js'; import { rng, lerp, smooth, clamp } from '../core/util.js';
+import { polygonise, ell, cone, blend, sym, smax, V } from '../actors/sculpt.js'; import { tier } from '../core/tier.js'; import { M, Batch, xf } from './kit.js'; import { wheelInto } from './props.js'; import { ksrtc } from './ksrtc.js'; import { coarse } from '../actors/character.js'; import { rng, lerp, smooth, clamp } from '../core/util.js';
 import { Kit, Sheet, F, V3, rp, oval, box4, mir, arcPts, hull, inside, meet, slab, plate, bend, loft, guard, wheelKit, assemble } from './vkit.js';
 const PI = Math.PI, AMBER = 0xff8a1a, RED = 0xd01810, LAMP = 0xdfe3dd, CHROME = 0xc9c8c2, STEEL = 0x8d8c86, INK = 0x17161a; // colours shared by all
 const fineness = h => h * (tier.lite ? 1.35 : 1);
@@ -15,7 +15,8 @@ const wheelRing = (k, x, y, z, r, tilt, col = 0x1a1a1a) => { k.add(xf(new THREE.
 const ease = (a, b, n, f) => Array.from({ length: n + 1 }, (_, i) => f(a + (b - a) * i / n, i / n));
 
 // ---------- Minnal Express: the private bus ----------
-export function bus() {
+// The coach of the model sheets. The bus on the road is the walk-in state bus, which has a file of its own (ksrtc.js).
+export function coach() {
   return assemble('bus', () => {
     const k = new Kit(), ws = 2.8, side = [[4.13, .55, .05], [4.13, 1.66, .05], [3.98, 2.66, .06], [3.94, 2.94, .12], [3.7, 3.02, .15], [-5.3, 3.02, .3], [-5.62, 2.76, .2], [-5.74, 1.7, .1], [-5.74, .56, .05], [-4.84, .5], [-4.78, .40], [-3.9, .40], [-3.84, .5], [1.05, .5], [1.1, .40], [2.02, .40], [2.06, .52]];
     const front = [[0, .2], [1.22, .2], [1.25, .6, .05], [1.25, 1.7, .1], [1.17, 2.62, .25], [1.0, 2.86, .3], [.5, 3.0, .4], [0, 3.05]], plan = [[0, 4.2], [1.0, 4.15, .1], [1.25, 4.02, .15], [1.25, -5.62, .15], [1.1, -5.76, .1], [0, -5.78]];
@@ -354,7 +355,11 @@ export function lorry() {
     return { kit: k, skin: { geo, mat: P.material('#14563c', { topR: .4, coat: .3 }), cell: .12 }, wheels: [[-1.02, .47, wz, W, 1], [1.02, .47, wz, W, 1], [-1.08, .47, -wz, [W, { pair: W, at: -.28 }]], [1.08, .47, -wz, [W, { pair: W, at: -.28 }]]], spec: { len: 7.95, wid: 2.5, base: 4.2, kind: 'lorry', closed: 1 } };
   });
 }
-export const FLEET = { bus, auto, jeep, cycle, goods, car, hatch, bullet, scooter: moped, lorry };
+const roller = (r, w, x, z) => { const g = new THREE.Group(), b = new Batch(); wheelInto(b, r, w, 0, 0, 0); for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283; b.box(M.dark, w * .8, r * .13, r * .13, 0, Math.cos(a) * r * .34, Math.sin(a) * r * .34); } g.add(b.build()); g.position.set(x, r, z); g.userData.r = r; return g; };
+export const bus = (route = 'നെല്ലിക്കാവ്') => ksrtc(route, roller);
+export const FLEET = { bus, coach, auto, jeep, cycle, goods, car, hatch, bullet, scooter: moped, lorry };
 
 // Two shapes per machine, swapped by distance.
-export function vehicleDetail(g, far) { if (g.userData.far === far) return; g.userData.far = far; for (const [m, a, b] of g.userData.lods) m.geometry = far ? b : a; }
+// A model without a far shape of its own gets one: the same vertices clustered on a 5 cm grid, made once.
+const coarseOnce = g => { const l = []; g.traverse(m => { if (m.isMesh && !m.material.map && (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) > 9000) l.push([m, m.geometry, coarse(m.geometry, .05, 'veh')]); }); return l; };
+export function vehicleDetail(g, far) { if (g.userData.far === far) return; g.userData.far = far; for (const [m, a, b] of g.userData.lods ??= coarseOnce(g)) m.geometry = far ? b : a; }

@@ -1,0 +1,2 @@
+// Moves freshly baked people out of captures/ into public/people/.
+import fs from 'node:fs'; fs.mkdirSync('public/people', { recursive: true }); let n = 0, b = 0; for (const f of fs.readdirSync('captures')) { const m = /^people_(\w+)\.jpg$/.exec(f); if (!m) continue; const d = fs.readFileSync('captures/' + f); if (d[0] !== 31 || d[1] !== 139) { console.log('not a baked file:', f); continue; } fs.writeFileSync(`public/people/${m[1]}.bin`, d); fs.unlinkSync('captures/' + f); n++; b += d.length; } console.log(n, 'people,', Math.round(b / 1024), 'kB');

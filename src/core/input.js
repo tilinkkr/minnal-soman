@@ -1,9 +1,11 @@
 // Keyboard, mouse and touch all reduce to the same intents.
 export class Input {
   constructor(el) {
+    this.px = this.py = 0; this.sx = this.sy = 0; this.sens = 1;
     this.keys = new Set(); this.hit = new Set(); this.yaw = 0; this.pitch = .12; this.touch = { x: 0, y: 0 }; this.el = el; this.lookEnabled = false; this.moved = false; this.pedals = false; const buzz = () => { try { navigator.vibrate?.(9); } catch { } };
     addEventListener('keydown', e => { if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); if (!e.repeat) this.hit.add(e.code); this.keys.add(e.code); });
     addEventListener('keyup', e => this.keys.delete(e.code));
+    for (const t of ['gesturestart', 'dblclick']) document.addEventListener(t, e => e.preventDefault()); document.addEventListener('touchmove', e => { if (e.cancelable && !e.target.closest?.('.page,.wp')) e.preventDefault(); }, { passive: false }); // no pinch zoom, no page pull
     let drag = null; const clear = () => { this.keys.clear(); this.touch.x = this.touch.y = 0; drag = null; };
     addEventListener('blur', clear); document.addEventListener('visibilitychange', clear);
     addEventListener('contextmenu', e => { if (matchMedia('(pointer:coarse)').matches) e.preventDefault(); });
@@ -37,13 +39,15 @@ export class Input {
     }
   }
   // A thumb has far less room than a mouse: half a phone's width turns the view a quarter circle, whatever the phone.
-  swipe(e, d) { const k = e.pointerType === 'mouse' ? 1 : 1.25 / (Math.min(innerWidth, 900) * .5 * .0026); this.look((e.clientX - d[1]) * k, (e.clientY - d[2]) * k * .8); }
+  swipe(e, d) { const k = e.pointerType === 'mouse' ? 1 : 1.25 / (Math.min(innerWidth, 900) * .5 * .0026); if (k === 1) return this.look(e.clientX - d[1], (e.clientY - d[2]) * .8); this.px += (e.clientX - d[1]) * k * this.sens; this.py += (e.clientY - d[2]) * k * .8 * this.sens; this.moved = true; }
+  // Fingers report in uneven jumps. The view takes up what they moved over about 40 ms, and the stick glides to where the thumb is, so neither ever steps.
+  tick(dt) { const q = 1 - Math.exp(-dt / .04), x = this.px * q, y = this.py * q; if (Math.abs(this.px) + Math.abs(this.py) > .01) { this.px -= x; this.py -= y; this.look(x, y); this.moved = true; } const T = this.touch, k = T.x || T.y ? 1 - Math.exp(-dt / .035) : 1; this.sx += (T.x - this.sx) * k; this.sy += (T.y - this.sy) * k; }
   look(dx, dy) { if (Math.abs(dx) + Math.abs(dy) > 1) this.moved = true; this.yaw -= dx * .0026; this.pitch = Math.min(.7, Math.max(-.25, this.pitch + dy * .0022)); }
   pressed(c) { return this.hit.has(c); }
   held(c) { return this.keys.has(c); }
   axis() {
     const k = c => this.keys.has(c) ? 1 : 0;
-const c = v => Math.max(-1, Math.min(1, v)), T = this.touch; // with pedals on screen the stick only steers
+const c = v => Math.max(-1, Math.min(1, v)), T = { x: this.sx, y: this.sy }; // with pedals on screen the stick only steers
     return { x: c(k('KeyD') + k('ArrowRight') - k('KeyA') - k('ArrowLeft') + T.x), y: c(k('KeyW') + k('ArrowUp') - k('KeyS') - k('ArrowDown') - (this.pedals ? 0 : T.y)), run: k('ShiftLeft') || k('ShiftRight') || Math.hypot(T.x, T.y) > .92 };
   }
   endFrame() { this.hit.clear(); }
