@@ -49,6 +49,45 @@ The sheet also carries heights: seams are pressed in, window frames and number p
 
 ## Sound
 
-No recordings are used, so nothing is downloaded and no licence is needed. `src/audio/engines.js` works out each engine from its real layout (strokes, cylinders, idle and top turns, exhaust length, diesel knock) as four seamless loops, and each horn from its notes. A worker does this the first time a kind is near. `src/audio/motors.js` blends the loops by engine speed, runs a four-speed gearbox, and adds tyres, wet road, brakes, doors, air brakes and bumps. The two to four nearest vehicles in traffic are heard, by picture quality.
+The engines, starts, horns, skids, doors, air brakes and wet road are real recordings from Freesound, all marked CC0 (free for any use, no credit needed). They are not the exact models: an old Volvo stands in for the Ambassador, a Mini for the hatchback, a school bus for the KSRTC bus. `tools/sfx/cut.py` cuts them: it follows how often the engine fires, evens it out, and joins the end to the start at a matching point. The result is one small file for each vehicle in `public/sfx` (0.7 MB in all, each fetched the first time its vehicle is near) and the cutting list `src/audio/recorded.json`.
 
-To change a voice, edit its line in `ENGINES` or `HORNS`. A new vehicle kind needs a line there and one in `BOX` in `motors.js`. A scene that moves a vehicle itself calls `G.audio.engine(v, load, kind)` and `G.audio.horn({ kind })`.
+`src/audio/motors.js` blends two to four loops by engine speed, runs a four-speed gearbox, and adds tyres, bumps and distance. The two to four nearest vehicles in traffic are heard, by picture quality. If a file can't be fetched, `src/audio/engines.js` works the engine and horn out from the vehicle's layout instead, in a worker.
+
+| Sound | Freesound | Recorded by |
+| --- | --- | --- |
+| Bullet: idle, start | [825379](https://freesound.org/s/825379/) | sementesonora |
+| Bullet: running | [274962](https://freesound.org/s/274962/) | rsn267 |
+| Bullet: horn | [451697](https://freesound.org/s/451697/) | kyles |
+| scooter: idle, fast, start | [448131](https://freesound.org/s/448131/) | derjuli |
+| scooter: running | [448130](https://freesound.org/s/448130/) | derjuli |
+| scooter: horn | [461679](https://freesound.org/s/461679/) | 15HPanska_Ruttner_Jan |
+| auto: idle (recorded in India) | [353664](https://freesound.org/s/353664/) | Kriaa |
+| auto: running | [158891](https://freesound.org/s/158891/) | druki |
+| auto: start | [127592](https://freesound.org/s/127592/) | ahnoj |
+| auto: rubber horn | [882290](https://freesound.org/s/882290/) | Qvantor |
+| Ambassador: idle | [546814](https://freesound.org/s/546814/) | monotraum |
+| Ambassador: running, start | [573177](https://freesound.org/s/573177/) | TRP |
+| Ambassador: horn | [828939](https://freesound.org/s/828939/) | SpliceSound |
+| hatchback: engine | [686742](https://freesound.org/s/686742/) | Dokuta_Gerovv |
+| hatchback: start | [511766](https://freesound.org/s/511766/) | jerry.berumen |
+| hatchback: horn | [547667](https://freesound.org/s/547667/) | DuranBurrus |
+| jeep: idle, start | [500193](https://freesound.org/s/500193/) | chlund |
+| jeep: running | [616811](https://freesound.org/s/616811/) | TRP |
+| jeep and goods carrier: horns | [635681](https://freesound.org/s/635681/) | LaurenPonder |
+| goods carrier: engine | [448217](https://freesound.org/s/448217/) | Evilmikie |
+| goods carrier: start | [622829](https://freesound.org/s/622829/) | Mullumbimby |
+| truck: engine | [405086](https://freesound.org/s/405086/) | kyles |
+| truck: start | [435656](https://freesound.org/s/435656/) | YellowJacketStudios |
+| truck: musical horn | [371450](https://freesound.org/s/371450/) | redafs |
+| bus: idle | [453415](https://freesound.org/s/453415/) | kyles |
+| bus: running | [451692](https://freesound.org/s/451692/) | kyles |
+| bus: start | [868287](https://freesound.org/s/868287/) | Mihacappy |
+| bus: horn | [570603](https://freesound.org/s/570603/) | ikbenraar |
+| bicycle: bell | [828919](https://freesound.org/s/828919/) | Johnnie_Holiday |
+| bicycle: freewheel | [274481](https://freesound.org/s/274481/) | yurkobb |
+| tyres skidding | [71738](https://freesound.org/s/71738/) | audible-edge |
+| wet road | [768514](https://freesound.org/s/768514/) | tymur_hryhorian |
+| door | [474048](https://freesound.org/s/474048/) | Sheyvan |
+| air brake | [801435](https://freesound.org/s/801435/) | okpato123 |
+
+To change a voice, edit its line in `tools/sfx/cut.py` and run it on a folder of the recordings. A new vehicle kind needs a line there, one in `ENGINES` and `HORNS` (`engines.js`) and one in `BOX` (`motors.js`). A scene that moves a vehicle itself calls `G.audio.engine(v, load, kind)` and `G.audio.horn({ kind })`.

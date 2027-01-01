@@ -7,7 +7,7 @@ R.shadowMap.enabled = true; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneM
 const sun = new THREE.DirectionalLight(0xfff0d8, 2.6); sun.position.set(6, 9, 7); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; S.add(sun);
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xc9c0aa, roughness: 1 })); floor.receiveShadow = true; S.add(floor);
 const P = new THREE.PerspectiveCamera(30, 1, .05, 200), O = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 60), C = new OrbitControls(P, R.domElement), nav = document.querySelector('nav'), made = {}; let now = null, cam = P;
-const size = () => { R.setPixelRatio(Math.min(2, devicePixelRatio)); R.setSize(innerWidth, innerHeight); P.aspect = innerWidth / innerHeight; P.updateProjectionMatrix(); }; addEventListener('resize', size); size();
+const size = () => { R.setPixelRatio(Math.min(2, devicePixelRatio)); R.setSize(innerWidth, innerHeight); P.aspect = innerWidth / innerHeight; P.updateProjectionMatrix(); }; addEventListener('resize', () => { size(); draw(); }); size();
 const draw = () => R.render(S, cam);
 function show(name, view = 'three') {
   if (now) now.visible = false; now = made[name] ??= (() => { const t = performance.now(), g = FLEET[name](); g.ms = Math.round(performance.now() - t); S.add(g); return g; })(); now.visible = true; vehicleDetail(now, q.get('far') === '1'); for (const b of nav.children) b.setAttribute('aria-pressed', b.textContent === name);

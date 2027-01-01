@@ -58,7 +58,7 @@ export const deck = (x, z) => { for (const d of DECKS) if (Math.abs(x - d.x) < d
 // Takes the height the old hills would have here and gives back the height of the open country. The river is cut afterwards, in terrain.js.
 export function shape(x, z, y) { const out = Math.max(CORE.x0 - x, x - CORE.x1, CORE.z0 - z, z - CORE.z1); if (out <= 0) return y; const w = smooth(0, 14, out);
   y = lerp(y, 2.5 + 11 * fbm(x * .013 + 9, z * .013 + 4, 2, 3), smooth(26, 84, out) * .88); y = lerp(y, 1.4, smooth(44, 13, Math.abs(z - riverZ(x))) * smooth(20, 60, out)); y += 17 * smooth(24, -16, Math.min(WORLD.x - Math.abs(x), WORLD.z - Math.abs(z)));
-  const r = road(x, z); if (r.d < REACH) y = lerp(y, r.h, smooth(20, 7.5, r.d) * w);
+  const r = road(x, z); if (r.d < REACH) y = lerp(y, r.h, smooth(20, 7.5, r.d) * smooth(0, 3, out)); // the road cuts through the old hills from the first metre
   for (const p of VILLAGES) { const k = within(p, x, z); if (k < 1.5) y = lerp(y, p.h, smooth(1.5, 1.02, k)); } for (const p of GROUNDS) { const k = beyond(p, x, z), c = Math.max(1.5, Math.min(12, r.d - 3.5)); if (k < c) y = lerp(y, p.h, smooth(c, .5, k)); } for (const d of DIPS) { const m = Math.min(x - d.x0, d.x1 - x, z - d.z0, d.z1 - z); if (m > 0) y -= d.d * smooth(0, 2.2, m); } return y; }
 
 // ---- where one may go. Outside the old ground: anywhere but the river and the edge of the world. Three lanes lead out through the old hills.

@@ -13,7 +13,8 @@
     "test:play": "node tools/test-play.mjs",
     "test:all": "node tools/check/run.mjs",
     "voices": "node tools/voices.mjs",
-    "voices2": "node tools/voices2.mjs"
+    "voices2": "node tools/voices2.mjs",
+    "voices3": "node tools/voices3.mjs"
   },
   "dependencies": {
     "@fontsource/baloo-chettan-2": "^6.0.2",

@@ -4,7 +4,7 @@ const nap = ms => new Promise(r => setTimeout(r, ms)), D = 1 / 30, sim = (s, d =
 let W; export const errs = [];
 // A seeded dice for the whole page, so a failure can be played again with the same seed.
 export function seed(n) { let s = n >>> 0; Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-export function init() { if (W) return; G.R.renderer.setAnimationLoop(null); G.lockQ = true; W = new Watch(); window.W = W; document.querySelector('#ask')?.classList.remove('on'); G.save.allow(false); }
+export async function init(early) { if (W) return; G.R.renderer.setAnimationLoop(null); G.lockQ = true; W = new Watch(); window.W = W; document.querySelector('#ask')?.classList.remove('on'); G.save.allow(false); if (!early) await G.parts; }
 const KEYS = ['KeyW', 'KeyW', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'Space', 'KeyE', 'KeyF', 'KeyQ', 'KeyC'], PLAIN = ['KeyE', 'KeyF', 'KeyQ', 'Space', 'KeyH', 'Digit1', 'Digit2', 'ArrowLeft', 'ArrowRight', 'KeyX'];
 export const SCENES = () => Object.keys(G.fsm.states);
 const finish = async (note = []) => { const f = W.report(); W.found.clear(); G.in.keys.clear(); return { fail: f, note }; };
@@ -24,6 +24,8 @@ export async function monkey(s, steps = 1500, only) { seed(s); const all = only 
     else if (r < .112) { a = 'turned'; dispatchEvent(new Event('resize')); } else act(.3);
     if (a) { log.push(`${i}:${G.fsm.name}:${a}`); if (log.length > 14) log.shift(); } const e = errs.length; await sim(.15 + Math.random() * .3, [1 / 144, 1 / 60, 1 / 30, 1 / 20, .001][Math.random() < .03 ? 4 : Math.random() * 4 | 0]); if (errs.length > e) { errs.at(-1).log = log.join(' | '); } if (i % 12 === 0) await nap(6); }
   await __sim(.04, .02, true); return finish([`seed ${s}: ${G.fsm.log.length} scenes so far, ends in ${G.fsm.name}`]); }
+// The same, by somebody who does not wait until everything has arrived: it starts while people and scenery are still on their way.
+export const early = (s, steps) => monkey(s, steps);
 // A tap on something that is on the screen now, as a finger would find it: only what is really on top.
 function press() { const L = [...document.querySelectorAll('#ui button, #prompt, #skip, #mini, #mapg [data-n]')].filter(e => { const r = e.getBoundingClientRect(); if (r.width < 4 || r.right < 0 || r.bottom < 0 || r.left > innerWidth || r.top > innerHeight) return false; const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return t && (t === e || e.contains(t)); }).filter(e => !/dm|telegram/.test(e.dataset.a || '') && !e.closest('a')); if (!L.length) return ''; const e = L[Math.random() * L.length | 0], r = e.getBoundingClientRect(), o = { bubbles: true, cancelable: true, pointerId: 77, pointerType: 'touch', clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }; e.dispatchEvent(new PointerEvent('pointerdown', o)); e.dispatchEvent(new PointerEvent('pointerup', o)); e.dispatchEvent(new MouseEvent('click', o)); return 'tap ' + (e.id || e.dataset.a || e.dataset.key || e.className || e.textContent.slice(0, 12)); }
 async function mission() { if (!G.open || !G.ctl || G.tasks.a || !G.tasks.on || G.wheels.on || G.garage?.busy || G.who !== 'soman') return; const { MISSIONS } = await import('/src/story/missions.js'), t = MISSIONS[Math.random() * MISSIONS.length | 0]; G.land.ready(...t.at); G.hero.place(t.at[0], G.floor(...t.at), t.at[1], 0); G.tasks.begin(t); }
