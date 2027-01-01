@@ -4,6 +4,20 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 
 ## Unreleased
 
+- A poster of everybody in the story behind the loading bar, one for wide and one for tall screens, about 60 KB each (`tools/poster.js`)
+- Much less work per frame: lighter shapes for everything far away, in shadow or in a puddle; people and things behind the camera are left out; materials no longer change their shader again and again
+- The weakest phones get two more, lighter steps before the game stutters; shadows, fog and light always stay
+- Phones: no black bars over the picture in cut scenes, and nobody is left half in the picture at the side
+- Upright phones show the hero on the title, and the small "loading the rest" line goes away when it is done
+- `tools/phones.mjs` plays the game on eight made-up phones, from an iPhone 15 Pro to a Redmi 9A
+- Vercel Speed Insights on the published site
+- Cut scenes are filmed by one smooth, motion-controlled camera: it glides from shot to shot, follows whoever it films, and cuts only for a jump in time or place (`docs/movement/17_scene_camera.md`)
+- Laptop, phone held sideways and phone held upright each have their own framing
+- People no longer stand inside each other, walls or vehicles in the story scenes and the mission scenes
+- `tools/cutscenes.js` plays any scene and lists collisions, hidden faces and cuts
+- Two hills to climb, Karimpara and Pulimala, with a path to each top, a waterfall, boulders and blue mountains all round the map, carved in Blender
+- Livelier villages: walled yards and bamboo fences, coloured houses, a banyan with its platform, reading rooms, washing, drying copra and fish, carts, paper flags, footpaths, and cows, goats, hens, ducks, egrets and dogs made in Blender
+- Trees near the player have real branches and leaves, palms have every leaflet, and grass and wild flowers grow in the open country
 - New mission "കനലും ഇടിവാളും" at Deepakkavu with Joy the tailor, Idival Joy, Divakaran and Kanal Divakaran. Joy, Divakaran, Karate Biji and Josemon also stand in the town and can be talked to, and the older missions use the fuller characters
 - Every spoken line in the missions and town tasks has a voice (170 recordings, loaded one mission at a time)
 - Fixed: the hero and vehicles could pass inside the hill beside the town, and vehicles sank into the country road
@@ -19,8 +33,11 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 - Vehicle engines, starts, horns, skids, doors, air brakes and the wet road are now real recordings (Freesound, CC0; listed in `docs/vehicles.md`), 0.7 MB in all, fetched one vehicle at a time
 - Fixed: leaving the ghat road while it was still loading left the screen black
 - Film names replaced with our own: Joy the tailor and Idival Joy (green and gold, a sun crest), Divakaran and Kanal Divakaran (ash grey, ember-red lightning), Karate Biji; boards and vehicles now say Nellikkavu
+- Much better picture on phones: about twice the pixels, smooth edges, contact shadows on every level and full-size textures in a packed form. The sharpness now follows what each phone manages, up as well as down
+- A richer level for strong desktop graphics cards: 4K, finer shadows and fog
+- Wet roads no longer glitter
 - Running no longer stutters: the stick holds the run, movement steps are evened out, and shadows and puddle mirrors cost about half as much.
-- A typical phone downloads 4 MB of textures and skies instead of 26, and loading is about a quarter shorter.
+- A typical phone downloads 10 MB of textures and skies instead of 26, and loading is about a quarter shorter.
 - Lighter map on medium and low: town roofs, distant forest, palms, hedges, crowds and far vehicles.
 - Fixed: wet streets and the courtyard floor caused a graphics error on every mirror frame. A font that fails to load no longer stops the game.
 - Garage east of the town (`docs/garage.md`): seven vehicles to rent or buy with Minnal points, a turntable to look at them, and a free timed test drive on the ring road
