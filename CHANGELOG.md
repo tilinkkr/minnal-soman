@@ -29,6 +29,9 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 - In close shots of a conversation the background goes out of focus, and dust floats in the sunlight (high and medium quality)
 - Shirt collars no longer have torn edges
 - Fixed a small dark mark on the back of everyone's neck
+- Advertising flex boards from the two prop sheets: eight kinds, in 25 places around the town and the village. Their lamps come on at night and draw moths; petals fall from the festival arches
+- Stand still in front of a board and the lens settles on it: the street behind goes soft and the colours come up (high and medium quality)
+- `/boards.html` shows each kind of board on its own; notes in `docs/flexboards.md`
 - Open country: five new panchayats round Nellikkavu, joined by a ring road, with their own shops, homes, people and traffic
 - The little map now shows the whole country round Soman, his real position and the way to the goal; a tap (or M) opens the full map with every mission, play area, vehicle, bus and shop on it, and a key to hide or show each kind
 - A tap on the full map sets a pin. The gold line leads there by road, with the next turn, the distance and the time beside the little map; the pin also works during a mission, with a blue line
