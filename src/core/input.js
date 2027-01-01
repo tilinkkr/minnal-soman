@@ -44,7 +44,9 @@ export class Input {
   axis() {
     const k = c => this.keys.has(c) ? 1 : 0;
 const c = v => Math.max(-1, Math.min(1, v)), T = this.touch; // with pedals on screen the stick only steers
-    return { x: c(k('KeyD') + k('ArrowRight') - k('KeyA') - k('ArrowLeft') + T.x), y: c(k('KeyW') + k('ArrowUp') - k('KeyS') - k('ArrowDown') - (this.pedals ? 0 : T.y)), run: k('ShiftLeft') || k('ShiftRight') || Math.hypot(T.x, T.y) > .92 };
+    return { x: c(k('KeyD') + k('ArrowRight') - k('KeyA') - k('ArrowLeft') + T.x), y: c(k('KeyW') + k('ArrowUp') - k('KeyS') - k('ArrowDown') - (this.pedals ? 0 : T.y)), run: k('ShiftLeft') || k('ShiftRight') || this.fast() };
   }
+  // A thumb never holds the very edge. Once he runs he keeps running until it clearly comes back, or he would stutter between a run and a walk.
+  fast() { const m = Math.hypot(this.touch.x, this.touch.y); return this.ran = m > (this.ran ? .62 : .90); }
   endFrame() { this.hit.clear(); }
 }

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { fbm, smooth, lerp, clamp } from '../core/util.js';
-import { maps, wind } from './kit.js';
+import { maps, wind } from './kit.js'; import { thin } from '../core/passes.js';
 
 export const roadX = z => 2.4 * Math.sin(z * .055) * smooth(60, 20, Math.abs(z));
 const pad = (x, z, x0, x1, z0, z1, f = 2) => smooth(x0 - f, x0, x) * smooth(x1 + f, x1, x) * smooth(z0 - f, z0, z) * smooth(z1 + f, z1, z);
@@ -102,6 +102,6 @@ export class Reflection {
     const p = k.projectionMatrix, q = this.q; q.set((Math.sign(this.cp.x) + p.elements[8]) / p.elements[0], (Math.sign(this.cp.y) + p.elements[9]) / p.elements[5], -1, (1 + p.elements[10]) / p.elements[14]); this.cp.multiplyScalar(2 / this.cp.dot(q));
     p.elements[2] = this.cp.x; p.elements[6] = this.cp.y; p.elements[10] = this.cp.z + 1; p.elements[14] = this.cp.w; k.projectionMatrixInverse.copy(p).invert();
     const { mesh, water, river } = this.T; mesh.visible = water.visible = river.visible = false; this.before?.();
-    const au = r.shadowMap.autoUpdate, nu = r.shadowMap.needsUpdate; r.shadowMap.autoUpdate = r.shadowMap.needsUpdate = false; r.setRenderTarget(this.rt); r.clear(); r.render(scene, k); r.setRenderTarget(null); r.shadowMap.autoUpdate = au; r.shadowMap.needsUpdate = nu; this.after?.(); mesh.visible = water.visible = river.visible = true;
+    const au = r.shadowMap.autoUpdate, nu = r.shadowMap.needsUpdate; r.shadowMap.autoUpdate = r.shadowMap.needsUpdate = false; r.setRenderTarget(this.rt); r.clear(); thin(() => r.render(scene, k)); r.setRenderTarget(null); r.shadowMap.autoUpdate = au; r.shadowMap.needsUpdate = nu; this.after?.(); mesh.visible = water.visible = river.visible = true;
   }
 }

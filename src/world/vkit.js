@@ -27,12 +27,12 @@ export const mir = pts => pts.map(([u, v, r]) => [-u, v, r]).reverse();
 export const arcPts = (u, v, r, a0, a1, n = 12) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [u + Math.cos(a) * r, v + Math.sin(a) * r]; });
 // Signed distance to an outline, in its own plane.
 export function inside(pts) {
-  const P = rp(pts, 4), n = P.length;
+  const P = rp(pts, 4), n = P.length, E = new Float64Array(n * 6); for (let i = 0, j = n - 1; i < n; j = i++) { const ex = P[j][0] - P[i][0], ey = P[j][1] - P[i][1]; E.set([P[i][0], P[i][1], P[j][1], ex, ey, 1 / (ex * ex + ey * ey || 1)], i * 6); }
   return (x, y) => {
     let d = 1e9, s = 1;
-    for (let i = 0, j = n - 1; i < n; j = i++) {
-      const ex = P[j][0] - P[i][0], ey = P[j][1] - P[i][1], wx = x - P[i][0], wy = y - P[i][1], t = Math.max(0, Math.min(1, (wx * ex + wy * ey) / (ex * ex + ey * ey || 1))), bx = wx - ex * t, by = wy - ey * t;
-      d = Math.min(d, bx * bx + by * by); const a = y >= P[i][1], b = y < P[j][1], c = ex * wy > ey * wx; if (a === b && a === c) s = -s;
+    for (let i = 0; i < n * 6; i += 6) {
+      const py = E[i + 1], ex = E[i + 3], ey = E[i + 4], wx = x - E[i], wy = y - py; let t = (wx * ex + wy * ey) * E[i + 5]; t = t < 0 ? 0 : t > 1 ? 1 : t; const bx = wx - ex * t, by = wy - ey * t, q = bx * bx + by * by;
+      if (q < d) d = q; const a = y >= py, b = y < E[i + 2], c = ex * wy > ey * wx; if (a === b && a === c) s = -s;
     }
     return s * Math.sqrt(d);
   };
