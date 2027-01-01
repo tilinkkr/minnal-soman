@@ -2,9 +2,8 @@
 // people, vehicles and walls inside one another, somebody off the floor or outside the map, a lost camera, and numbers that are not numbers.
 // A touch for one frame is normal (the solver pushes the body out in the next one), so each fault must last before it counts.
 // Cut scenes have their own, finer check with real triangles: tools/cutscenes.js.
+import { boxes } from './boxes.js';
 const hyp = Math.hypot, fin = Number.isFinite, r1 = v => Math.round(v * 10) / 10;
-// Two turned boxes on the ground: how deep they are in each other, or 0. Separating axes, the four sides.
-export function boxes(a, b) { let deep = 1e9; const A = [a, b].map(o => ({ x: o.x, z: o.z, ux: Math.sin(o.yaw), uz: Math.cos(o.yaw), hl: o.hl, hw: o.hw })), dx = A[1].x - A[0].x, dz = A[1].z - A[0].z; for (const q of A) for (const [nx, nz] of [[q.ux, q.uz], [q.uz, -q.ux]]) { let r = 0; for (const k of A) r += k.hl * Math.abs(k.ux * nx + k.uz * nz) + k.hw * Math.abs(k.uz * nx - k.ux * nz); const d = r - Math.abs(dx * nx + dz * nz); if (d <= 0) return 0; deep = Math.min(deep, d); } return deep; }
 export const inBox = (o, x, z, r = 0) => { const dx = x - o.x, dz = z - o.z, s = Math.sin(o.yaw), c = Math.cos(o.yaw); return Math.min(o.hw + r - Math.abs(dx * c - dz * s), o.hl + r - Math.abs(dx * s + dz * c)); };
 const car = o => ({ x: o.g.position.x, z: o.g.position.z, y: o.g.position.y, yaw: o.yaw, hl: o.g.len / 2, hw: o.g.wid / 2 }), what = o => JSON.stringify(Array.isArray(o) ? o.map(r1) : Object.fromEntries(Object.entries(o).filter(e => typeof e[1] === 'number').map(([k, v]) => [k, r1(v)])));
 // How long a fault must last, in seconds of the game's clock.
