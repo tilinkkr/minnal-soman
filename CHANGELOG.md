@@ -4,6 +4,11 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 
 ## Unreleased
 
+- Open country: five new panchayats round Nellikkavu, joined by a ring road, with their own shops, homes, people and traffic
+- The little map now shows the whole country round Soman, his real position and the way to the goal; a tap (or M) opens the full map, where a tap sets a flag to follow
+- "നാട് ചുറ്റാം" on the title opens the country without the story
+- Level ground kept for football, cricket and the auditorium
+- Notes in `docs/open-world.md`
 - New mission after the power arrives: the KSRTC bus over the mountain pass. Ticket, brake failure, the drop, lifting the bus in the mist, and an excuse about the gym
 - New evening at home: the glove, Amma on the swing, the loft
 - Twelve villagers and the conductor from the drawn sheets
