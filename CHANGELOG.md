@@ -4,6 +4,7 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 
 ## Unreleased
 
+- Malayalam corrected in 40 places (25 spoken lines, 15 on screen); two lines recorded again
 - New mission after the power arrives: the KSRTC bus over the mountain pass. Ticket, brake failure, the drop, lifting the bus in the mist, and an excuse about the gym
 - New evening at home: the glove, Amma on the swing, the loft
 - Twelve villagers and the conductor from the drawn sheets
