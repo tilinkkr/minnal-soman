@@ -1,15 +1,15 @@
 // The named people of the town. Each keeps to one spot, breathes, blinks and looks at the player who comes near.
 // They cost nothing outside the open town, and only the near ones move.
-import { Character } from '../actors/character.js'; import { FOLK as TOWN } from '../actors/townsfolk.js'; import { TAKEN } from '../actors/roles.js'; import { LEGENDS } from '../actors/legends.js'; import { CHAT } from '../story/spoken.js'; import { loadPeople } from '../actors/people.js'; import { tier } from '../core/tier.js'; import { ahead } from '../actors/studio.js'; import { withTape } from '../actors/tape.js';
+import { Character } from '../actors/character.js'; import { FOLK as TOWN } from '../actors/townsfolk.js'; import { LEGENDS } from '../actors/legends.js'; import { CHAT } from '../story/spoken.js'; import { loadPeople } from '../actors/people.js'; import { tier } from '../core/tier.js'; import { ahead } from '../actors/studio.js'; import { withTape } from '../actors/tape.js';
 const FOLK = { ...TOWN, ...LEGENDS }, E = Math.PI / 2, W = -Math.PI / 2;
-// x, z, facing. All on the shop side of the pavement, out of the walkers' way. First come first built: weak devices stop early.
+// x, z, facing. Vasu Chettan is not here: he keeps the tea shop in the village (src/actors/roles.js). All on the shop side of the pavement, out of the walkers' way. First come first built: weak devices stop early.
 export const SPOTS = {
   biji: [7.05, -89.4, W], josemon: [-7.0, -112.6, E - .2], joy: [7.0, -98.3, W - .2],
-  sasi: [-7.15, -91.4, E], dasan: [-7.15, -103.2, E], sajan: [-7.05, -116.4, E + .6], varghese: [7.12, -96.1, W], vasuchettan: [-7.12, -87.2, E],
+  sasi: [-7.15, -91.4, E], dasan: [-7.15, -103.2, E], sajan: [-7.05, -116.4, E + .6], varghese: [7.12, -96.1, W],
   kurian: [7.12, -109.2, W], saraswathi: [7.12, -103.6, W + .3], meenakshi: [-7.15, -96.6, E - .4], suresh: [6.95, -113.0, W - .3], anish: [-7.1, -138.6, E], divakaran: [7.0, -133.1, W + .4],
 };
 export class Residents {
-  constructor(G) { this.G = G; this.L = []; this.wait = {}; this.plan = Object.keys(SPOTS).filter(k => !TAKEN.includes(k)).slice(0, [11, 8, 4][tier.i]); this.on = false; }
+  constructor(G) { this.G = G; this.L = []; this.wait = {}; this.plan = Object.keys(SPOTS).slice(0, [13, 9, 4][tier.i]); this.on = false; }
   // They arrive one by one after the game has opened. Whoever is asked for by a mission before that comes first.
   get(k) { return this.wait[k] ??= this.make(k).catch(e => { console.warn('resident', k, e); return null; }); }
   async make(k) { const G = this.G, o = { ...FOLK[k](), grain: 1.45 }, [tape] = await Promise.all([ahead('folk', k, true), loadPeople([o.scan || k])]), [x, z, yaw] = SPOTS[k], c = withTape(tape, () => new Character(o, (a, b) => G.floor(a, b)));

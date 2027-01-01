@@ -33,7 +33,6 @@ def shared():
     print('faces',len(Fq),'verts',len(vid),'shared bytes',write(OUT+'/base.bin',{},A))
     def im(src,o,n): Image.open(src).convert('RGBA').resize((n,n),Image.LANCZOS).save(o,quality=88,method=6)
     im(TEX+'eyelashes_eyelashes01.png',OUT+'/lash.webp',256); im(TEX+'teeth_teeth_base.png',OUT+'/teeth.webp',256); Image.open(hum.B+'strand.png').save(OUT+'/strand.webp',quality=86,method=6)
-CALM=('joy',)
 HAIR0={k:v['hair'] for k,v in P.items()}
 def person(name):
     os.makedirs(hum.B+'out',exist_ok=True)
@@ -48,8 +47,6 @@ def person(name):
     # the neck runs into the game's own body: pull it to that tube below the jaw
     y=W[:,1]; cz=-.0265; k=sm(-.098,-.150,y); w=c.get('neckw',1); R=.0565*w; r_=np.hypot(W[:,0],W[:,2]-cz); f=np.minimum(1,R/np.maximum(r_,1e-6)); f=1-k*(1-f); W=np.c_[W[:,0]*f,y,cz+(W[:,2]-cz)*f]
     A=dict(pos=np.round(W[vid]*50000).clip(-32767,32767).astype('i2'),lash=np.round(m(hum.fit(LASH,V))*50000).astype('i2')); G=[]
-    if name in CALM: # made laughing, and the story needs this face serious too: how far the laugh is from the same face at rest, lips closed
-        T0=c['t']; d=(hum.shape(T0)-hum.shape({k:w for k,w in T0.items() if not any(q in k for q in ('corner-puller','upward-retraction','-slit'))})+delta({'mouth-upward-retraction':.55}))[vid]; i=np.where(np.abs(d).max(1)>1e-3)[0]; A['mi_smile']=i.astype('u2'); A['md_smile']=np.round(d[i]*1e4).astype('i2'); print('calm',len(i),np.abs(d).max(0))
     for nm,Q in (('hair',C),('brow',B),('mous',Mo)):
         # cards of equal length share one block
         by={}

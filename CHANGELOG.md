@@ -4,9 +4,8 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 
 ## Unreleased
 
-- New people play the story: Soman is Joy, in costume Idival Joy; Raghavan is Divakaran, and Kanal Divakaran once the lightning has him; the tea man is Vasu Chettan. Names and voices in the story are unchanged. The old looks are gone
-- Amma, Meera, Shaji, Unni, Vasu and the contractor with his men have faces made in Blender; the townspeople, Karate Biji and Josemon appear as themselves in the missions
-- Karate Biji and Josemon also stand in the town and can be talked to, and the older missions use the fuller characters. The mission "കനലും ഇടിവാളും" is set aside while Joy and Divakaran play Soman and Raghavan (`aside` in `src/story/missions.js`)
+- Amma, Meera, Shaji, Unni, Vasu and the contractor with his men have faces made in Blender, and the tea man is Vasu Chettan. Soman and Raghavan keep their own looks; Joy, Divakaran and the others are separate people. On the bus, Biji and Josemon appear as themselves
+- New mission "കനലും ഇടിവാളും" at Deepakkavu with Joy the tailor, Idival Joy, Divakaran and Kanal Divakaran. Joy, Divakaran, Karate Biji and Josemon also stand in the town and can be talked to, and the older missions use the fuller characters
 - Every spoken line in the missions and town tasks has a voice (170 recordings, loaded one mission at a time)
 - Fixed: the hero and vehicles could pass inside the hill beside the town, and vehicles sank into the country road
 - A life bar: hitting things with a vehicle or being hit by one costs a little, and it comes back by itself. The river slows him, and deep water carries him back to the bank
