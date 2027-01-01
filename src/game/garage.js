@@ -56,4 +56,4 @@ export class Garage {
 }
 const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 // The garage from the title screen: the open country, starting at its desk.
-export const garage = { garage: { enter(G) { nadu.nadu.enter(G); G.land.ready(P.x, P.z); const x = P.x - 1, z = P.z - 11.5; G.hero.place(x, G.floor(x, z), z, 0); G.in.yaw = 0; G.eye.reset(); G.pin = { at: [...DESK], name: P.name, en: P.en }; G.ui.card(P.name, 'മേശയ്ക്കരികിൽ ചെല്ലൂ · Walk up to the desk'); }, update: nadu.nadu.update, exit: nadu.nadu.exit } };
+export const garage = { garage: { enter(G) { nadu.nadu.enter(G); G.land.ready(P.x, P.z); const x = P.x - 1, z = P.z - 11.5; G.hero.place(x, G.floor(x, z), z, 0); G.in.yaw = 0; G.eye.reset(); G.pin = { at: [...DESK], name: P.name, en: P.en }; G.after = [4, () => G.ui.card(null)]; G.ui.card(P.name, 'മേശയ്ക്കരികിൽ ചെല്ലൂ · Walk up to the desk'); }, update: nadu.nadu.update, exit: nadu.nadu.exit } };
