@@ -19,7 +19,7 @@ export const screenOf = (w, h, touch) => w / h < .95 ? 'tall' : touch && h < 560
 const ease = u => u * u * u * (10 - 15 * u + 6 * u * u); // starts and stops without a jerk, like a geared head
 
 export class Cine {
-  constructor(G) { this.G = G; this.m4 = new THREE.Matrix4(); this.q0 = new THREE.Quaternion(); this.q1 = new THREE.Quaternion(); this.p = V(); this.l = V(); this.f = 45; this.T = { p: V(), l: V(), f: 45 }; this.a = V(); this.b = V(); this.c = V(); this.out = V(); this.bob = V(); this.base = V(); this.from = V(); this.put = V(); this.push = [new Crit(7), new Crit(7)]; this.fit = new Crit(4, 1); this.back = new Crit(4, 1); this.side = new Crit(4, 0); this.rise = new Crit(4, 0); this.live = false; this.jumped = false; this.touch = globalThis.matchMedia?.('(pointer:coarse)'); this.coarse = this.touch?.matches; this.touch?.addEventListener?.('change', () => { this.coarse = this.touch.matches; }); }
+  constructor(G) { this.G = G; this.m4 = new THREE.Matrix4(); this.q0 = new THREE.Quaternion(); this.q1 = new THREE.Quaternion(); this.p = V(); this.l = V(); this.f = 45; this.T = { p: V(), l: V(), f: 45 }; this.a = V(); this.b = V(); this.c = V(); this.out = V(); this.bob = V(); this.base = V(); this.from = V(); this.put = V(); this.wish = V(); this.push = [new Crit(7), new Crit(7)]; this.fit = new Crit(4, 1); this.back = new Crit(4, 1); this.side = new Crit(4, 0); this.rise = new Crit(4, 0); this.live = false; this.jumped = false; this.touch = globalThis.matchMedia?.('(pointer:coarse)'); this.coarse = this.touch?.matches; this.touch?.addEventListener?.('change', () => { this.coarse = this.touch.matches; }); }
   get screen() { return SCREENS[screenOf(innerWidth, innerHeight, this.coarse)]; }
   // Where the lens is now becomes the start of the next move: out of play into a scene.
   take() { const c = this.G.R.camera; this.p.copy(c.position); const d = this.G.hero ? clamp(c.position.distanceTo(this.G.hero.pos), 1.5, 6) : 3; c.getWorldDirection(this.l).multiplyScalar(d).add(c.position); this.f = c.fov; this.live = true; this.soft = true; }
@@ -72,7 +72,9 @@ export class Cine {
   // Moves the real camera. P, L, F: what the shot asks for in this frame. Returns the lens angle.
   film(s, P, L, F, dt) {
     const c = this.G.R.camera; this.jumped = false; if (s.eyes) { if (this.s !== s) { this.s = s; this.jumped = true; this.move = null; } this.p.copy(P); this.l.copy(L); this.f = c.aspect < 1 ? F * 1.3 : F; this.live = true; c.position.copy(P); return this.f; }
-    if (this.s !== s) this.open(s, P, L, F); else this.frame(dt, P, L, F); this.age += dt; const T = this.T, M = this.move;
+    // A scene that carries its own camera along may put it somewhere else in one frame: that is a cut, whatever it was called.
+    const leap = this.s === s && !s.look?.headPos && this.wish.distanceTo(P) > Math.max(3, 60 * dt); if (leap) this.live = false; this.wish.copy(P);
+    if (this.s !== s || leap) this.open(s, P, L, F); else this.frame(dt, P, L, F); this.age += dt; const T = this.T, M = this.move;
     if (M) { M.t += dt; const u = ease(Math.min(1, M.t / M.dur)); this.at(u, M, T, this.p); this.l.lerpVectors(M.l, T.l, u); this.f = lerp(M.f, T.f, u); if (M.t >= M.dur) this.move = null; } else { this.p.copy(T.p); this.l.copy(T.l); this.f = T.f; }
     // Nobody walks through the lens: it gives way, gently.
     let x = 0, z = 0; for (const k of this.G.cast) { if (!k.on || !k.root.visible || s.near === k) continue; const h = (k.mode === 'sit' ? 1.4 : 1.9) * (k.size || 1), y = this.p.y - k.pos.y; if (y < -.1 || y > h) continue; const dx = this.p.x - k.pos.x, dz = this.p.z - k.pos.z, d = hyp(dx, dz); if (d < ARM.body && d > 1e-3) { x += dx / d * (ARM.body - d); z += dz / d * (ARM.body - d); } }

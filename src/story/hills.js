@@ -34,7 +34,7 @@ export const hills = {
   bus: {
     enter(G) { G.save.reach('bus'); if (need(G, 'bus')) return; const [K, h, P] = hill(G, 'ghat'); K.s = 84; K.v = 8.5; sitAll(G, K, P); K.seat(h, -.50, -2.58); K.seat(P.conductor, .12, 2.1, { h: .95 }); road(G, K); G.R.fade = 0;
       cut(G, async S => { G.fadeTo = [1, .9]; S.shot(ride(G, K, [13, -4.6, 1.0, 0, 0, 1.6], [7.5, -4.2, 1.5, 0, 0, 1.7], 5)); await S.wait(.4); G.ui.card('ചുരം', 'അടുത്ത ആഴ്ച · A week later'); await S.wait(2.6); G.ui.card(null); await S.wait(.9); G.audio.horn({ kind: 'bus' });
-        K.s = 236; S.shot(ride(G, K, [26, -30, 13, 4, 2, 1], [20, -27, 10, 8, 2, 1], 5, 46)); await S.wait(3.4);
+        K.s = 236; K.place(); S.shot(ride(G, K, [26, -30, 13, 4, 2, 1], [20, -27, 10, 8, 2, 1], 5, 46)); await S.wait(3.4);
         room(G, K); K.leave(h); K.leave(P.conductor); const C = P.conductor; C.place(...R(.10, BUS.floor, 2.02), PI); C.look = h; h.place(...R(.07, BUS.floor, -2.5), 0); S.shot({ from: R(.07, 2.36, -4.1), to: R(.07, 2.30, -3.5), look: RV(.05, 1.75, 2), dur: 5, fov: 58 }); await S.wait(.5); G.audio.clink(.8); await S.say('bus_1', C, { gap: .1 }); }, 'aisle'); },
     update: tick, exit(G) { quit(G); },
   },
@@ -120,7 +120,7 @@ export const hills = {
     enter(G) { const h = homeNight(G, []), H = G.house, b = H.bag.at ?? [H.bag.g.position.x, H.bag.g.position.z]; const B = H.where(H.bag).clone(), p = [B.x, B.z - .95]; h.place(p[0], H.gy + 3.06, p[1], 0); h.look = B.clone().setY(B.y + .1); G.powers = true;
       cut(G, async S => { S.shot({ from: [B.x + 1.7, H.gy + 3.95, B.z - .1], to: [B.x + 1.5, H.gy + 4.0, B.z - .2], look: v(B.x, H.gy + 4.22, B.z - .5), dur: 5, fov: 58 }); await S.say('rain_8', h, { gap: .2 }); h.combat = 1; await S.wait(.35); h.strike('cross', q => q.copy(H.where(H.bag))); await S.wait(.24); const q = H.where(H.bag).clone(); G.hitStop = .10; G.R.flash = .6; G.fx.spark(q, 40, 1.2, 1); G.fx.flash(q, 1); G.audio.punch(1.4); G.audio.zap(.9); G.eye.hit(.9); H.strike(H.bag, .1, 1, 7); for (let i = 0; i < 3; i++) G.fx.cloud(q, 5, .5, 1.5); await S.wait(1.2); h.combat = 0; await S.say('rain_9', h, { gap: .4 });
         // the bundle of papers that fell open
-        const d = H.paper, o = spotV(G, d.x, d.y, d.z); h.place(o.x - .84, H.gy + 3.06, o.z - .1, PI / 2); h.look = o; h.crouch = .34; S.shot({ from: [o.x - .55, o.y + .75, o.z + .55], to: [o.x - .22, o.y + .42, o.z + .16], look: o, dur: 7, fov: 40 }); G.zap = dt => { if (Math.random() < dt * 5) G.fx.spark(o, 1, .2, 1); }; await S.say('rain_0', h, { gap: .3 }); G.R.flash = 1; G.audio.thunder(1.1); await hang(G, S, 'മൂന്നാമത്തെ ആൾ ആര്?', 'Who was the third?', 2.2); G.R.fade = 0; await S.wait(.3); }, 'town'); },
+        const d = H.paper, o = spotV(G, d.x, d.y, d.z); h.place(o.x + .05, H.gy + 3.06, o.z - .86, 0); h.look = o; h.crouch = .34; S.shot({ cut: 1, from: [o.x + .55, o.y + .75, o.z + .55], to: [o.x + .22, o.y + .42, o.z + .16], look: o, dur: 7, fov: 40 }); G.zap = dt => { if (Math.random() < dt * 5) G.fx.spark(o, 1, .2, 1); }; await S.say('rain_0', h, { gap: .3 }); G.R.flash = 1; G.audio.thunder(1.1); await hang(G, S, 'മൂന്നാമത്തെ ആൾ ആര്?', 'Who was the third?', 2.2); G.R.fade = 0; await S.wait(.3); }, 'town'); },
     update: tick, exit(G) { quit(G); const h = G.home; h.combat = h.crouch = 0; G.talked = 0; },
   },
 };

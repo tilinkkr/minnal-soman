@@ -4,6 +4,10 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 
 ## Unreleased
 
+- Cut scenes are filmed by one smooth, motion-controlled camera: it glides from shot to shot, follows whoever it films, and cuts only for a jump in time or place (`docs/movement/17_scene_camera.md`)
+- Laptop, phone held sideways and phone held upright each have their own framing
+- People no longer stand inside each other, walls or vehicles in the story scenes and the mission scenes
+- `tools/cutscenes.js` plays any scene and lists collisions, hidden faces and cuts
 - Fixed: leaving the ghat road while it was still loading left the screen black
 - Film names replaced with our own: Joy the tailor and Idival Joy (green and gold, a sun crest), Divakaran and Kanal Divakaran (ash grey, ember-red lightning), Karate Biji; boards and vehicles now say Nellikkavu
 - Running no longer stutters: the stick holds the run, movement steps are evened out, and shadows and puddle mirrors cost about half as much.
