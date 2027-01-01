@@ -2,6 +2,8 @@
 import bpy, numpy as np, hum, math, os
 from PIL import Image
 TEX=hum.A+'textures/'
+if not os.path.exists(hum.B+'eyes_dark.png'): # dark brown irises, as in the drawings
+    _a=np.asarray(Image.open(TEX+'eyes_brown.png').convert('RGBA')).astype(float).copy(); _c=_a[...,:3]; _s=(_c.max(-1)-_c.min(-1))/np.maximum(_c.max(-1),1); _k=np.clip((_s-.35)/.15,0,1)[...,None]*(_c.max(-1,keepdims=True)<235); _a[...,:3]=_c*(1-_k)+_c*[.55,.60,.68]*_k; Image.fromarray(_a.astype('u1')).save(hum.B+'eyes_dark.png')
 L=lambda c:np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4); S=lambda c:np.where(c<=.0031308,c*12.92,1.055*np.maximum(c,0)**(1/2.4)-.055)
 def hexl(h): return L(np.array([int(h[i:i+2],16) for i in (1,3,5)])/255)
 def reset():
@@ -28,7 +30,10 @@ def mat(name,tex=None,rough=.5,sss=0,bump=0,alpha=False,tint=None,coat=0,spec=.5
     if sss: b.inputs['Subsurface Weight'].default_value=sss; b.inputs['Subsurface Radius'].default_value=(1,.35,.2); b.inputs['Subsurface Scale'].default_value=.006
     return m
 def proxy(name,V,material,sub=0):
-    P=hum.pack(name); F,U,uv=hum.polys(P); return mesh(name,hum.fit(P,V),F,uv,U,material,sub=sub)
+    P=hum.pack(name); F,U,uv=hum.polys(P); X=hum.fit(P,V)
+    if name.startswith('eyes'): # keep the eyeball round whatever the lids do
+        for h in (X[:,0]>0,X[:,0]<=0): q=X[h]; c=(q.max(0)+q.min(0))/2; d=q.max(0)-q.min(0); r=min(d[0],d[1]); z=q[:,2].max(); q=(q-c)*(r/d); q[:,2]+=z-q[:,2].max(); X[h]=np.c_[q[:,:2]+c[:2],q[:,2]]
+    return mesh(name,X,F,uv,U,material,sub=sub)
 def area(loc,target,size,power,color):
     l=bpy.data.lights.new('a','AREA'); l.size=size; l.energy=power; l.color=color; o=bpy.data.objects.new('a',l); o.location=loc; d=bpy.app and __import__('mathutils').Vector(target)-o.location; o.rotation_euler=d.to_track_quat('-Z','Y').to_euler(); bpy.context.scene.collection.objects.link(o)
 def camera(target,ang,dist,lens=85,h=0):

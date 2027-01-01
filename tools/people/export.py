@@ -33,13 +33,17 @@ def shared():
     print('faces',len(Fq),'verts',len(vid),'shared bytes',write(OUT+'/base.bin',{},A))
     def im(src,o,n): Image.open(src).convert('RGBA').resize((n,n),Image.LANCZOS).save(o,quality=88,method=6)
     im(TEX+'eyelashes_eyelashes01.png',OUT+'/lash.webp',256); im(TEX+'teeth_teeth_base.png',OUT+'/teeth.webp',256); Image.open(hum.B+'strand.png').save(OUT+'/strand.webp',quality=86,method=6)
+HAIR0={k:v['hair'] for k,v in P.items()}
 def person(name):
     os.makedirs(hum.B+'out',exist_ok=True)
     P[name].pop('braid',None)  # the plaits hang from the chest in the game, see outfit.js
-    c,H,C,B,Mo,mv=build(name); V=H.V; ev=hum.fit(EYE,V); half=ev[:,0]>0; eyes=[]
+    c,H,C,B,Mo,mv=build(name); V=H.V; f_=c['fit']
+    if f_ is not None: # GAME light is brighter than the studio's: the drawing's own skin colour, darker hair, gentler drawn shadows
+        c['tone']=hx_(L(f_.skin)*.90); c['draw']=.6; c['hair']=HAIR0[name] if HAIR0[name]<'#4' else c['hair']
+    ev=hum.fit(EYE,V); half=ev[:,0]>0; eyes=[]
     for h in (~half,half): q=ev[h]; ce=(q.max(0)+q.min(0))/2; rr=(q.max(0)-q.min(0))[1]/2; ce[2]=q[:,2].max()-rr*1.085-.012; eyes.append((ce,rr))
     em=(eyes[0][0]+eyes[1][0])/2; chin=V[np.argmin(((NEU-[0,7.02,1.30])**2).sum(1))][1]; top=V[vid][:,1].max(); s=.1*2.2/(top-chin); print(name,'scale',s*10,'eye gap',(eyes[1][0]-eyes[0][0])[0]*s,eyes[0][1]*s)
-    m=lambda p:(p-em)*s+np.array([0,.008,.0665]); W=m(V); E=[m(eyes[0][0]),m(eyes[1][0])]
+    m=lambda p:(p-em)*s+np.array([0,.008,.0665]); W=m(H.W); E=[m(eyes[0][0]),m(eyes[1][0])]
     # the neck runs into the game's own body: pull it to that tube below the jaw
     y=W[:,1]; cz=-.0265; k=sm(-.098,-.150,y); w=c.get('neckw',1); R=.0565*w; r_=np.hypot(W[:,0],W[:,2]-cz); f=np.minimum(1,R/np.maximum(r_,1e-6)); f=1-k*(1-f); W=np.c_[W[:,0]*f,y,cz+(W[:,2]-cz)*f]
     A=dict(pos=np.round(W[vid]*50000).clip(-32767,32767).astype('i2'),lash=np.round(m(hum.fit(LASH,V))*50000).astype('i2')); G=[]
@@ -54,13 +58,13 @@ def person(name):
         rr=np.random.default_rng(1)
         for i,g in enumerate(G):
             if g[0]!='brow': d=A[f'd{i}']; d[rr.random(len(d))<c['grey'],2]=255
-    tv=np.load(hum.B+'teeth_v.npy'); a=hum.fit(TEE,NEU)[tv]; b=m(hum.fit(TEE,V)[tv]-np_([0,.065,-.01])*(.35 if c['m'][1]<12 else 1)); ts=[]; 
+    tv=np.load(hum.B+'teeth_v.npy'); a=hum.fit(TEE,NEU)[tv]; b=m(hum.fit(TEE,V)[tv]-np_([0,.065,-.01])*(-.25 if name=='josemon' else .35 if c['m'][1]<12 else 1)); ts=[]; 
     for k in range(3): q=np.polyfit(a[:,k],b[:,k],1); ts.append([float(q[0]),float(q[1])])
-    im=Image.open(paint(c,hum.B+f'out/{name}_skin.png')); wpx=im.size[0]; im=im.crop((int(lo[0]*wpx),int((1-lo[1]-sz)*wpx),int((lo[0]+sz)*wpx),int((1-lo[1])*wpx))); im=im.resize((1024,1024),Image.LANCZOS); im.save(f'{OUT}/{name}.webp',quality=84,method=6)
+    im=Image.open(paint(c,hum.B+f'out/{name}_skin.png',c['fit'])); wpx=im.size[0]; im=im.crop((int(lo[0]*wpx),int((1-lo[1]-sz)*wpx),int((lo[0]+sz)*wpx),int((1-lo[1])*wpx))); im=im.resize((1024,1024),Image.LANCZOS); im.save(f'{OUT}/{name}.webp',quality=84,method=6)
     # mean colour at the foot of the neck, for the body below it
     N_=(PM[...,1]>6.5)&(PM[...,1]<6.9)&MK&(PM[...,2]>.6); nk=np.median(np.asarray(Image.open(hum.B+f'out/{name}_skin.png').convert('RGB'))[N_],0)
     hx=lambda h:int(h[1:],16)
-    meta=dict(grin=round(min(1,c['t'].get(X+'mouth-corner-puller',0)),2),g=G,eye=[[*map(lambda v:round(float(v),5),E[0])],[*map(lambda v:round(float(v),5),E[1])],round(float(eyes[0][1]*s),5)],s=round(float(s),5),teeth=[[round(x,6) for x in t] for t in ts],hair=hx(c['hair']),brow=hx(c.get('brow',c['hair'])),mous=hx(c.get('mcol',c['hair'])),skin=int(nk[0])<<16|int(nk[1])<<8|int(nk[2]))
+    meta=dict(lash=1 if 12<=c['m'][1]<60 else 0,grin=1 if c['t'].get(X+'mouth-corner-puller',0)>.2 else 0,g=G,eye=[[*map(lambda v:round(float(v),5),E[0])],[*map(lambda v:round(float(v),5),E[1])],round(float(eyes[0][1]*s),5)],s=round(float(s),5),teeth=[[round(x,6) for x in t] for t in ts],hair=hx(c['hair']),brow=hx(c.get('brow',c['hair'])),mous=hx(c.get('mcol',c['hair'])),skin=int(nk[0])<<16|int(nk[1])<<8|int(nk[2]))
     print(name,write(f'{OUT}/{name}.bin',meta,A),os.path.getsize(f'{OUT}/{name}.webp'),sum(g[2]*(g[1]-1)*2 for g in G),'tris',hex(meta['skin']),flush=True)
 for n in sys.argv[2].split(','):
     shared() if n=='base' else person(n)
