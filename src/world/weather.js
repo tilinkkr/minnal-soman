@@ -6,13 +6,13 @@ export class Weather {
   constructor(scene) {
     const R = rng(3), N = 7000, g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.instanceCount = N;
     const s = new Float32Array(N * 4); for (let i = 0; i < s.length; i++) s[i] = R(); g.setAttribute('seed', new THREE.InstancedBufferAttribute(s, 4));
-    this.u = { uT: { value: 0 }, uC: { value: new THREE.Vector3() }, uA: { value: 0 }, uW: { value: 0 }, uStill: { value: 0 }, uCol: { value: new THREE.Color(.55, .68, .74) }, uHero: { value: new THREE.Vector3() }, uPush: { value: 0 } };
+    this.u = { uT: { value: 0 }, uC: { value: new THREE.Vector3() }, uA: { value: 0 }, uW: { value: 0 }, uStill: { value: 0 }, uCol: { value: new THREE.Color(.55, .68, .74) }, uHero: { value: new THREE.Vector3() }, uPush: { value: 0 }, uBox: { value: new THREE.Vector4(10.4, 25.8, 14.2, 25.8) }, uHole: { value: new THREE.Vector4(15.5, 18.9, 18.3, 21.7) } }; // uBox: Soman's roof keeps the rain out, uHole: except over the courtyard
     this.rain = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: this.u, side: THREE.DoubleSide,
-      vertexShader: `attribute vec4 seed; uniform float uT,uW,uStill,uPush; uniform vec3 uC,uHero; varying vec2 vU; varying float vF; 
+      vertexShader: `attribute vec4 seed; uniform float uT,uW,uStill,uPush; uniform vec3 uC,uHero; uniform vec4 uBox,uHole; varying vec2 vU; varying float vF; 
       void main(){ vec3 B=vec3(26.,14.,26.); float sp=11.+seed.w*5.; vec3 vel=vec3(uW*2.2,-sp,uW*1.1); vec3 p=vec3(seed.x*B.x,seed.y*B.y,seed.z*B.z)+vel*uT; p.xz=mod(p.xz-uC.xz+B.xz*.5,B.xz)-B.xz*.5+uC.xz; p.y=mod(p.y,B.y);
         vec3 away=p-(uHero+vec3(0.,1.2,0.)); float ad=length(away); p+=normalize(away+1e-4)*uPush*smoothstep(3.6,.4,ad)*2.0;
         vec3 dir=normalize(mix(vel,vec3(0.,-1.,0.),uStill)); vec3 view=normalize(cameraPosition-p); vec3 side=normalize(cross(dir,view)); float L=mix(.62,.050,uStill)*(.7+seed.w*.6), W=mix(.007,.034,uStill);
-        vec3 w=p-dir*L*position.y+side*W*position.x; vU=vec2(position.x+.5,position.y); vF=smoothstep(.5,1.6,length(cameraPosition-p)); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
+        vec3 w=p-dir*L*position.y+side*W*position.x; vU=vec2(position.x+.5,position.y); vF=smoothstep(.5,1.6,length(cameraPosition-p)); if(p.y<5.9&&p.x>uBox.x&&p.x<uBox.y&&p.z>uBox.z&&p.z<uBox.w&&!(p.x>uHole.x&&p.x<uHole.y&&p.z>uHole.z&&p.z<uHole.w)) vF=0.; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
       fragmentShader: `uniform float uA,uStill; uniform vec3 uCol; varying vec2 vU; varying float vF; void main(){ float x=abs(vU.x-.5)*2.; float dl=length((vU-.5)*2.); float a=mix((1.-x*x)*.30*smoothstep(0.,.3,vU.y),smoothstep(1.,.72,dl)*(.35+.6*dl*dl),uStill); vec3 c=mix(uCol,uCol*.5+vec3(.75,1.1,1.05)*pow(max(0.,1.-length(vU-vec2(.36,.62))*2.4),3.)*3.,uStill); gl_FragColor=vec4(c,a*uA*vF); }` }));
     this.rain.frustumCulled = false; this.rain.visible = false; this.rain.renderOrder = 5; scene.add(this.rain);
 

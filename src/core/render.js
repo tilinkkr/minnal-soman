@@ -4,33 +4,45 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
-import { N8AOPass } from 'n8ao';
+import { GTAO } from './gtao.js';
 import { lerp } from './util.js'; import { tier, detect } from './tier.js'; import { Lamps, VLight } from './lamps.js';
 
-// Shadows sharpen where they touch and soften with distance. The map can only answer "is it dark at this depth?", so ask twice, 1.5 m nearer the sun:
-// if it is still dark there, the thing casting the shadow is far away, and the filter opens up.
-{ const C = THREE.ShaderChunk, a = 'vec2 radius = shadowRadius * texelSize;'; if (C.shadowmap_pars_fragment.includes(a)) C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(a, `vec2 radius = shadowRadius * texelSize;
-				if ( shadowRadius > 2.0 ) { float zz = shadowCoord.z - .0095; float nearer = texture( shadowMap, vec3( shadowCoord.xy + texelSize * vec2( 5., 3. ), zz ) ) + texture( shadowMap, vec3( shadowCoord.xy - texelSize * vec2( 3., 5. ), zz ) ); radius *= mix( 2.7, .75, nearer * .5 ); }`); }
+// Percentage-closer soft shadows (PCSS). The shadow map only answers "is it dark at this depth?", so the blocker search asks four places at three
+// depths: how many still say dark 1.2 m and 4.5 m nearer the sun tells how far away the blocker is, and that sets how wide the edge is filtered.
+// A foot on the ground gets a crisp edge, a palm crown eleven metres up a soft one. Fully lit ground leaves after four reads.
+{ const C = THREE.ShaderChunk, t = C.shadowmap_pars_fragment, a = 'vec2 radius = shadowRadius * texelSize;', i = t.indexOf(a), e = t.indexOf(') * 0.2;', i); if (i > 0 && e > 0) C.shadowmap_pars_fragment = t.slice(0, i) + `float phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;
+				if ( shadowRadius > 2.0 ) {
+					#define SH(o,d) texture( shadowMap, vec3( shadowCoord.xy + (o), shadowCoord.z - (d) ) )
+					vec2 s0 = vogelDiskSample( 0, 4, phi ) * texelSize * 11., s1 = vogelDiskSample( 1, 4, phi ) * texelSize * 11., s2 = vogelDiskSample( 2, 4, phi ) * texelSize * 11., s3 = vogelDiskSample( 3, 4, phi ) * texelSize * 11.;
+					float lit = SH(s0,.0012) + SH(s1,.0012) + SH(s2,.0012) + SH(s3,.0012);
+					if ( lit < 3.99 ) {
+						float dark = 4. - lit, m = 4. - ( SH(s0,.0076) + SH(s1,.0076) + SH(s2,.0076) + SH(s3,.0076) ), f = 4. - ( SH(s0,.0283) + SH(s1,.0283) + SH(s2,.0283) + SH(s3,.0283) );
+						float far = ( .25 * dark + 2. * min( m, dark ) + 7. * min( f, dark ) ) / max( dark, .01 ); // metres to the blocker, about
+						float wide = clamp( far * 1.15 * shadowRadius / 3., .8, 11. ), z = shadowCoord.z - wide * .000055; shadow = 0.;
+						for ( int i = 0; i < 9; i ++ ) shadow += texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( i, 9, phi ) * wide * texelSize, z ) );
+						shadow /= 9.;
+					}
+				} else { vec2 radius = shadowRadius * texelSize; shadow = 0.; for ( int i = 0; i < 5; i ++ ) shadow += .2 * texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( i, 5, phi ) * radius, shadowCoord.z ) ); }` + t.slice(e + 8); }
 const vs = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`;
 
 // Ray-marched height fog with a drifting noise field, lit by the sun's phase function, plus
 // screen-space light shafts taken from the depth buffer (sky = light, geometry = occluder).
 const Atmosphere = {
   uniforms: {
-    tDiffuse: { value: null }, tDepth: { value: null }, uInv: { value: new THREE.Matrix4() }, uCam: { value: new THREE.Vector3() },
+    tDiffuse: { value: null }, tAO: { value: null }, uAO: { value: 0 }, tDepth: { value: null }, uInv: { value: new THREE.Matrix4() }, uCam: { value: new THREE.Vector3() },
     uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunScreen: { value: new THREE.Vector3() }, uSunCol: { value: new THREE.Color() }, uFogCol: { value: new THREE.Color() },
     uDensity: { value: .02 }, uFalloff: { value: .16 }, uShaft: { value: 1 }, uTime: { value: 0 }, uSteps: { value: 10 }, uLp: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uLc: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) },
   },
   vertexShader: vs,
   fragmentShader: `
-  uniform sampler2D tDiffuse,tDepth; uniform mat4 uInv; uniform vec3 uCam,uSun,uSunScreen,uSunCol,uFogCol; uniform float uDensity,uFalloff,uShaft,uTime,uSteps; uniform vec3 uLp[4],uLc[4]; varying vec2 vUv;
+  uniform sampler2D tDiffuse,tDepth,tAO; uniform float uAO; uniform mat4 uInv; uniform vec3 uCam,uSun,uSunScreen,uSunCol,uFogCol; uniform float uDensity,uFalloff,uShaft,uTime,uSteps; uniform vec3 uLp[4],uLc[4]; varying vec2 vUv;
   float h31(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
   float n3(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
     return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),
                mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z); }
   float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
   void main(){
-    vec4 src=texture2D(tDiffuse,vUv); float d=texture2D(tDepth,vUv).r;
+    vec4 src=texture2D(tDiffuse,vUv); if(uAO>0.){ float o=mix(1.,texture2D(tAO,vUv).r,uAO); vec3 al=clamp(src.rgb,0.,1.)*.6; src.rgb*=max(vec3(o),((o*(2.0404*al-.3324)+(.6417-4.7951*al))*o+(2.7552*al+.6903))*o); } float d=texture2D(tDepth,vUv).r;
     vec4 w=uInv*vec4(vUv*2.-1.,d*2.-1.,1.); vec3 wp=w.xyz/w.w; vec3 ray=wp-uCam; float len=min(length(ray),170.); vec3 dir=normalize(ray+1e-5);
     float jit=ign(gl_FragCoord.xy); float st=len/uSteps; float od=0.;
     for(int i=0;i<16;i++){ if(float(i)>=uSteps) break; vec3 p=uCam+dir*st*(float(i)+jit);
@@ -74,11 +86,15 @@ MOODS.day = { ...MOODS.golden, skyI: .62, env: .66, sun: [1.0, .84, .62], sunI: 
 MOODS.night = { ...MOODS.storm, skyI: .026, env: .14, sun: [.40, .58, 1.0], sunI: .62, lift: [-.008, .003, .018], gain: [1.05, 1.0, .97], sat: 1.12, fog: [.022, .030, .046], fogSun: [.03, .05, .08], density: .010, exp: 1.4, wind: .9, rain: 0, wet: .55, storm: .35, night: 1 };
 MOODS.monsoon = { ...MOODS.storm, skyI: .022, env: .13, sun: [.36, .54, 1.0], sunI: .55, fog: [.012, .019, .030], fogSun: [.02, .03, .05], density: .013, exp: 1.35, lift: [-.010, .003, .020], gain: [1.05, 1.0, .97], sat: 1.12, wind: 1.7, night: 1, storm: .75 };
 MOODS.dawn = { ...MOODS.golden, sky: .4, skyI: .36, env: .5, sun: [1.0, .66, .46], sunI: 2.6, density: .009, exp: 1.3, wet: .8, night: .15 };
+// The storm is over: one low sun under the cloud, and every grain of dust in the yard holding its light.
+MOODS.rain = { ...MOODS.storm, skyI: .30, env: .62, sun: [.72, .84, .96], sunI: 1.1, fog: [.17, .205, .215], fogSun: [.06, .08, .09], density: .0105, exp: 1.42, lift: [-.004, .004, .010], gain: [1.02, 1.0, .99], sat: 1.10, wind: .9, rain: .8, wet: .9, storm: .35, night: 0 };
+MOODS.ember = { ...MOODS.golden, skyI: .50, env: .46, sun: [1.0, .60, .28], sunI: 6.2, fog: [.34, .22, .13], fogSun: [1.15, .62, .24], density: .017, shaft: .55, exp: 1.12, lift: [.006, .000, .004], gain: [1.10, .99, .88], sat: 1.14, wind: .7, rain: 0, wet: .55, storm: 0 };
+const SUNS = { ember: [.42, .30, .86] }, SUN0 = [-.62, .36, -.70];
 for (const k in MOODS) MOODS[k].night ??= k === 'storm' ? .7 : 0;
 const mixMood = (a, b, t) => { const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) ? a[k].map((v, i) => lerp(v, b[k][i], t)) : lerp(a[k], b[k], t); return o; };
 
-// On weak devices the scene is drawn straight into the buffer the later passes read; the ambient occlusion pass is skipped altogether.
-class Plain { constructor(R) { this.R = R; this.enabled = false; this.needsSwap = false; this.clear = false; this.renderToScreen = false; } setSize() { } dispose() { } render(r) { const old = r.autoClear; r.autoClear = true; r.setRenderTarget(this.R.ao.beautyRenderTarget); r.render(this.R.scene, this.R.camera); r.autoClear = old; } }
+// The scene is drawn once, into the buffer every later pass reads. On weak devices the ambient occlusion pass after it is skipped.
+class Plain { constructor(R) { this.R = R; this.enabled = true; this.needsSwap = false; this.clear = false; this.renderToScreen = false; } setSize() { } dispose() { } render(r) { const old = r.autoClear; r.autoClear = true; r.setRenderTarget(this.R.ao.beautyRenderTarget); r.render(this.R.scene, this.R.camera); r.autoClear = old; } }
 const m0 = m => .16 * Math.min(.018, m.density + .003 * (m.night || 0));
 export class Render {
   constructor(canvas, opt = {}) {
@@ -122,10 +138,8 @@ export class Render {
     this.sky.frustumCulled = false; this.sky.renderOrder = -10; this.scene.add(this.sky);
 
     this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType }));
-    this.ao = new N8AOPass(this.scene, this.camera, 2, 2);
-    Object.assign(this.ao.configuration, { aoRadius: 1.1, distanceFalloff: 1, intensity: 2.6, halfRes: true, gammaCorrection: false, transparencyAware: false });
-    this.ao.setQualityMode('Low'); this.composer.addPass(this.ao); this.composer.addPass(this.plain = new Plain(this));
-    this.atmo = new ShaderPass(Atmosphere); this.composer.addPass(this.atmo);
+    this.ao = new GTAO(); this.ao.camera(this.camera); this.composer.addPass(this.plain = new Plain(this)); this.composer.addPass(this.ao);
+    this.atmo = new ShaderPass(Atmosphere); this.atmo.textureID = '_'; this.atmo.uniforms.tDiffuse.value = this.ao.beautyRenderTarget.texture; this.atmo.uniforms.tAO.value = this.ao.texture; this.composer.addPass(this.atmo);
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .30, .5, 1.7); this.composer.addPass(this.bloom);
     // The sun mirrored in water is hundreds of times brighter than a lamp; unclamped it would flood the frame.
     { const m = this.bloom.materialHighPassFilter; m.fragmentShader = m.fragmentShader.replace('gl_FragColor =', 'texel.rgb *= min(1., 5. / max(1e-4, max(texel.r, max(texel.g, texel.b)))); gl_FragColor ='); m.needsUpdate = true; }
@@ -136,17 +150,19 @@ export class Render {
   // 0 high, 1 medium, 2 low. Everything that costs time scales here; what the player must read (faces, telegraphs, signs) never does.
   setTier(i) {
     this.qi = i; this.quality = [1, .8, .66][i]; const low = i === 2, s = this.sun.shadow; s.mapSize.setScalar([2048, 1536, 1024][i]); s.map?.dispose(); s.map = null;
-    this.ao.enabled = !low; this.plain.enabled = low; this.atmo.textureID = low ? '_' : 'tDiffuse'; if (low) this.atmo.uniforms.tDiffuse.value = this.ao.beautyRenderTarget.texture; Object.assign(this.ao.configuration, { aoSamples: [8, 6, 4][i], denoiseSamples: [4, 3, 2][i], denoiseIterations: 1 });
+    this.ao.enabled = !low; this.atmo.uniforms.uAO.value = low ? 0 : 1; this.ao.ao.uniforms.uSlices.value = [2, 1, 1][i]; this.ao.ao.uniforms.uSteps.value = [5, 4, 3][i]; this.ao.samples([4, 2, 0][i]);
     this.sun.shadow.radius = [3, 2.6, 1.6][i]; this.atmo.uniforms.uSteps.value = [10, 6, 3][i]; this.lamps.resize([4, 3, 2][i]); this.gloss(!low); this.resize();
   }
   // Lacquer and cloth sheen are extra light loops in the shader. Weak devices drop them, and get the value back if the setting is raised.
   gloss(on) { const seen = new Set(); this.scene.traverse(o => { for (const m of o.material ? Array.isArray(o.material) ? o.material : [o.material] : []) { if (!m.isMeshPhysicalMaterial || seen.has(m)) continue; seen.add(m); const k = m.userData.gloss ??= [m.clearcoat, m.sheen, m.transmission, m.iridescence]; [m.clearcoat, m.sheen, m.transmission, m.iridescence] = on ? k : [0, 0, 0, 0]; m.needsUpdate = true; } }); }
   resize() {
     const w = Math.max(2, innerWidth), h = Math.max(2, innerHeight), dpr = Math.min(devicePixelRatio, 1.5) * this.quality;
-    this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false); this.composer.setPixelRatio(dpr); this.composer.setSize(w, h); if (this.plain.enabled) this.atmo.uniforms.tDiffuse.value = this.ao.beautyRenderTarget.texture;
+    this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false); this.composer.setPixelRatio(dpr); this.composer.setSize(w, h);
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.grade.uniforms.uPx.value.set(w * dpr, h * dpr);
   }
-  setMood(name, dur = 0) { this.moodFrom = { ...this.mood }; this.moodTo = MOODS[name]; this.moodDur = dur; this.moodT = dur ? 0 : 1; if (!dur) this.mood = { ...MOODS[name] }; this.applyMood(); }
+  // Where the sun stands. The sky picture turns with it, so the painted sun and the light agree.
+  aim(d) { this.sunDir.set(...d).normalize(); const r = Math.atan2(this.sunDir.z, this.sunDir.x) - (.60 * Math.PI * 2 - Math.PI); this.rots = [r, r]; this.skyU?.r.value.set(r, r); }
+  setMood(name, dur = 0) { this.aim(SUNS[name] || SUN0); this.moodFrom = { ...this.mood }; this.moodTo = MOODS[name]; this.moodDur = dur; this.moodT = dur ? 0 : 1; if (!dur) this.mood = { ...MOODS[name] }; this.applyMood(); }
   applyMood() {
     const m = this.mood, S = this.skyU; if (!S) return;
     S.k.value = m.sky; S.i.value = m.skyI; S.uStorm.value = m.storm;

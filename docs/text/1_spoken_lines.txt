@@ -1,0 +1,365 @@
+﻿MINNAL SOMAN: SPOKEN LINES
+
+Change only the lines that start with NEW. Leave the [names] and OLD lines as they are.
+A changed line also needs its voice recorded again.
+
+
+==== Every spoken line: [speaker, Malayalam, English]. Voices live in public/voices/<id>.mp3 (made by `npm run voices`). ====
+
+
+==== Scene 1: home ====
+
+[amma_call]  അമ്മ  (Soma... hey, Soma! The puttu is getting cold! Must I come out there?)
+OLD: സോമാ... എടാ സോമാ! പുട്ട് തണുക്കുന്നു! ഞാൻ അങ്ങോട്ട് വരണോ?
+NEW: സോമാ... എടാ സോമാ! പുട്ട് തണുക്കുന്നു! ഞാൻ അങ്ങോട്ട് വരണോ?
+
+[soman_wake]  സോമൻ  (Ah... coming, Amma! Just five minutes...)
+OLD: ആ... ദാ വരുന്നമ്മേ! ഒരു അഞ്ച് മിനിറ്റ്...
+NEW: ആ... ദാ വരുന്നമ്മേ! ഒരു അഞ്ച് മിനിറ്റ്...
+
+[amma_kettle]  അമ്മ  (Bring me that kettle. Careful... the water is boiling.)
+OLD: ആ ചായക്കെറ്റിൽ ഇങ്ങെടുത്തേ. സൂക്ഷിച്ച്... തിളച്ച വെള്ളമാ.
+NEW: ആ ചായക്കെറ്റിൽ ഇങ്ങെടുത്തേ. സൂക്ഷിച്ച്... തിളച്ച വെള്ളമാ.
+
+[amma_good]  അമ്മ  (See? My son knows how to be careful.)
+OLD: കണ്ടോ, എന്റെ മോന് സൂക്ഷിക്കാനറിയാം.
+NEW: കണ്ടോ, എന്റെ മോന് സൂക്ഷിക്കാനറിയാം.
+
+[amma_spill]  അമ്മ  (Oh no, half of it is gone! Never mind, son.)
+OLD: അയ്യോ, പകുതിയും പോയല്ലോ! സാരമില്ല മോനേ.
+NEW: അയ്യോ, പകുതിയും പോയല്ലോ! സാരമില്ല മോനേ.
+
+[amma_table]  അമ്മ  (This table is wobbling again. Put a chip of wood under that leg.)
+OLD: ഈ മേശ പിന്നേം ആടുന്നു. ആ കാലിനടിയിൽ ഒരു ചീള് വെച്ചേ.
+NEW: ഈ മേശ പിന്നേം ആടുന്നു. ആ കാലിനടിയിൽ ഒരു ചീള് വെച്ചേ.
+
+[amma_plates]  അമ്മ  (Now those plates. They are from your grandmother's time... do not break them.)
+OLD: ഇനി ആ പ്ലേറ്റുകൾ. അമ്മൂമ്മയുടെ കാലത്തേതാ... പൊട്ടിക്കല്ലേ.
+NEW: ഇനി ആ പ്ലേറ്റുകൾ. അമ്മൂമ്മയുടെ കാലത്തേതാ... പൊട്ടിക്കല്ലേ.
+
+[amma_break]  അമ്മ  (Oh no, my plates! Walk slowly, boy!)
+OLD: അയ്യോ, എന്റെ പ്ലേറ്റ്! പതുക്കെ നടക്കെടാ!
+NEW: അയ്യോ, എന്റെ പ്ലേറ്റ്! പതുക്കെ നടക്കെടാ!
+
+[soman_eat]  സോമൻ  (With Amma's puttu and kadala, I need nothing else in this world.)
+OLD: അമ്മേടെ പുട്ടും കടലേം ഉണ്ടെങ്കിൽ, ഈ ലോകത്ത് വേറൊന്നും വേണ്ട.
+NEW: അമ്മേടെ പുട്ടും കടലേം ഉണ്ടെങ്കിൽ, ഈ ലോകത്ത് വേറൊന്നും വേണ്ട.
+
+[amma_suit]  അമ്മ  (I finished stitching your lightning costume for the festival. No jumping around in it, you hear!)
+OLD: ഉത്സവത്തിനുള്ള നിന്റെ മിന്നൽ കുപ്പായം തയ്ച്ചു തീർത്തു. ഇതിട്ട് ചാടാനൊന്നും നിക്കരുത് കേട്ടോ!
+NEW: ഉത്സവത്തിനുള്ള നിന്റെ മിന്നൽ കുപ്പായം തയ്ച്ചു തീർത്തു. ഇതിട്ട് ചാടാനൊന്നും നിക്കരുത് കേട്ടോ!
+
+[soman_letter]  സോമൻ  (Amma... what is this letter?)
+OLD: അമ്മേ... ഈ കത്തെന്താ?
+NEW: അമ്മേ... ഈ കത്തെന്താ?
+
+[amma_letter]  അമ്മ  (It is nothing, son. They want us out of this house... before the festival.)
+OLD: ഒന്നുമില്ല മോനേ. ഈ വീടും പറമ്പും... ഉത്സവത്തിനു മുമ്പ് ഒഴിയണമെന്ന്.
+NEW: ഒന്നുമില്ല മോനേ. ഈ വീടും പറമ്പും... ഉത്സവത്തിനു മുമ്പ് ഒഴിയണമെന്ന്.
+
+[unni_brakes]  ഉണ്ണി  (Move! Move! No brakes!)
+OLD: മാറിക്കോ! മാറിക്കോ! ബ്രേക്കില്ലാ!
+NEW: മാറിക്കോ! മാറിക്കോ! ബ്രേക്കില്ലാ!
+
+
+==== Scene 2: the ride ====
+
+[shaji_inch]  ഷാജി  (See that? One inch! Did I not say the brakes were fine!)
+OLD: കണ്ടോ! ഒരിഞ്ച്! ഞാൻ പറഞ്ഞില്ലേ, ബ്രേക്കിന് ഒരു കുഴപ്പവുമില്ലെന്ന്!
+NEW: കണ്ടോ! ഒരിഞ്ച്! ഞാൻ പറഞ്ഞില്ലേ, ബ്രേക്കിന് ഒരു കുഴപ്പവുമില്ലെന്ന്!
+
+[amma_scold]  അമ്മ  (Shaji! I will twist that ear of yours!)
+OLD: ഷാജീ! നിന്റെ ചെവി ഞാൻ പൊന്നാക്കും!
+NEW: ഷാജീ! നിന്റെ ചെവി ഞാൻ പൊന്നാക്കും!
+
+[unni_job]  ഉണ്ണി  (Soman chetta, all the festival lights are up on the hill. They must reach the junction, right now!)
+OLD: സോമേട്ടാ, ഉത്സവത്തിന്റെ ലൈറ്റ് മുഴുവൻ കുന്നിന്റെ മുകളിലാ. കവലയിൽ എത്തിക്കണം, ഇപ്പൊത്തന്നെ!
+NEW: സോമേട്ടാ, ഉത്സവത്തിന്റെ ലൈറ്റ് മുഴുവൻ കുന്നിന്റെ മുകളിലാ. കവലയിൽ എത്തിക്കണം, ഇപ്പൊത്തന്നെ!
+
+[soman_ok]  സോമൻ  (Fine. But I drive. Slowly and carefully.)
+OLD: ശരി. പക്ഷേ ഓടിക്കുന്നത് ഞാൻ. പതുക്കെ, സൂക്ഷിച്ച്.
+NEW: ശരി. പക്ഷേ ഓടിക്കുന്നത് ഞാൻ. പതുക്കെ, സൂക്ഷിച്ച്.
+
+[unni_slow]  ഉണ്ണി  (Slowly? Chetta, did I not tell you it has no brakes!)
+OLD: പതുക്കെയോ? സോമേട്ടാ, ഇതിന് ബ്രേക്കില്ലെന്ന് ഞാൻ പറഞ്ഞില്ലേ!
+NEW: പതുക്കെയോ? സോമേട്ടാ, ഇതിന് ബ്രേക്കില്ലെന്ന് ഞാൻ പറഞ്ഞില്ലേ!
+
+[amma_ride]  അമ്മ  (Hey, Soma! Slow down!)
+OLD: എടാ സോമാ! പതുക്കെ പോടാ!
+NEW: എടാ സോമാ! പതുക്കെ പോടാ!
+
+[unni_bridge]  ഉണ്ണി  (The bridge! Chetta, the bridge is broken!)
+OLD: പാലം! സോമേട്ടാ, പാലം പൊളിഞ്ഞു കിടക്കുവാ!
+NEW: പാലം! സോമേട്ടാ, പാലം പൊളിഞ്ഞു കിടക്കുവാ!
+
+[soman_hold]  സോമൻ  (Hold on tight!)
+OLD: മുറുക്കെ പിടിച്ചോ!
+NEW: മുറുക്കെ പിടിച്ചോ!
+
+
+==== Scene 3: the junction ====
+
+[unni_alive]  ഉണ്ണി  (We are... not dead, right?)
+OLD: നമ്മള്... ചത്തില്ല, അല്ലേ?
+NEW: നമ്മള്... ചത്തില്ല, അല്ലേ?
+
+[meera_hi]  മീര  (Soman chetta! In that costume you really look like a hero.)
+OLD: സോമേട്ടാ! ഈ വേഷത്തിൽ ശരിക്കും ഒരു ഹീറോയെപ്പോലെയുണ്ട്.
+NEW: സോമേട്ടാ! ഈ വേഷത്തിൽ ശരിക്കും ഒരു ഹീറോയെപ്പോലെയുണ്ട്.
+
+[soman_meera]  സോമൻ  (For you, Meera... I would do anything. You will come to the festival today?)
+OLD: മീരയ്ക്കു വേണ്ടി... ഞാനെന്തും ചെയ്യും. ഇന്ന് ഉത്സവത്തിന് വരില്ലേ?
+NEW: മീരയ്ക്കു വേണ്ടി... ഞാനെന്തും ചെയ്യും. ഇന്ന് ഉത്സവത്തിന് വരില്ലേ?
+
+[meera_deed]  മീര  (I will. And... your mother still keeps the house deed herself, does she not?)
+OLD: വരാം. പിന്നെ... വീടിന്റെ ആധാരം അമ്മേടെ കൈയിൽ തന്നെയല്ലേ?
+NEW: വരാം. പിന്നെ... വീടിന്റെ ആധാരം അമ്മേടെ കൈയിൽ തന്നെയല്ലേ?
+
+[goon_threat]  വാസു  (Raghava! How many days since we told you to clear out of this shop?)
+OLD: രാഘവാ! ഈ കട ഒഴിയാൻ പറഞ്ഞിട്ട് ദിവസം എത്രയായി?
+NEW: രാഘവാ! ഈ കട ഒഴിയാൻ പറഞ്ഞിട്ട് ദിവസം എത്രയായി?
+
+[raghavan_plead]  രാഘവൻ  (I have no quarrel with anyone. This money is for my sister's medicine... please, not this.)
+OLD: എനിക്കാരോടും വഴക്കില്ല. ഇത് എന്റെ പെങ്ങളുടെ മരുന്നിനുള്ള പണമാ... ഇതു മാത്രം എടുക്കരുത്.
+NEW: എനിക്കാരോടും വഴക്കില്ല. ഇത് എന്റെ പെങ്ങളുടെ മരുന്നിനുള്ള പണമാ... ഇതു മാത്രം എടുക്കരുത്.
+
+[soman_stop]  സോമൻ  (Let that man go.)
+OLD: ആ മനുഷ്യനെ വിട്.
+NEW: ആ മനുഷ്യനെ വിട്.
+
+[goon_laugh]  വാസു  (And who is this? A red hat and a lightning bolt! Some stage actor?)
+OLD: ആരാടാ ഇത്? ചുവന്ന തൊപ്പീം മിന്നലും! നാടകക്കാരനോ?
+NEW: ആരാടാ ഇത്? ചുവന്ന തൊപ്പീം മിന്നലും! നാടകക്കാരനോ?
+
+[soman_name]  സോമൻ  (The name is Soman. Minnal... Soman.)
+OLD: പേര് സോമൻ. മിന്നൽ... സോമൻ.
+NEW: പേര് സോമൻ. മിന്നൽ... സോമൻ.
+
+[soman_win]  സോമൻ  (Phew... lucky!)
+OLD: ഹോ... ഭാഗ്യം!
+NEW: ഹോ... ഭാഗ്യം!
+
+[raghavan_thanks]  രാഘവൻ  (You took those blows for me. Raghavan will not forget this... ever.)
+OLD: എനിക്കു വേണ്ടി നീ തല്ലു കൊണ്ടു. രാഘവൻ ഇത് മറക്കില്ല... ഒരിക്കലും.
+NEW: എനിക്കു വേണ്ടി നീ തല്ലു കൊണ്ടു. രാഘവൻ ഇത് മറക്കില്ല... ഒരിക്കലും.
+
+[meera_car]  മീര  (He suspects nothing. The deed is in his mother's cupboard.)
+OLD: അവനൊന്നും അറിഞ്ഞിട്ടില്ല. ആധാരം അമ്മേടെ അലമാരയിലുണ്ട്.
+NEW: അവനൊന്നും അറിഞ്ഞിട്ടില്ല. ആധാരം അമ്മേടെ അലമാരയിലുണ്ട്.
+
+[contractor]  കോൺട്രാക്ടർ  (Clever girl. After the festival... this village is ours.)
+OLD: മിടുക്കി. ഉത്സവം കഴിഞ്ഞാൽ... ഈ ഗ്രാമം നമ്മുടേതാ.
+NEW: മിടുക്കി. ഉത്സവം കഴിഞ്ഞാൽ... ഈ ഗ്രാമം നമ്മുടേതാ.
+
+[goon_end]  വാസു  (Hey... Lightning!)
+OLD: എടാ... മിന്നലേ!
+NEW: എടാ... മിന്നലേ!
+
+
+==== Opening hook ====
+
+[hook_1]  സോമൻ  (He was my friend.)
+OLD: അവൻ എന്റെ കൂട്ടുകാരനായിരുന്നു.
+NEW: അവൻ എന്റെ കൂട്ടുകാരനായിരുന്നു.
+
+[hook_2]  സോമൻ  (Tonight only one of us walks away.)
+OLD: ഇന്ന് ഒരാളേ ജീവനോടെ പോകൂ.
+NEW: ഇന്ന് ഒരാളേ ജീവനോടെ പോകൂ.
+
+[hook_3]  രാഘവൻ  (Come on... Lightning!)
+OLD: വാ... മിന്നലേ!
+NEW: വാ... മിന്നലേ!
+
+
+==== Chapter 2 ====
+
+[follow_1]  സോമൻ  (Where is Raghavan going alone in this rain?)
+OLD: ഈ മഴയത്ത് രാഘവൻ എങ്ങോട്ടാ ഒറ്റയ്ക്ക്?
+NEW: ഈ മഴയത്ത് രാഘവൻ എങ്ങോട്ടാ ഒറ്റയ്ക്ക്?
+
+[follow_2]  സോമൻ  (A light in the ice factory! He is there.)
+OLD: ഐസ് ഫാക്ടറിയിൽ വെളിച്ചം! അവൻ അവിടെയുണ്ട്.
+NEW: ഐസ് ഫാക്ടറിയിൽ വെളിച്ചം! അവൻ അവിടെയുണ്ട്.
+
+[strike_1]  രാഘവൻ  (Lakshmi, one more night. Let this medicine stay cold.)
+OLD: ലക്ഷ്മീ, ഒരു രാത്രി കൂടി. ഈ മരുന്ന് തണുപ്പിൽ ഇരിക്കട്ടെ.
+NEW: ലക്ഷ്മീ, ഒരു രാത്രി കൂടി. ഈ മരുന്ന് തണുപ്പിൽ ഇരിക്കട്ടെ.
+
+[strike_2]  സോമൻ  (Raghavan chetta! Come quickly, the thunder is getting close!)
+OLD: രാഘവേട്ടാ! വേഗം വാ, ഇടി അടുത്തു വരുന്നു!
+NEW: രാഘവേട്ടാ! വേഗം വാ, ഇടി അടുത്തു വരുന്നു!
+
+[strike_3]  രാഘവൻ  (Soman... why is your hair standing up?)
+OLD: സോമാ... നിന്റെ മുടി എന്താ പൊങ്ങി നിൽക്കുന്നത്?
+NEW: സോമാ... നിന്റെ മുടി എന്താ പൊങ്ങി നിൽക്കുന്നത്?
+
+[after_1]  അമ്മ  (You have not spoken for two days! What happened, son?)
+OLD: രണ്ടു ദിവസമായി നീ മിണ്ടിയിട്ട്! എന്താ പറ്റിയത് മോനേ?
+NEW: രണ്ടു ദിവസമായി നീ മിണ്ടിയിട്ട്! എന്താ പറ്റിയത് മോനേ?
+
+[after_2]  സോമൻ  (Amma... on my fingers... lightning!)
+OLD: അമ്മേ... എന്റെ വിരലിൽ... മിന്നൽ!
+NEW: അമ്മേ... എന്റെ വിരലിൽ... മിന്നൽ!
+
+[after_3]  അമ്മ  (Tell no one. No one!)
+OLD: ആരോടും പറയരുത്. ആരോടും!
+NEW: ആരോടും പറയരുത്. ആരോടും!
+
+[town_1]  സോമൻ  (What do you do first with a power? Help somebody!)
+OLD: ശക്തി കിട്ടിയാൽ ആദ്യം എന്തു ചെയ്യണം? ആരെയെങ്കിലും സഹായിക്കണം!
+NEW: ശക്തി കിട്ടിയാൽ ആദ്യം എന്തു ചെയ്യണം? ആരെയെങ്കിലും സഹായിക്കണം!
+
+[ember_1]  രാഘവൻ  (A red hat... Soman's hat! All the medicine is gone!)
+OLD: ചുവന്ന തൊപ്പി... സോമന്റെ തൊപ്പി! മരുന്ന് മുഴുവൻ പോയി!
+NEW: ചുവന്ന തൊപ്പി... സോമന്റെ തൊപ്പി! മരുന്ന് മുഴുവൻ പോയി!
+
+[ember_2]  കോൺട്രാക്ടർ  (I saw it, Raghava. He crushed the medicine under his foot.)
+OLD: ഞാൻ കണ്ടതാ രാഘവാ. അവൻ മരുന്ന് ചവിട്ടിപ്പൊട്ടിച്ചു.
+NEW: ഞാൻ കണ്ടതാ രാഘവാ. അവൻ മരുന്ന് ചവിട്ടിപ്പൊട്ടിച്ചു.
+
+[ember_3]  കോൺട്രാക്ടർ  (He said the power is enough for only one man.)
+OLD: ശക്തി ഒരാൾക്കു മതിയെന്ന് അവൻ പറഞ്ഞു.
+NEW: ശക്തി ഒരാൾക്കു മതിയെന്ന് അവൻ പറഞ്ഞു.
+
+[ember_4]  രാഘവൻ  (Soman... I trusted you!)
+OLD: സോമാ... നിന്നെ ഞാൻ വിശ്വസിച്ചു!
+NEW: സോമാ... നിന്നെ ഞാൻ വിശ്വസിച്ചു!
+
+[forge_1]  രാഘവൻ  (First, Lakshmi. Then... Soman.)
+OLD: ആദ്യം ലക്ഷ്മി. പിന്നെ... സോമൻ.
+NEW: ആദ്യം ലക്ഷ്മി. പിന്നെ... സോമൻ.
+
+[bridge_1]  രാഘവൻ  (My sister's medicine. Why did you do it?)
+OLD: എന്റെ പെങ്ങളുടെ മരുന്ന്. എന്തിനാ നീയത് ചെയ്തത്?
+NEW: എന്റെ പെങ്ങളുടെ മരുന്ന്. എന്തിനാ നീയത് ചെയ്തത്?
+
+[bridge_2]  സോമൻ  (What medicine? Raghavan chetta, I did nothing!)
+OLD: ഏത് മരുന്ന്? രാഘവേട്ടാ, ഞാനൊന്നും ചെയ്തിട്ടില്ല!
+NEW: ഏത് മരുന്ന്? രാഘവേട്ടാ, ഞാനൊന്നും ചെയ്തിട്ടില്ല!
+
+[bridge_3]  രാഘവൻ  (Liar!)
+OLD: കള്ളം!
+NEW: കള്ളം!
+
+[bridge_4]  സോമൻ  (When we came close... the lightning died!)
+OLD: അടുത്തു വന്നപ്പോൾ... മിന്നൽ കെട്ടു!
+NEW: അടുത്തു വന്നപ്പോൾ... മിന്നൽ കെട്ടു!
+
+[bridge_5]  രാഘവൻ  (Tomorrow night. My smithy. Come alone.)
+OLD: നാളെ രാത്രി. എന്റെ ആലയിൽ. ഒറ്റയ്ക്കു വാ.
+NEW: നാളെ രാത്രി. എന്റെ ആലയിൽ. ഒറ്റയ്ക്കു വാ.
+
+[duel_1]  സോമൻ  (I did not come to fight, Raghavan chetta.)
+OLD: ഞാൻ തല്ലാൻ വന്നതല്ല രാഘവേട്ടാ.
+NEW: ഞാൻ തല്ലാൻ വന്നതല്ല രാഘവേട്ടാ.
+
+[duel_2]  രാഘവൻ  (Once the iron is red hot, the talking is over.)
+OLD: ഇരുമ്പ് ചുട്ടുപഴുത്താൽ പിന്നെ വർത്തമാനമില്ല.
+NEW: ഇരുമ്പ് ചുട്ടുപഴുത്താൽ പിന്നെ വർത്തമാനമില്ല.
+
+[duel_3]  സോമൻ  (Then... come.)
+OLD: എന്നാൽ... വാ.
+NEW: എന്നാൽ... വാ.
+
+[duel_4]  രാഘവൻ  (Lightning!)
+OLD: മിന്നലേ!
+NEW: മിന്നലേ!
+
+[clash_1]  രാഘവൻ  (Now... all of the fire!)
+OLD: ഇനി... മുഴുവൻ തീയും!
+NEW: ഇനി... മുഴുവൻ തീയും!
+
+
+==== The duel, spoken between blows. Short on purpose: each line answers the last one. ====
+
+[bout_1]  രാഘവൻ  (I saw you as my own brother!)
+OLD: നിന്നെ ഞാൻ കൂടപ്പിറപ്പായി കണ്ടു!
+NEW: നിന്നെ ഞാൻ കൂടപ്പിറപ്പായി കണ്ടു!
+
+[bout_2]  സോമൻ  (I still am!)
+OLD: ഇപ്പോഴും ഞാൻ അതു തന്നെ!
+NEW: ഇപ്പോഴും ഞാൻ അതു തന്നെ!
+
+[bout_3]  രാഘവൻ  (Not a word! Fight!)
+OLD: മിണ്ടരുത്! തല്ല്!
+NEW: മിണ്ടരുത്! തല്ല്!
+
+[rise_1]  രാഘവൻ  (For every breath my sister fights for... you will answer!)
+OLD: എന്റെ പെങ്ങളുടെ ഓരോ ശ്വാസത്തിനും... നീ കണക്കു പറയും!
+NEW: എന്റെ പെങ്ങളുടെ ഓരോ ശ്വാസത്തിനും... നീ കണക്കു പറയും!
+
+[rise_2]  സോമൻ  (I am not the guilty one!)
+OLD: തെറ്റുകാരൻ ഞാനല്ല!
+NEW: തെറ്റുകാരൻ ഞാനല്ല!
+
+[rise_3]  രാഘവൻ  (On the ground you got away. Who will save you in the sky?)
+OLD: മണ്ണിൽ നീ രക്ഷപ്പെട്ടു. ആകാശത്ത് ആര് രക്ഷിക്കും?
+NEW: മണ്ണിൽ നീ രക്ഷപ്പെട്ടു. ആകാശത്ത് ആര് രക്ഷിക്കും?
+
+[rise_4]  സോമൻ  (Then come. We end it up there!)
+OLD: എങ്കിൽ വാ. മുകളിൽ തീർക്കാം!
+NEW: എങ്കിൽ വാ. മുകളിൽ തീർക്കാം!
+
+[sky_1]  രാഘവൻ  (Run, Soman!)
+OLD: ഓടിക്കോ സോമാ!
+NEW: ഓടിക്കോ സോമാ!
+
+[sky_2]  സോമൻ  (I am not a man who runs!)
+OLD: ഓടുന്നവനല്ല ഞാൻ!
+NEW: ഓടുന്നവനല്ല ഞാൻ!
+
+[sky_3]  രാഘവൻ  (This is for my Lakshmi!)
+OLD: ഇത് എന്റെ ലക്ഷ്മിക്ക്!
+NEW: ഇത് എന്റെ ലക്ഷ്മിക്ക്!
+
+[sky_4]  സോമൻ  (This is for the truth!)
+OLD: ഇത് സത്യത്തിന്!
+NEW: ഇത് സത്യത്തിന്!
+
+[sky_5]  രാഘവൻ  (My iron will never cool!)
+OLD: എന്റെ ഇരുമ്പ് തണുക്കില്ല!
+NEW: എന്റെ ഇരുമ്പ് തണുക്കില്ല!
+
+[sky_6]  സോമൻ  (And my thunder will never stop!)
+OLD: എന്റെ ഇടിയും നിൽക്കില്ല!
+NEW: എന്റെ ഇടിയും നിൽക്കില്ല!
+
+[fall_1]  സോമൻ  (Raghavan chetta, this hatred will burn us both!)
+OLD: രാഘവേട്ടാ, ഈ പക നമ്മളെ രണ്ടുപേരെയും കത്തിക്കും!
+NEW: രാഘവേട്ടാ, ഈ പക നമ്മളെ രണ്ടുപേരെയും കത്തിക്കും!
+
+[fall_2]  രാഘവൻ  (Then let it burn!)
+OLD: എങ്കിൽ കത്തട്ടെ!
+NEW: എങ്കിൽ കത്തട്ടെ!
+
+[outro_1]  രാഘവൻ  (Finish it... what are you waiting for?)
+OLD: തീർക്ക്... എന്താ നോക്കി നിൽക്കുന്നത്?
+NEW: തീർക്ക്... എന്താ നോക്കി നിൽക്കുന്നത്?
+
+[outro_2]  സോമൻ  (No. Somebody set us against each other.)
+OLD: ഇല്ല. നമ്മളെ ആരോ തമ്മിലടിപ്പിച്ചതാ.
+NEW: ഇല്ല. നമ്മളെ ആരോ തമ്മിലടിപ്പിച്ചതാ.
+
+[outro_3]  കോൺട്രാക്ടർ  (Clever boys! Now I have both halves together.)
+OLD: മിടുക്കന്മാർ! രണ്ടു പാതിയും ഒരുമിച്ച് കിട്ടിയല്ലോ.
+NEW: മിടുക്കന്മാർ! രണ്ടു പാതിയും ഒരുമിച്ച് കിട്ടിയല്ലോ.
+
+[outro_4]  സോമൻ  (He has... lightning too?)
+OLD: അയാൾക്കും... മിന്നലോ?
+NEW: അയാൾക്കും... മിന്നലോ?
+
+[scar_1]  സോമൻ  (This mark will not fade, Amma.)
+OLD: ഈ പാട് മായുന്നില്ലമ്മേ.
+NEW: ഈ പാട് മായുന്നില്ലമ്മേ.
+
+[scar_2]  അമ്മ  (It will not fade, son. Ever.)
+OLD: അത് മായില്ല മോനേ. ഒരിക്കലും.
+NEW: അത് മായില്ല മോനേ. ഒരിക്കലും.
+
+[scar_3]  സോമൻ  (Amma... on your arm too?)
+OLD: അമ്മേ... അമ്മയുടെ കൈയിലും?
+NEW: അമ്മേ... അമ്മയുടെ കൈയിലും?
+
+[scar_4]  അമ്മ  (In fifty-eight, the night they built the bridge... the lightning touched three people.)
+OLD: അമ്പത്തിയെട്ടിൽ, പാലം പണിത രാത്രി... മിന്നൽ മൂന്നുപേരെ തൊട്ടു.
+NEW: അമ്പത്തിയെട്ടിൽ, പാലം പണിത രാത്രി... മിന്നൽ മൂന്നുപേരെ തൊട്ടു.
