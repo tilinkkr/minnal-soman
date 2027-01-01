@@ -4,6 +4,7 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 
 ## Unreleased
 
+- More to spend Minnal points on (`docs/shop.md`): a shop with snacks that help for a few minutes, things for Amma's yard and fireworks over the street; four more suits for each man; eight colours for your own vehicles
 - A poster of everybody in the story behind the loading bar, one for wide and one for tall screens, about 60 KB each (`tools/poster.js`)
 - Much less work per frame: lighter shapes for everything far away, in shadow or in a puddle; people and things behind the camera are left out; materials no longer change their shader again and again
 - The weakest phones get two more, lighter steps before the game stutters; shadows, fog and light always stay
