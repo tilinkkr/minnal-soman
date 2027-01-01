@@ -7,8 +7,8 @@ Six panchayats on a 600 by 472 m map: Nellikkavu (the village and town of the st
 | `src/world/naadu.js` | All the facts as plain numbers: places, play grounds, roads, bridges, where one may walk, the shortest way along the roads |
 | `src/world/land.js` | Draws the ground, roads, river and woods; builds a village when the player comes near and lets it go when he is far |
 | `src/world/gramam.js` | What stands in each village (`PLAN`) and how each kind of thing is drawn and bumped into (`KIND`) |
-| `src/game/minimap.js` | The round map, and the picture of the whole country both maps use |
-| `src/game/bhupadam.js` | The full map: tap the round map or press M. Drag, pinch, tap a place to set a flag (`G.pin`) |
+| `src/game/minimap.js` | The round map, and the picture of the whole country both maps use. `guide()` is the navigation: distance by road, time, next turn, and the point the marker hangs on |
+| `src/game/bhupadam.js` | The full map: tap the round map or press M. Drag, pinch, tap a place to set a pin (`G.pin`). The key on the left hides or shows each kind; `marks()` lists what a finger can find |
 
 `x` grows to the east and `z` to the south. `at(place, u, v)` gives a point `u` metres along a place's road and `v` metres across it. `G.floor(x, z)` is the height to stand on.
 

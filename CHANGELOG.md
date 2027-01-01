@@ -5,7 +5,8 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 ## Unreleased
 
 - Open country: five new panchayats round Nellikkavu, joined by a ring road, with their own shops, homes, people and traffic
-- The little map now shows the whole country round Soman, his real position and the way to the goal; a tap (or M) opens the full map, where a tap sets a flag to follow
+- The little map now shows the whole country round Soman, his real position and the way to the goal; a tap (or M) opens the full map with every mission, play area, vehicle, bus and shop on it, and a key to hide or show each kind
+- A tap on the full map sets a pin. The gold line leads there by road, with the next turn, the distance and the time beside the little map; the pin also works during a mission, with a blue line
 - "നാട് ചുറ്റാം" on the title opens the country without the story
 - Thirteen missions in the open country: five that tell one story (the blackout, the runaway bus, the second lightning man, the festival, Amma's scar) and eight side missions. Each has its own scenes at the start, in between and at the end
 - Soman walks about in plain clothes and changes into the suit by lightning when a mission begins
