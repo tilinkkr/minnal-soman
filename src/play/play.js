@@ -16,6 +16,8 @@ export const SPOTS = [
 const E_ = 'KeyE';
 export class Play {
   constructor(G) { this.G = G; this.on = false; this.cur = null; this.made = {}; this.back = null; this.hud = new HUD(SPOTS); this.hud.onPick = id => { G.audio.start(); this.go(id); }; this.hud.onQuit = () => { G.audio.ui(); this.exit(); }; }
+  // While a game is on, the ground under his feet, the walls and the mirror in the puddles are not those of the village.
+  wrap() { const G = this.G, P = this, take = (o, n, fn) => { const was = o[n]; o[n] = function (...a) { return P.on ? fn(...a) : was.apply(this, a); }; }; take(G, 'ground', (x, z) => P.floor(x, z)); take(G, 'floor', (x, z) => P.floor(x, z)); take(G, 'collide', p => P.keep(p)); take(G.refl, 'render', () => { }); }
   spot(id) { return SPOTS.find(s => s.id === id); }
   // The open country, if this version of the game has it, says where each ground is.
   at(s) { const L = this.G.land; if (!L) return s.own; const t = L.towns?.find(t => t.p.id === s.plot)?.p; return t ? { x: t.x, y: t.h, z: t.z, gate: t.gate } : s.land; }
@@ -23,7 +25,7 @@ export class Play {
   scenes(chapter) { const P = this, o = {}; for (const s of SPOTS) o[s.id] = { enter: G => P.enter(s), update() { }, exit: () => P.leave() }; for (const n of ['town', 'nadu']) { const was = chapter[n]; if (was) o[n] = { ...was, enter(G, d) { was.enter(G, d); P.resume(n); } }; } return o; }
   go(id) { const G = this.G; if (G.garage?.busy) return; if (!this.on) { const n = G.fsm.name, h = G.hero; this.back = ['town', 'nadu'].includes(n) && !G.tasks.a ? { n, x: h.pos.x, z: h.pos.z, yaw: h.yaw } : null; } this.hud.menu(false); G.fsm.go(id); }
   exit() { if (this.cur?.back?.()) return; this.G.fsm.go(this.back?.n || 'title'); }
-  resume(n) { const b = this.back; this.back = null; if (!b || b.n !== n) return; const G = this.G, h = G.hero, yaw = b.yaw + Math.PI; G.land?.ready?.(b.x, b.z); h.place(b.x, G.floor(b.x, b.z), b.z, yaw); G.in.yaw = yaw; G.eye.reset(); G.after = null; G.ui.card(null); }
+  resume(n) { const b = this.back; this.back = null; if (!b || b.n !== n) return; const G = this.G, h = G.hero, yaw = b.yaw; G.land?.ready?.(b.x, b.z); h.place(b.x, G.floor(b.x, b.z), b.z, yaw); G.in.yaw = yaw; G.eye.reset(); G.after = null; G.ui.card(null); }
   enter(s) { const G = this.G, token = this.token = {}; stage(G, G.home); G.who = 'soman'; G.powers = false; G.indoor = false; G.R.setMood('day'); G.ctl = false; G.R.fade = 0; this.on = true; this.cur = null; this.s = s; document.body.classList.add('play'); document.body.dataset.play = s.id; this.hud.loading(s); G.onRoad = true;
     const at = this.at(s); G.rects = [[at.x - 90, at.x + 90, at.z - 90, at.z + 90]]; G.hero.place(at.x, at.y, at.z, 0);
     this.make(s).then(g => { if (this.token !== token) return; this.hud.loading(null); for (const o of Object.values(this.made)) o.root.visible = o === g; G.home.carry = null; this.cur = g; g.enter(); G.ctl = true; G.eye.reset(); G.R.fade = 0; G.fadeTo = [1, .6]; }).catch(e => { console.error(e); if (this.token === token) { this.hud.loading(null); this.exit(); } }); }
