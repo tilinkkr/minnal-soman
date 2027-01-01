@@ -36,10 +36,10 @@ Counted in a phone-sized window (touch, 844 x 390 or smaller) on a computer with
 | Medium, the level most phones get | Before | After |
 |---|---|---|
 | Textures and skies to download | 26.4 MB | 4.2 MB |
-| Loading, same computer | 18.2 s | 13.0 s |
-| Town, triangles in an ordinary frame | 1.17 million | 0.80 million |
-| Town, in a frame that also redraws the shadows | 2.14 million | 1.25 million |
-| Town, in a frame that also redraws the puddle mirror | 2.09 million | 1.23 million |
+| Loading, same computer | 20.1 s | 16.8 s |
+| Town, triangles in an ordinary frame | 1.35 million | 0.98 million |
+| Town, in a frame that also redraws the shadows | 3.27 million | 1.93 million |
+| Town, in a frame that also redraws the puddle mirror | 3.03 million | 1.75 million |
 
 What changed, and why running felt like it lagged:
 
