@@ -28,6 +28,7 @@ export const GROUNDS = [
   { id: 'kandam', name: 'കണ്ടം ഫുട്ബോൾ', en: 'Kandam football', x: 146, z: 96, hx: 20, hz: 28, h: 4.4, ax: 'z', gate: [146, 126], color: '#8a6a3c' },
   { id: 'cricket', name: 'ക്രിക്കറ്റ് ഗ്രൗണ്ട്', en: 'Cricket ground', x: -142, z: 114, hx: 34, hz: 34, round: 1, h: 8, ax: 'z', gate: [-142, 150], color: '#7fae4e' },
   { id: 'auditorium', name: 'ഓഡിറ്റോറിയം', en: 'Auditorium: chess, carrom', x: -150, z: -101, hx: 13, hz: 17.5, h: 5.5, ax: 'z', gate: [-150, -121], color: '#c9a25a' },
+  { id: 'garage', name: 'ഗാരേജ്', en: 'Garage: rent, buy, test drive', x: 116, z: -104, hx: 18, hz: 14, h: 3.6, ax: 'z', gate: [116, -122], color: '#9aa4a8' },
 ];
 // How many metres outside a play ground a point is; 0 or less is inside.
 export const beyond = (p, x, z) => p.round ? Math.hypot(x - p.x, z - p.z) - p.hx : Math.max(Math.abs(x - p.x) - p.hx, Math.abs(z - p.z) - p.hz);
