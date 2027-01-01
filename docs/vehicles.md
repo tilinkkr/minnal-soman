@@ -46,3 +46,9 @@ The sheet also carries heights: seams are pressed in, window frames and number p
 - `src/game/springing.js`: three damped springs for each vehicle (height, nose, lean). `FEEL` holds the numbers for each kind. `rough(x, z)` is the road as a tyre feels it, potholes included.
 - `src/game/roadfx.js`: exhaust smoke, spray, tyre marks, road lettering, oil stains, and the beams of headlamps and street lamps.
 - The wet street is part of the road material in `src/world/town.js`. `wind.uRoad` sets how wet it is when it isn't raining (0 is dry).
+
+## Sound
+
+No recordings are used, so nothing is downloaded and no licence is needed. `src/audio/engines.js` works out each engine from its real layout (strokes, cylinders, idle and top turns, exhaust length, diesel knock) as four seamless loops, and each horn from its notes. A worker does this the first time a kind is near. `src/audio/motors.js` blends the loops by engine speed, runs a four-speed gearbox, and adds tyres, wet road, brakes, doors, air brakes and bumps. The two to four nearest vehicles in traffic are heard, by picture quality.
+
+To change a voice, edit its line in `ENGINES` or `HORNS`. A new vehicle kind needs a line there and one in `BOX` in `motors.js`. A scene that moves a vehicle itself calls `G.audio.engine(v, load, kind)` and `G.audio.horn({ kind })`.

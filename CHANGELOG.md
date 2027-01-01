@@ -11,6 +11,9 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 - Every vehicle rides on springs: it dips, leans and takes the potholes wheel by wheel
 - The town's roads are wet, with puddles that reflect, road markings and oil stains; tyres throw up spray and leave marks, exhausts smoke
 - Headlamps and street lamps cast visible beams at night
+- Every vehicle sounds like its own machine: the auto and the scooter as two-strokes, the Bullet's slow thump, diesel rattle in the jeep, bus and trucks, with gears, starting and stopping
+- A horn for each (key H, or its button on a phone): the auto's rubber bulb, the truck's musical air horn, the bicycle bell
+- Traffic is heard from where it is, and its pitch falls as it passes; tyres hiss on wet road and squeal in a slide
 - Sixteen new 3D characters from the concept sheets, and a page to look at them: `/cast.html`
 - Their faces are made in Blender on a realistic human base: real skin, grown hair, brows, moustaches and beards, each matched to its drawing (`tools/people`)
 - Ten of them now stand in the town and look at you when you come near (seven on medium quality, three on low)

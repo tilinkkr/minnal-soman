@@ -20,6 +20,7 @@ Then open http://localhost:5199. `npm run build` makes the finished site in `dis
 | E | pick up, put down, punch |
 | F | dodge |
 | Space | jump, brake a vehicle |
+| H | horn or bell, while driving |
 | Q | lightning (Chapter 2) |
 | Enter | skip a cutscene |
 | Esc | pause, picture quality |
