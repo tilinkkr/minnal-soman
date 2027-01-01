@@ -5,7 +5,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { GTAO } from './gtao.js';
-import { lerp } from './util.js'; import { tier, detect } from './tier.js'; import { Lamps, VLight } from './lamps.js';
+import { lerp } from './util.js'; import { tier, detect } from './tier.js'; import { Lamps, VLight } from './lamps.js'; import { thin } from './passes.js'; import { Dof } from './dof.js';
 
 // Percentage-closer soft shadows (PCSS). The shadow map only answers "is it dark at this depth?", so the blocker search asks four places at three
 // depths: how many still say dark 1.2 m and 4.5 m nearer the sun tells how far away the blocker is, and that sets how wide the edge is filtered.
@@ -58,7 +58,7 @@ const Atmosphere = {
     gl_FragColor=vec4(max(col,vec3(0.)),1.);
   }` };
 
-const Grade = {
+export const Grade = {
   uniforms: { tDiffuse: { value: null }, uLift: { value: new THREE.Vector3() }, uGain: { value: new THREE.Vector3(1, 1, 1) }, uSat: { value: 1.08 }, uVig: { value: .34 }, uTime: { value: 0 }, uFade: { value: 1 }, uFlash: { value: 0 }, uRipple: { value: 0 }, uNight: { value: 0 }, uPx: { value: new THREE.Vector2() }, tDepth: { value: null }, uInv: { value: new THREE.Matrix4() }, uPrev: { value: new THREE.Matrix4() }, uBlur: { value: 0 }, uKeep: { value: .9 }, uDash: { value: 0 } },
   vertexShader: vs,
   fragmentShader: `uniform sampler2D tDiffuse; uniform vec3 uLift,uGain; uniform float uSat,uVig,uTime,uFade,uFlash,uRipple,uNight; uniform vec2 uPx; uniform sampler2D tDepth; uniform mat4 uInv,uPrev; uniform float uBlur,uKeep,uDash; varying vec2 vUv;
@@ -107,6 +107,7 @@ export class Render {
   constructor(canvas, opt = {}) {
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     r.toneMapping = THREE.AgXToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.info.autoReset = false;
+    if (r.shadowMap.render) { const S = r.shadowMap, draw = S.render; S.render = (...q) => S.needsUpdate || S.autoUpdate ? thin(() => draw.apply(S, q)) : draw.apply(S, q); }
     this.tier = detect(r.getContext(), opt.quality ?? -1); this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(42, 1, .08, 900);
     this.camera.layers.enable(1); // layer 1: detail the puddle reflections skip
     this.time = 0; this.flash = 0; this.fade = 1; this.ripple = 0; this.quality = 1; this.shake = 0; this.blur = this.blurTo = this.dash = 0; this.keep = 5; this.vp = new THREE.Matrix4(); this.was = new THREE.Matrix4(); this.eyeWas = new THREE.Vector3();
@@ -147,6 +148,7 @@ export class Render {
     this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType }));
     this.ao = new GTAO(); this.ao.camera(this.camera); this.composer.addPass(this.plain = new Plain(this)); this.composer.addPass(this.ao);
     this.atmo = new ShaderPass(Atmosphere); this.atmo.textureID = '_'; this.atmo.uniforms.tDiffuse.value = this.ao.beautyRenderTarget.texture; this.atmo.uniforms.tAO.value = this.ao.texture; this.composer.addPass(this.atmo);
+    this.dof = new ShaderPass(Dof()); this.dof.enabled = false; this.composer.addPass(this.dof); this.ap = this.apTo = 0; this.focus = this.focusTo = 3;
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .30, .5, 1.7); this.composer.addPass(this.bloom);
     // The sun mirrored in water is hundreds of times brighter than a lamp; unclamped it would flood the frame.
     { const m = this.bloom.materialHighPassFilter; m.fragmentShader = m.fragmentShader.replace('gl_FragColor =', 'texel.rgb *= min(1., 5. / max(1e-4, max(texel.r, max(texel.g, texel.b)))); gl_FragColor ='); m.needsUpdate = true; }
@@ -165,7 +167,16 @@ export class Render {
   resize() {
     const w = Math.max(2, innerWidth), h = Math.max(2, innerHeight), dpr = Math.min(devicePixelRatio, 1.5) * this.quality;
     this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false); this.composer.setPixelRatio(dpr); this.composer.setSize(w, h);
-    this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.grade.uniforms.uPx.value.set(w * dpr, h * dpr);
+    this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.grade.uniforms.uPx.value.set(w * dpr, h * dpr); this.dof.uniforms.uPx.value.set(w * dpr, h * dpr);
+  }
+  // Everything the story will need goes to the graphics chip while the loading screen is up. Otherwise each new street, face or shader stops
+  // the picture for a moment the first time it comes into view, which is mostly while running.
+  async warm() {
+    const r = this.renderer, S = this.scene, was = []; const into = on => r.setRenderTarget(on ? this.ao.beautyRenderTarget : null);
+    into(true); const ready = r.compileAsync(S, this.camera); into(false); await Promise.race([ready, new Promise(f => setTimeout(f, 8000))]);
+    S.traverse(o => { if (o.isLight) return; was.push(o, o.visible, o.frustumCulled); o.visible = true; o.frustumCulled = false; }); const c = this.camera.layers.mask, k = r.info.render.frame; this.camera.layers.enableAll();
+    try { r.shadowMap.needsUpdate = true; into(true); r.setScissorTest(true); r.setScissor(0, 0, 2, 2); this.ao.beautyRenderTarget.scissorTest = true; this.ao.beautyRenderTarget.scissor.set(0, 0, 2, 2); into(true); r.render(S, this.camera); }
+    finally { this.ao.beautyRenderTarget.scissorTest = false; r.setScissorTest(false); into(false); this.camera.layers.mask = c; for (let i = 0; i < was.length; i += 3) { was[i].visible = was[i + 1]; was[i].frustumCulled = was[i + 2]; } }
   }
   // Where the sun stands. The sky picture turns with it, so the painted sun and the light agree.
   aim(d) { this.sunDir.set(...d).normalize(); const r = Math.atan2(this.sunDir.z, this.sunDir.x) - (.60 * Math.PI * 2 - Math.PI); this.rots = [r, r]; this.skyU?.r.value.set(r, r); }
@@ -190,6 +201,7 @@ export class Render {
     const q = 48 / this.sun.shadow.mapSize.x * 8, f = this.sun.target.position; f.set(Math.round(focus.x / q) * q, 0, Math.round(focus.z / q) * q);
     this.sun.position.copy(this.sunDir).multiplyScalar(70).add(f);
     this.blur = lerp(this.blur, this.qi === 2 ? 0 : this.blurTo, 1 - Math.exp(-7 * dt)); if (this.blur < .003) this.blur = 0; this.dash = Math.max(0, this.dash - dt * 2.4);
+    this.ap = lerp(this.ap, this.qi === 2 ? 0 : this.apTo, 1 - Math.exp(-5 * dt)); this.focus = this.cut ? this.focusTo : lerp(this.focus, this.focusTo, 1 - Math.exp(-6 * dt)); this.cut = false;
     this.fps = lerp(this.fps, 1 / Math.max(dt, .001), .04);
   }
   // At night a soft warm light rides beside the lens, as a film crew would hold one, so a face is always skin and never a silhouette.
@@ -201,7 +213,9 @@ export class Render {
     u.uInv.value.copy(c.projectionMatrixInverse).premultiply(c.matrixWorld); u.uCam.value.setFromMatrixPosition(c.matrixWorld); u.uSun.value.copy(this.sunDir); u.uTime.value = this.time;
     const s = this.sunDir.clone().multiplyScalar(400).add(u.uCam.value).applyMatrix4(c.matrixWorldInverse); const vis = s.z < 0 ? 1 : 0; s.applyMatrix4(c.projectionMatrix);
     u.uSunScreen.value.set(s.x * .5 + .5, s.y * .5 + .5, vis * Math.max(0, 1.5 - Math.max(Math.abs(s.x), Math.abs(s.y))));
-    this.skyU.uTime.value = this.time; const g = this.grade.uniforms; g.uTime.value = this.time % 10; g.uFade.value = this.fade; g.uFlash.value = this.flash * .12; g.uRipple.value = this.ripple;
+    { const D = this.dof, v = D.uniforms; D.enabled = this.ap > .02; v.tDepth.value = u.tDepth.value; v.uNF.value.set(c.near, c.far); v.uFocus.value = this.focus; v.uAp.value = this.ap; }
+    this.skyU.uTime.value = this.time; const g = this.grade.uniforms; g.uTime.value = this.time % 10; g.uFade.value = this.fade; g.uSat.value = this.mood.sat + .10 * (this.gaze || 0); g.uVig.value = .34 + .22 * (this.gaze || 0); // looking at a board, print colours come up and the edges fall away
+    g.uFlash.value = this.flash * .12; g.uRipple.value = this.ripple;
     { const L = u.uLc.value, P = u.uLp.value, k = m0(this.mood); for (let i = 0; i < 4; i++) { const s = this.lamps.slots[i]; if (!s || !s.src || s.src === this.fill || s.src.quiet || s.l.intensity < .05) { L[i].set(0, 0, 0); continue; } P[i].copy(s.l.position); L[i].set(s.l.color.r, s.l.color.g, s.l.color.b).multiplyScalar(Math.min(40, s.l.intensity) * k); } }
     { const far = c.far, near = c.near, d = Math.max(.3, this.keep), jump = this.eyeWas.distanceToSquared(u.uCam.value) > 9; this.vp.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); g.tDepth.value = u.tDepth.value; g.uInv.value.copy(u.uInv.value); g.uPrev.value.copy(jump ? this.vp : this.was); g.uBlur.value = this.blur; g.uDash.value = this.qi === 2 ? 0 : this.dash; g.uKeep.value = far * (d - near) / (d * (far - near)); this.was.copy(this.vp); this.eyeWas.copy(u.uCam.value); }
     this.renderer.info.reset(); this.composer.render();

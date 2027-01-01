@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5199. `npm run build` makes the finished site in `dist/`, and `npm test` checks movement, saving, the boss, the voices and that no key leaks.
+Then open http://localhost:5199. `npm run build` makes the finished site in `dist/`, and `npm test` checks movement, saving, the boss, the voices, the games of the play grounds and that no key leaks.
 
 ## Controls
 
@@ -20,6 +20,7 @@ Then open http://localhost:5199. `npm run build` makes the finished site in `dis
 | E | pick up, put down, punch |
 | F | dodge |
 | Space | jump, brake a vehicle |
+| H | horn or bell, while driving |
 | Q | lightning (Chapter 2) |
 | Enter | skip a cutscene |
 | Esc | pause, picture quality |
@@ -41,16 +42,25 @@ Add `?scene=` and a name to the address to start there.
 | `cousins`, `ride` | Shaji and Unni arrive. He drives down to the junction | Half a bridge, in mid air |
 | `junction` | Meera at the post office. Bullies at Raghavan's forge | He gives his name for the first time |
 | `brawl`, `lucky` | The fist fight, then Vasu and the iron rod | A win he cannot explain |
-| `walk`, `cliff` | The walk home under a strange sky. Meera gets into a black car | A spark between his fingers |
+| `walk`, `cliff` | The walk home under a strange sky. He turns back with a letter for Meera, and sees her with the contractor | His face in the rain |
 | `hook` | Opens the game: the last seconds before the duel | Cut to black, "three days earlier" |
-| `follow`, `strike`, `after` | Soman follows Raghavan to the ice factory. Lightning takes both | Lightning on his fingers |
+| `kunnu`, `minnal_s` | Soman climbs Karimpara alone, to cry over Meera and the letter he never gave her. Half a bolt finds him | The other half falls on the town |
+| `marunnu`, `minnal_r`, `after` | The same hour as Raghavan: he runs home with Lakshmi's medicine and the red half finds him in his own yard. Somebody leaves Soman's hat there | Lightning on Soman's fingers |
 | `town` | Free play: five side missions, ten vehicles to drive, traffic, suits | Someone calls from the ice factory |
+| `football`, `cricket`, `hall` | Play without missions: football in a harvested paddy field, two-over cricket, and an auditorium with chess, carrom and goats and tigers | The score, then once more or out |
 | `nadu` | Open country: six panchayats, thirteen missions, free roaming | Opened from the title, without the story |
+| `garage` | Free play, starting at the garage: rent, buy, test drive | |
 | `ember`, `forge` | You become Raghavan, who is told a lie. Three side missions | He goes looking for Soman |
 | `bridge` | They meet, and the lightning dies when they touch | Tomorrow night, alone |
 | `duel`, `bout1`, `clash`, `bout2`, `rise`, `sky`, `fall`, `outro` | The courtyard fight in two rounds, then the third in the storm above it | A third man has it too |
 | `scar` | Home | The same mark on Amma's arm |
 | `wardrobe` | Five suits each for both men; only the first is unlocked | |
+
+## Characters
+
+`/cast.html` shows every person from the concept sheets in a courtyard at dusk, one at a time; drag to turn, pinch or scroll to come closer. `?who=sajan` opens one of them. Each person is a few lines of data in `src/actors/townsfolk.js` or `src/actors/legends.js`: face, build, clothes, what they carry and how they stand. The pieces they wear are in `src/actors/outfit.js`. Creases, weave, stains and lacquer are in `src/actors/surface.js`, and `marks` on a person places the stains. Where the townspeople stand is in `src/world/residents.js`.
+
+Their faces come from Blender. `tools/people/faces.py` describes each one (age, build, face shape, skin tone, hair, beard), `tools/people/fit` holds the shape measured from the drawing (`tools/people/match` says how), `tools/people/run.sh` makes them again and writes `public/faces`, and `src/actors/people.js` loads them, about 180 KB a person. If a file does not load, the person keeps a face sculpted in code. Clothes, hands and movement are the same as for the rest of the cast.
 
 ## Saving
 
@@ -73,8 +83,11 @@ Put the username in `src/config.js`. Until then the button says the link is comi
 | `src/game` | camera, fight, scooter, careful carrying |
 | `src/actors` | sculpted characters, layered skin, hair, clothes |
 | `src/world`, `src/core` | village, weather, water, rendering |
+| `src/play` | the play grounds: football, cricket, chess, carrom, goats and tigers |
 | `src/story` | lines, cutscene director, Chapters 1 and 2, story map |
 | `docs/performance.md` | speed on weak devices, measured, and the test checklist |
+| `docs/play-grounds.md` | football, cricket and the board games: rules, controls, how to add one |
+| `docs/garage.md` | the garage: prices, rules, and how games pay Minnal points |
 | `docs/vehicles.md` | the ten vehicles: how they are modelled and how to look at one |
 | `tools` | tests, voice maker, and helpers that play the game by themselves |
 | `archive/chuzhali` | the earlier game |
@@ -83,4 +96,4 @@ Put the username in `src/config.js`. Until then the button says the link is comi
 
 `npm run voices` makes any missing line with Sarvam. It reads the key from `.env`, which must stay private. `npm run voices2` records the Chapter 2 lines with Gnani. The lines are in `src/story/script.js`.
 
-Textures and skies: Poly Haven, CC0. Ambient occlusion: n8ao. Fonts: Baloo Chettan 2, Manjari.
+Textures and skies: Poly Haven, CC0. Base human, skins, eyelashes and teeth for the faces: MakeHuman (Data Collection AB, Joel Palmius, Jonas Hauquier and the MakeHuman community), CC0. Ambient occlusion: n8ao. Fonts: Baloo Chettan 2, Manjari.

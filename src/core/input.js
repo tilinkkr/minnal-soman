@@ -52,8 +52,10 @@ export class Input {
   axis() {
     const k = c => this.keys.has(c) ? 1 : 0;
 const c = v => Math.max(-1, Math.min(1, v)), T = { x: this.sx, y: this.sy }; // with pedals on screen the stick only steers
-    return { x: c(k('KeyD') + k('ArrowRight') - k('KeyA') - k('ArrowLeft') + T.x), y: c(k('KeyW') + k('ArrowUp') - k('KeyS') - k('ArrowDown') - (this.pedals ? 0 : T.y)), run: k('ShiftLeft') || k('ShiftRight') || Math.hypot(T.x, T.y) > .92 };
+    return { x: c(k('KeyD') + k('ArrowRight') - k('KeyA') - k('ArrowLeft') + T.x), y: c(k('KeyW') + k('ArrowUp') - k('KeyS') - k('ArrowDown') - (this.pedals ? 0 : T.y)), run: k('ShiftLeft') || k('ShiftRight') || this.fast() };
   }
+  // A thumb never holds the very edge. Once he runs he keeps running until it clearly comes back, or he would stutter between a run and a walk.
+  fast() { const m = Math.hypot(this.touch.x, this.touch.y); return this.ran = m > (this.ran ? .62 : .90); }
   // The same, for somebody on foot: only the thumb stick is straightened, keys already point where they say.
   walk() { const a = this.axis(), T = this.touch; return T.x || T.y ? Object.assign(a, steer(a.x, a.y)) : a; }
   endFrame() { this.hit.clear(); }
