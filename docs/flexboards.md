@@ -37,4 +37,4 @@ Low quality keeps the boards, lamps, decals and particles, and leaves out relief
 
 - The phone numbers on the driving school banner cannot exist: Indian mobile numbers never begin with 1.
 - Misspelt or unreadable lettering was corrected or replaced. The sponsors' names could not be read, so they say "Local Sponsor".
-- The sheets used names from a film. They are replaced with names of this game: Nellikkavu for the village and Joy for the tailor.
+- The sheets used names from a film. They are replaced with names of this game: Nellikkavu for the village and Soman for the tailor.

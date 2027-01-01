@@ -4,8 +4,9 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 
 ## Unreleased
 
-- Amma, Meera, Shaji, Unni, Vasu and the contractor with his men have faces made in Blender, and the tea man is Vasu Chettan. Soman and Raghavan keep their own looks; Joy, Divakaran and the others are separate people. On the bus, Biji and Josemon appear as themselves
-- New mission "കനലും ഇടിവാളും" at Deepakkavu with Joy the tailor, Idival Joy, Divakaran and Kanal Divakaran. Joy, Divakaran, Karate Biji and Josemon also stand in the town and can be talked to, and the older missions use the fuller characters
+- Soman and Raghavan have the looks drawn for them on the concept sheets: Soman the tailor, in costume green and gold with a sun crest; Raghavan the smith, and Kanal Raghavan in ash grey once the lightning has him. The tea man is Vasu Chettan. Names and voices in the story are unchanged. The old looks are gone
+- Amma, Meera, Shaji, Unni, Vasu and the contractor with his men have faces made in Blender; the townspeople, Karate Biji and Josemon appear as themselves in the missions
+- Karate Biji and Josemon also stand in the town and can be talked to, and the older missions use the fuller characters
 - Every spoken line in the missions and town tasks has a voice (170 recordings, loaded one mission at a time)
 - Fixed: the hero and vehicles could pass inside the hill beside the town, and vehicles sank into the country road
 - A life bar: hitting things with a vehicle or being hit by one costs a little, and it comes back by itself. The river slows him, and deep water carries him back to the bank
@@ -19,7 +20,7 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 - Starting, stopping and standing still look natural, and everyone has their own way of walking, from Amma's short steps to Vasu's wide ones
 - Vehicle engines, starts, horns, skids, doors, air brakes and the wet road are now real recordings (Freesound, CC0; listed in `docs/vehicles.md`), 0.7 MB in all, fetched one vehicle at a time
 - Fixed: leaving the ghat road while it was still loading left the screen black
-- Film names replaced with our own: Joy the tailor and Idival Joy (green and gold, a sun crest), Divakaran and Kanal Divakaran (ash grey, ember-red lightning), Karate Biji; boards and vehicles now say Nellikkavu
+- Film names replaced with our own: Soman, Raghavan, Karate Biji; boards and vehicles now say Nellikkavu
 - Running no longer stutters: the stick holds the run, movement steps are evened out, and shadows and puddle mirrors cost about half as much.
 - A typical phone downloads 4 MB of textures and skies instead of 26, and loading is about a quarter shorter.
 - Lighter map on medium and low: town roofs, distant forest, palms, hedges, crowds and far vehicles.
