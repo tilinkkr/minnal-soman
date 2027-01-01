@@ -36,3 +36,13 @@ Run `npm run dev` and open `/vehicles.html?v=bus&view=side`. Views are `three`, 
 - The truck sheet shows different rear axles in different views. The model has one, with twin tyres.
 - Makers' badges are replaced by plain ornaments.
 - Misspelt lettering on the sheets is corrected.
+
+## Surfaces
+
+The sheet also carries heights: seams are pressed in, window frames and number plates stand out, rivets are dots. `material()` turns them into a normal map. The shader adds uneven paint, road dirt low on the body and rain beads from procedural noise, and lacquer (clear coat) that dirt dulls. Low quality leaves all of this out.
+
+## On the road
+
+- `src/game/springing.js`: three damped springs for each vehicle (height, nose, lean). `FEEL` holds the numbers for each kind. `rough(x, z)` is the road as a tyre feels it, potholes included.
+- `src/game/roadfx.js`: exhaust smoke, spray, tyre marks, road lettering, oil stains, and the beams of headlamps and street lamps.
+- The wet street is part of the road material in `src/world/town.js`. `wind.uRoad` sets how wet it is when it isn't raining (0 is dry).
