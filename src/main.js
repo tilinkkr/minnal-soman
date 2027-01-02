@@ -101,7 +101,7 @@ function frame(raw) {
   const h = G.hero; if (dt > 0) { if (G.ctl && G.eyeMode !== 'foot' && G.eyeMode !== 'lift') control(dt); else G.vel.set(0, 0, 0); if (G.warp.on) h.yaw = G.warp.update(dt, h.pos, h.yaw); G.fight.update(dt); G.boss.update(dt); G.blow.update(dt); G.sky.update(dt); G.garage.update(dt); G.tasks.update(dt); G.life.update(dt); if (G.open) { G.traffic.update(dt); G.crowd.update(dt, h.pos); } }
   G.edge.update(dt, G); G.churam.update(dt); G.land.update(G, R.camera);
   if (G.fadeTo) { R.fade = Math.min(G.fadeTo[0], R.fade + raw / G.fadeTo[1]); if (R.fade >= G.fadeTo[0]) G.fadeTo = null; }
-  const m = R.mood, gw = m.wind; if (!G.frozen) { wind.uTime.value += dt * (.8 + m.wind * .35); wind.uWind.value = gw; wind.uWet.value = m.wet; } G.night = m.night; G.terrain.rain.value = m.rain; G.lamp.intensity = lerp(8, 15, m.storm);
+  const m = R.mood, gw = m.wind; if (!G.frozen) { wind.uTime.value += dt * (.8 + m.wind * .35); wind.uWind.value = gw; wind.uWet.value = m.wet; } G.night = m.night; M.pane.emissiveIntensity = m.night * 2.2; G.terrain.rain.value = m.rain; G.lamp.intensity = lerp(8, 15, m.storm);
   G.play.update(dt);
   // Carried things move first, then the hands are solved onto them in the same frame.
   if (dt > 0) { G.carry.update(dt); G.chaya.update(dt); if (G.dir.shot) apart(G, dt, G.dir.shot.t === 0); }
@@ -126,7 +126,7 @@ function frame(raw) {
     // Stop in front of a flex board and look at it: the lens settles on the print and the street behind melts a little.
     const gaze = G.boards.look(raw, cam, R.camera.getWorldDirection(V2), G.qi < 2 && !G.dir.shot && G.ctl === true && !G.fight.on && !G.sky.on && !G.wheels.on && G.vel.length() < .15); if (!z && gaze) { z = gaze; board = 1; } R.gaze = G.boards.k; R.apTo = board ? .62 : z ? .9 * smooth(6.5, 1.6, z) : !G.dir.shot && G.wheels.on ? R.apTo : 0; if (z) R.focusTo = z; if (cutNow) { R.cut = true; R.ap = R.apTo; } }
   G.motes.update(G.frozen ? 0 : dt, cam, R.sunDir, G.qi === 2 || G.indoor ? 0 : (1 - m.rain) * (1 - (m.night || 0)) * .9, R.inner.y);
-  R.camera.updateMatrixWorld(); R.light(raw, G.dir.shot ? G.dir.a : h.pos); if (!G.churam.on && !G.land.out(cam.x, cam.z) && (all || G.tick % mir === (mir > 1 ? 1 : 0))) G.refl.render(); R.render(); G.tel.update(raw); G.in.endFrame();
+  R.camera.updateMatrixWorld(); R.light(raw, G.dir.shot ? G.dir.a : h.pos); const mh = G.churam.on ? null : G.land.mirror(cam); if (mh !== null) { G.refl.h = mh; G.refl.wide = G.land.out(cam.x, cam.z); } else G.terrain.mirY.value = -99; if (mh !== null && (all || G.tick % mir === (mir > 1 ? 1 : 0))) G.refl.render(); R.render(); G.tel.update(raw); G.in.endFrame();
 }
 const gov = G.gov = new Governor(matchMedia('(pointer:coarse)').matches ? .35 : .5), pace = new Pace(), PHONE = matchMedia('(pointer:coarse)').matches; let last = performance.now();
 // A 120 Hz phone is given every second frame: twice the frames would only heat it until it slows itself down.

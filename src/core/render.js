@@ -31,7 +31,7 @@ const Atmosphere = {
   uniforms: {
     tDiffuse: { value: null }, tAO: { value: null }, tHaze: { value: null }, uHz: { value: new THREE.Vector2(2, 2) }, uNF: { value: new THREE.Vector2(.1, 900) }, uAO: { value: 0 }, tDepth: { value: null }, uInv: { value: new THREE.Matrix4() }, uCam: { value: new THREE.Vector3() },
     uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunScreen: { value: new THREE.Vector3() }, uSunCol: { value: new THREE.Color() }, uFogCol: { value: new THREE.Color() },
-    uDensity: { value: .02 }, uFalloff: { value: .16 }, uShaft: { value: 1 }, uTime: { value: 0 }, uSteps: { value: 10 }, uLp: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uLc: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) },
+    uDensity: { value: .02 }, uFalloff: { value: .16 }, uShaft: { value: 1 }, uTime: { value: 0 }, uSteps: { value: 10 }, tSm: { value: null }, uSm: { value: new THREE.Matrix4() }, uBeam: { value: new THREE.Vector2() }, uLp: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uLc: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) },
   },
   vertexShader: vs,
   // Contact shade on the picture, then the haze over it.
@@ -40,7 +40,7 @@ const Atmosphere = {
     vec4 h=haze(vUv,texture2D(tDepth,vUv).r); gl_FragColor=vec4(max(src.rgb*h.a+h.rgb,vec3(0.)),1.); }`,
   // The haze itself: light it adds (rgb) and how much of the picture it lets through (a).
   hazeShader: `
-  uniform sampler2D tDepth; uniform mat4 uInv; uniform vec3 uCam,uSun,uSunScreen,uSunCol,uFogCol; uniform float uDensity,uFalloff,uShaft,uTime,uSteps; uniform vec3 uLp[4],uLc[4]; varying vec2 vUv;
+  uniform sampler2D tDepth; uniform mat4 uInv; uniform vec3 uCam,uSun,uSunScreen,uSunCol,uFogCol; uniform float uDensity,uFalloff,uShaft,uTime,uSteps; uniform vec3 uLp[4],uLc[4]; uniform highp sampler2DShadow tSm; uniform mat4 uSm; uniform vec2 uBeam; varying vec2 vUv;
   float h31(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
   float n3(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
     return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),
@@ -55,6 +55,9 @@ const Atmosphere = {
     float T=exp(-od); float c=clamp(dot(dir,uSun),0.,1.); float ph=c*c*c*c; ph=.25*c*c+ph*ph*1.4;
     if(d>=.99999) T=mix(1.,T,.45);
     vec3 col=(uFogCol+uSunCol*ph)*(1.-T);
+    // Sunbeams in the air itself: along the first thirty metres the shadow picture is asked at every step whether the sun reaches it, so leaves, roofs and people cut the light into shafts.
+    if(uBeam.x>0.){ float L=min(len,30.), lit=0., ds=L/uBeam.y; for(int i=0;i<14;i++){ if(float(i)>=uBeam.y) break; vec3 p=uCam+dir*ds*(float(i)+jit); vec4 q=uSm*vec4(p,1.); q.xyz/=q.w; vec2 e=abs(q.xy-.5); float s=max(e.x,e.y)<.49&&q.z<1.?texture(tSm,vec3(q.xy,q.z-.002)):1.; lit+=s*(.45+1.1*n3(p*.55+uTime*vec3(.10,.03,.07))); }
+      col+=uSunCol*uBeam.x*lit*ds*(.012+pow(max(c,0.),3.)*.75+ph); }
     // Lamps, forge and lightning light the air around them: the exact integral of a point light along the ray, so no extra steps.
     for(int i=0;i<4;i++){ if(uLc[i].r+uLc[i].g+uLc[i].b<=0.) continue; vec3 q=uCam-uLp[i]; float b=dot(dir,q), s=inversesqrt(max(dot(q,q)-b*b,.03)); col+=uLc[i]*s*(atan((len+b)*s)-atan(b*s))*(.75+.5*n3((uCam-dir*b)*.8+uTime*.3)); }
     if(uSunScreen.z>0. && uShaft>0.){ vec2 dl=(uSunScreen.xy-vUv)/20.; vec2 q=vUv+dl*jit; float s=0.,dec=1.;
@@ -249,6 +252,7 @@ export class Render {
     const s = this.sunDir.clone().multiplyScalar(400).add(u.uCam.value).applyMatrix4(c.matrixWorldInverse); const vis = s.z < 0 ? 1 : 0; s.applyMatrix4(c.projectionMatrix);
     u.uSunScreen.value.set(s.x * .5 + .5, s.y * .5 + .5, vis * Math.max(0, 1.5 - Math.max(Math.abs(s.x), Math.abs(s.y))));
     { const D = this.dof, v = D.uniforms; D.enabled = this.ap > .02; v.tDepth.value = u.tDepth.value; v.uNF.value.set(c.near, c.far); v.uFocus.value = this.focus; v.uAp.value = this.ap; }
+    { const S = this.sun.shadow, t = S.map?.depthTexture, m = this.mood; u.tSm.value = t || null; u.uSm.value.copy(S.matrix); u.uBeam.value.set(t ? .014 * (1 - .8 * (m.rain || 0)) * (1 - .6 * (m.night || 0)) * (this.beam ?? 1) : 0, this.L.beam || 8); }
     this.skyU.uTime.value = this.time; const g = this.grade.uniforms; g.uTime.value = this.time % 10; g.uFade.value = this.fade; g.uSat.value = this.mood.sat + .10 * (this.gaze || 0); g.uVig.value = .34 + .22 * (this.gaze || 0); // looking at a board, print colours come up and the edges fall away
     g.uFlash.value = this.flash * .12; g.uRipple.value = this.ripple;
     { const L = u.uLc.value, P = u.uLp.value, k = m0(this.mood); for (let i = 0; i < 4; i++) { const s = this.lamps.slots[i]; if (!s || !s.src || s.src === this.fill || s.src.quiet || s.l.intensity < .05) { L[i].set(0, 0, 0); continue; } P[i].copy(s.l.position); L[i].set(s.l.color.r, s.l.color.g, s.l.color.b).multiplyScalar(Math.min(40, s.l.intensity) * k); } }
