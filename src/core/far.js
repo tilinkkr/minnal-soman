@@ -5,8 +5,8 @@ import * as THREE from 'three';
 
 const HOME = 'https://minnal-soman.tilinbijoykkr1.workers.dev/', WAIT = 6000, MOST = 3, DIRS = /^(textures|people|hdri|pack|voices|faces|lite|peaks|sfx|nadan|flex|relief|basis)\//;
 // A background thread does not know where it came from: studio.js sends it all of this.
-const env = import.meta.env ?? {};
-export const far = { here: env.PROD && globalThis.document ? new URL(env.BASE_URL, location.href).href : '', home: env.VITE_FILES || (/\.vercel\.app$/.test(globalThis.location?.hostname) ? HOME : ''), lost: globalThis.noFar ? MOST : 0, got: 0 };
+// Every setting is named by itself: the whole of import.meta.env would differ on Vercel, and with it the name of the built file.
+export const far = { here: import.meta.env?.PROD && globalThis.document ? new URL(import.meta.env?.BASE_URL, location.href).href : '', home: import.meta.env?.VITE_FILES || (/\.vercel\.app$/.test(globalThis.location?.hostname) ? HOME : ''), lost: globalThis.noFar ? MOST : 0, got: 0 };
 globalThis.gameOn = true;
 
 // A browser starts no background thread from another address, but a thread may import from there.
