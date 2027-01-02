@@ -18,7 +18,7 @@ Six panchayats on a 600 by 472 m map: Nellikkavu (the village and town of the st
 
 ## Play grounds
 
-`GROUNDS` in `naadu.js` keeps four level pieces of ground free of trees, each beside the ring road and shown on both maps with a green star at its `gate`.
+`GROUNDS` in `naadu.js` keeps eight level pieces of ground free of trees, each beside the ring road and shown on both maps with a green star at its `gate`.
 
 | id | Panchayat | Middle (x, z) | Half size | Height | Gate |
 | --- | --- | --- | --- | --- | --- |
@@ -26,6 +26,10 @@ Six panchayats on a 600 by 472 m map: Nellikkavu (the village and town of the st
 | `cricket` | Deepakkavu | -142, 114 | circle of 34 | 8 | -142, 150 (south) |
 | `auditorium` | Vanchikkara | -150, -101 | 13 by 17.5 | 5.5 | -150, -121 (north) |
 | `garage` | Karimbanakkunnu side, just east of the town | 116, -104 | 18 by 14 | 3.6 | 116, -122 (north) |
+| `badminton` | Chembakathara, by the south road | -22, 104 | 8 by 11 | 3.6 | -10.6, 104 (east) |
+| `kabaddi` | Karimbanakkunnu | 116, -153 | 11 by 10 | 5.4 | 116, -140.6 (south) |
+| `parambu` (balloon stall) | Chembakathara | 100, 193 | 9 by 7 | 6.8 | 100, 183.4 (north) |
+| `kadavu` (fishing) | Vanchikkara, north bank | -178, -84.6 | 7 by 6 | 2.2 | -187.4, -84.6 (west) |
 
 To build one, add its things to `PLAN` in `gramam.js` and any new sort of thing to `KIND`: `solids(p, o)` returns what a body bumps into, `draw(B, o, { p, g, own, land })` adds to the batch `B` or puts its own meshes in the group `g`. Anything in `own` is disposed when the player goes far away.
 

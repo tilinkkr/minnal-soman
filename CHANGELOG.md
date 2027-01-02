@@ -10,6 +10,7 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 - Soman and Raghavan have the looks drawn for them on the concept sheets: Soman the tailor, in costume green and gold with a sun crest; Raghavan the smith, and Kanal Raghavan in ash grey once the lightning has him. The tea man is Vasu Chettan. Names and voices in the story are unchanged. The old looks are gone
 - Amma, Meera, Shaji, Unni, Vasu and the contractor with his men have faces made in Blender; the townspeople, Karate Biji and Josemon appear as themselves in the missions
 - Karate Biji and Josemon also stand in the town and can be talked to, and the older missions use the fuller characters
+- Four more places to play: badminton against Suresh, kabaddi in teams, fishing from a jetty at Vanchikkara, and a balloon shooting stall on a festival ground. All are on the map, in the കളിസ്ഥലം list, and pay Minnal Points
 - A poster of everybody in the story behind the loading bar, one for wide and one for tall screens, about 60 KB each (`tools/poster.js`)
 - Much less work per frame: lighter shapes for everything far away, in shadow or in a puddle; people and things behind the camera are left out; materials no longer change their shader again and again
 - The weakest phones get two more, lighter steps before the game stutters; shadows, fog and light always stay

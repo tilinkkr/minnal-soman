@@ -1,4 +1,5 @@
-// കളിസ്ഥലം: places to play without missions. Football in a kandam, cricket on a village ground, board games in an auditorium.
+// കളിസ്ഥലം: places to play without missions. Football in a kandam, cricket, board games in an auditorium, badminton, kabaddi,
+// fishing from a jetty and a balloon stall.
 // Nothing of a game is loaded until the player is on the way to it. Each game is a module with one class:
 //   new Game(G, play, at)   at: the middle of its plot in the world, {x, y, z}
 //   async build(tick)       makes its meshes in this.root (once)
@@ -6,11 +7,16 @@
 //   update(dt), camera(dt)  every frame; control(dt) when it moves the hero itself
 //   floor(x, z), keep(p)    the height to stand on; keeps a body inside
 import * as THREE from 'three'; import './play.css'; import { stage } from '../story/chapter1.js'; import { HUD } from './hud.js'; import { rest } from './anim.js'; import { carry } from '../actors/villagers.js';
-// plot: its name in the open country's list of grounds (TOWNS in world/naadu.js), which says where it stands.
+// plot: its name in the open country's list of grounds (GROUNDS in world/naadu.js), which says where it stands.
+// walls: what stands in the way of somebody walking past, [x0, x1, z0, z1, height] from the middle of the plot.
 export const SPOTS = [
   { id: 'football', plot: 'kandam', icon: 'football', name: 'കണ്ടം ഫുട്ബോൾ', en: 'Kandam football', note: 'കൊയ്ത്തു കഴിഞ്ഞ പാടത്ത് മൂന്നു മിനിറ്റ് കളി', load: () => import('./football.js') },
   { id: 'cricket', plot: 'cricket', icon: 'cricket', name: 'ക്രിക്കറ്റ്', en: 'Village cricket', note: 'രണ്ട് ഓവർ വീതം. അടിക്കൂ, എറിയൂ', load: () => import('./cricket.js') },
-  { id: 'hall', plot: 'auditorium', icon: 'chess', name: 'ഓഡിറ്റോറിയം', en: 'Chess, carrom, goats and tigers', note: 'ചെസ്സ്, കാരംസ്, ആടും പുലിയും', load: () => import('./hall.js') },
+  { id: 'hall', plot: 'auditorium', icon: 'chess', name: 'ഓഡിറ്റോറിയം', en: 'Chess, carrom, goats and tigers', note: 'ചെസ്സ്, കാരംസ്, ആടും പുലിയും', walls: [[-8.7, 8.7, -12.2, 14.2, 5]], load: () => import('./hall.js') },
+  { id: 'badminton', plot: 'badminton', icon: 'shuttle', name: 'ബാഡ്മിന്റൺ', en: 'Badminton', note: 'ഏഴു പോയിന്റ്, സുരേഷിനെതിരെ', walls: [[-3.2, 3.2, -.08, .08, 1.5], [3.95, 4.65, -.3, .3, 1.9]], load: () => import('./badminton.js') },
+  { id: 'kabaddi', plot: 'kabaddi', icon: 'karate', name: 'കബഡി', en: 'Kabaddi', note: 'ശ്വാസം പിടിച്ച് തൊട്ടിട്ട് ഓടിവാ', walls: [[6, 6.8, -.7, .7, 1], [-6.6, -6.1, -3.7, 3.7, .5]], load: () => import('./kabaddi.js') },
+  { id: 'fishing', plot: 'kadavu', icon: 'hook', name: 'ചൂണ്ടയിടൽ', en: 'Fishing', note: 'പുഴക്കടവിൽ ആറ് ഇര, വലിയ മീൻ', load: () => import('./fishing.js') },
+  { id: 'balloon', plot: 'parambu', icon: 'balloon', name: 'ബലൂൺ വെടി', en: 'Balloon shooting', note: 'ഉത്സവപ്പറമ്പിൽ പതിനഞ്ച് ഉണ്ട', walls: [[-2.6, 2.6, -.8, 2.7, 3], [-6.75, -4.45, 2.1, 3.1, 2], [4.9, 6.5, 2.3, 3.3, 3]], load: () => import('./balloon.js') },
 ];
 const E_ = 'KeyE';
 export class Play {
@@ -26,16 +32,16 @@ export class Play {
   go(id) { const G = this.G; if (G.garage?.busy) return; if (!this.on) { const n = G.fsm.name, h = G.hero; this.back = ['town', 'nadu'].includes(n) && !G.tasks.a ? { n, x: h.pos.x, z: h.pos.z, yaw: h.yaw } : null; } this.hud.menu(false); G.fsm.go(id); }
   exit() { if (this.cur?.back?.()) return; this.G.fsm.go(this.back?.n || 'title'); }
   resume(n) { const b = this.back; this.back = null; if (!b || b.n !== n) return; const G = this.G, h = G.hero, yaw = b.yaw; G.land.ready?.(b.x, b.z); h.place(b.x, G.floor(b.x, b.z), b.z, yaw); G.in.yaw = yaw; G.eye.reset(); G.after = null; G.ui.card(null); }
-  enter(s) { this.wrap(); const G = this.G, token = this.token = {}; G.after = null; G.dir.stop(); stage(G, G.home); G.who = 'soman'; G.powers = false; G.indoor = false; G.R.setMood('day'); G.ctl = false; G.R.fade = 0; this.on = true; this.cur = null; this.s = s; document.body.classList.add('play'); document.body.dataset.play = s.id; this.hud.loading(s); G.onRoad = true;
+  enter(s) { this.wrap(); const G = this.G, token = this.token = {}; G.after = null; G.dir.stop(); stage(G, G.home); G.who = 'soman'; G.powers = false; G.indoor = false; G.R.setMood('day'); G.R.setSoft(.4); /* white shirts against the low sun */ G.ctl = false; G.R.fade = 0; this.on = true; this.cur = null; this.s = s; document.body.classList.add('play'); document.body.dataset.play = s.id; this.hud.loading(s); G.onRoad = true;
     const at = this.at(s); G.rects = [[at.x - 90, at.x + 90, at.z - 90, at.z + 90]]; G.hero.place(at.x, at.y, at.z, 0);
     this.make(s).then(async g => { await g.people?.(); return g; }).then(g => { if (this.token !== token) return; this.hud.loading(null); for (const o of Object.values(this.made)) this.show(o, o === g, o === g); G.home.carry = null; this.cur = g; g.enter(); G.ctl = true; G.eye.reset(); G.R.fade = 0; G.fadeTo = [1, .6]; }).catch(e => { console.error(e); if (this.token === token) { this.hud.loading(null); this.exit(); } }); }
   // A ground is seen from the open country too, but its ball, bats and marks only while somebody plays.
   show(o, v, playing) { o.root.visible = v; for (const m of o.props || []) m.visible = playing; }
   make(s) { return this.made[s.id] ? Promise.resolve(this.made[s.id]) : this.making[s.id] ??= this.build(s).finally(() => { delete this.making[s.id]; }); }
-  async build(s) { const G = this.G, tick = () => new Promise(r => setTimeout(r)), a = this.at(s), m = await s.load(), g = new m.Game(G, this, a); g.root = new THREE.Group(); g.root.position.set(a.x, a.y, a.z); g.root.visible = false; await g.build(tick); G.R.scene.add(g.root); if (G.R.qi === 2) G.R.gloss(false); g.root.visible = true; try { const wait = G.R.renderer.compileAsync(G.R.scene, G.R.camera); g.root.visible = false; await wait; } catch { } this.show(g, !this.on, false); if (s.id === 'hall') G.solids.add([{ x0: a.x - 8.7, x1: a.x + 8.7, z0: a.z - 12.2, z1: a.z + 14.2, h: a.y + 5 }]); return this.made[s.id] = g; }
+  async build(s) { const G = this.G, tick = () => new Promise(r => setTimeout(r)), a = this.at(s), m = await s.load(), g = new m.Game(G, this, a); g.root = new THREE.Group(); g.root.position.set(a.x, a.y, a.z); g.root.visible = false; await g.build(tick); G.R.scene.add(g.root); if (G.R.qi === 2) G.R.gloss(false); g.root.visible = true; try { const wait = G.R.renderer.compileAsync(G.R.scene, G.R.camera); g.root.visible = false; await wait; } catch { } this.show(g, !this.on, false); if (s.walls) G.solids.add(s.walls.map(([x0, x1, z0, z1, h]) => ({ x0: a.x + x0, x1: a.x + x1, z0: a.z + z0, z1: a.z + z1, h: a.y + h }))); return this.made[s.id] = g; }
   // In the open country a ground is made while he is still on his way to it.
   ahead() { if (this.soon || Object.keys(this.making).length) return; const h = this.G.hero.pos; for (const s of SPOTS) if (!this.made[s.id]) { const a = this.at(s); if (Math.hypot(a.x - h.x, a.z - h.z) < 75) { this.soon = true; this.make(s).catch(e => console.warn(e)).finally(() => { this.soon = false; }); return; } } }
-  leave() { const G = this.G; this.token = null; this.cur?.leave(); for (const c of G.cast) { rest(c); if (c.heldAt) carry(c, true); } this.cur = null; this.on = false; G.onRoad = false; document.body.classList.remove('play'); delete document.body.dataset.play; this.hud.clear(); for (const o of Object.values(this.made)) this.show(o, true, false); G.goal = null; }
+  leave() { const G = this.G; this.token = null; this.cur?.leave(); for (const c of G.cast) { rest(c); if (c.heldAt) carry(c, true); } this.cur = null; this.on = false; G.onRoad = false; G.R.setSoft(G.soft ?? 1); document.body.classList.remove('play'); delete document.body.dataset.play; this.hud.clear(); for (const o of Object.values(this.made)) this.show(o, true, false); G.goal = null; }
   // ---- called by the game loop
   update(dt) { const G = this.G; this.dt = dt; if (this.on) { if (this.cur && dt > 0) { this.keys(); this.cur.update(dt); } return; } this.doors(); }
   keys() { const I = this.G.in; if (I.pressed('KeyX')) this.exit(); }
@@ -49,6 +55,6 @@ export class Play {
   // ---- the way in from free play: the gate of the plot in the open country
   doors() { const G = this.G, free = G.open && !G.garage?.busy && G.ctl === true && !G.tasks.a && ['town', 'nadu'].includes(G.fsm.name); if (free) this.ahead(); if (!free || G.wheels.on || G.ui.pr || G.fight.on) return; const h = G.hero.pos; for (const s of SPOTS) { const d = this.at(s).gate, q = Math.hypot(d[0] - h.x, d[1] - h.z); if (q < 3.5) { G.ui.prompt('E', s.name); if (G.in.pressed(E_)) { G.in.hit.delete(E_); this.go(s.id); } return; } } }
   // ---- what a finished game is worth. The one place where games pay. game/points.js (the garage's Minnal Points) decides the amount when it is
-  // there; without it the same full pay goes straight to the save. id: football, cricket, chess, carrom or tigers. result: 'win', 'draw', 'loss'.
-  award(id, result) { const G = this.G, pay = { football: 60, cricket: 60, chess: 60, carrom: 40, tigers: 40 }[id], k = { win: 1, draw: .5, loss: .25 }[result], name = { football: 'കണ്ടം ഫുട്ബോൾ', cricket: 'ക്രിക്കറ്റ്', chess: 'ചെസ്സ്', carrom: 'കാരംസ്', tigers: 'ആടും പുലിയും' }[id]; if (G.points?.award) return G.points.award({ id, pay, name, k }) ?? 0; const n = Math.round(pay * k / 5) * 5; G.save.finish('play_' + id); G.save.earn(n); return n; }
+  // there; without it the same full pay goes straight to the save. id: one of the keys of `pay`. result: 'win', 'draw', 'loss'.
+  award(id, result) { const G = this.G, pay = { football: 60, cricket: 60, chess: 60, carrom: 40, tigers: 40, badminton: 60, kabaddi: 60, fishing: 40, balloon: 40 }[id], k = { win: 1, draw: .5, loss: .25 }[result], name = { football: 'കണ്ടം ഫുട്ബോൾ', cricket: 'ക്രിക്കറ്റ്', chess: 'ചെസ്സ്', carrom: 'കാരംസ്', tigers: 'ആടും പുലിയും', badminton: 'ബാഡ്മിന്റൺ', kabaddi: 'കബഡി', fishing: 'ചൂണ്ടയിടൽ', balloon: 'ബലൂൺ വെടി' }[id]; if (G.points?.award) return G.points.award({ id, pay, name, k }) ?? 0; const n = Math.round(pay * k / 5) * 5; G.save.finish('play_' + id); G.save.earn(n); return n; }
 }
