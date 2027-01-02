@@ -1,14 +1,22 @@
-// The heavy files come from Cloudflare, the page and the code from Vercel. Every file also lies on Vercel:
+// Only the page itself comes from Vercel, everything else from Cloudflare (the code: see boot in vite.config.js). Every file also lies on Vercel:
 // what Cloudflare does not give in time is taken from there, and after three errors, or one long silence, nothing more is asked of Cloudflare.
 // `npm run files` uploads them. Import this before anything that loads.
 import * as THREE from 'three';
 
-const HOME = 'https://minnal-soman.tilinbijoykkr1.workers.dev/', WAIT = 6000, MOST = 3, DIRS = /^(textures|people|hdri|pack|voices|faces|lite|peaks|sfx|nadan|flex|relief)\//;
-// The background threads lie in assets/, one folder down.
-const env = import.meta.env ?? {}, here = env.PROD && globalThis.location ? new URL(env.BASE_URL, globalThis.document ? location.href : new URL('..', location.href)).href : '';
-export const far = { home: env.VITE_FILES || (/\.vercel\.app$/.test(globalThis.location?.hostname) ? HOME : ''), lost: 0, got: 0 };
+const HOME = 'https://minnal-soman.tilinbijoykkr1.workers.dev/', WAIT = 6000, MOST = 3, DIRS = /^(textures|people|hdri|pack|voices|faces|lite|peaks|sfx|nadan|flex|relief|basis)\//;
+// A background thread does not know where it came from: studio.js sends it all of this.
+const env = import.meta.env ?? {};
+export const far = { here: env.PROD && globalThis.document ? new URL(env.BASE_URL, location.href).href : '', home: env.VITE_FILES || (/\.vercel\.app$/.test(globalThis.location?.hostname) ? HOME : ''), lost: globalThis.noFar ? MOST : 0, got: 0 };
+globalThis.gameOn = true;
 
-const there = u => { if (!far.home || !here || far.lost >= MOST || typeof u !== 'string') return ''; const a = new URL(u, here).href, p = a.startsWith(here) ? a.slice(here.length) : ''; return DIRS.test(p) ? far.home + p : ''; };
+// A browser starts no background thread from another address, but a thread may import from there.
+if (globalThis.document && globalThis.Worker) {
+  const Own = globalThis.Worker; globalThis.Worker = class extends Own {
+    constructor(u, o) { const a = new URL(u, location.href); if (a.origin === location.origin || a.protocol === 'blob:') super(u, o); else { const b = URL.createObjectURL(new Blob([`import ${JSON.stringify(a.href)};`], { type: 'text/javascript' })); super(b, o); setTimeout(() => URL.revokeObjectURL(b), 60000); } }
+  };
+}
+
+const there = u => { if (!far.home || !far.here || far.lost >= MOST || typeof u !== 'string') return ''; const a = new URL(u, far.here).href, p = a.startsWith(far.here) ? a.slice(far.here.length) : ''; return DIRS.test(p) ? far.home + p : ''; };
 
 // A file that is missing in both places (a voice not recorded yet) says nothing about Cloudflare, so only silence and server errors count.
 export async function grab(u, o) {

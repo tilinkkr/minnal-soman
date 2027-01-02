@@ -88,9 +88,9 @@ Vercel's score (Real Experience Score) is made of first paint, largest paint, la
 
 ## Where the files come from
 
-The page and the code come from Vercel, the folders named in `DIRS` of `src/core/far.js` from Cloudflare, where such files cost nothing. All of them also lie on Vercel. What Cloudflare does not have is taken from there; after three errors, or 6 seconds without any answer, the rest of the visit uses Vercel only.
+Vercel sends one small page. Its first lines (`boot` in `vite.config.js`) ask Cloudflare for the code; the folders named in `DIRS` of `src/core/far.js` come from there too. Such files cost nothing there. All of them also lie on Vercel, and the Cloudflare address is a complete copy of the game that runs by itself. What Cloudflare does not have is taken from there; after three errors, or 6 seconds without any answer, the rest of the visit uses Vercel only.
 
-- When a file in those folders changes: `npm run files`, then publish to Vercel. Browsers keep a file for a day, so give a changed file a new name if it must be seen at once.
+- Before every publishing to Vercel: `npm run files`. The page asks for the code by its exact name; if Cloudflare does not have it, the whole visit falls back to Vercel, silently. Browsers keep a file for a day, so give a changed file a new name if it must be seen at once.
 - New code that loads such a file uses `grab()` in place of `fetch()`, and `show()` for a picture element. What three.js loads needs nothing.
 - To try it here: `VITE_FILES=<address>/ npx vite build`, then `npx vite preview`. The dev server always uses the files on this computer.
 
