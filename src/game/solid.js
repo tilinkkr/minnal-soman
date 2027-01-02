@@ -26,3 +26,6 @@ const none = [], L = { x: 0, z: 0 }, T = { x: 0, z: 0 };
 // Rounded-corner box against a disc: outside, slide round the corner; inside, leave through the nearest face.
 function box(p, x0, x1, z0, z1, r) { const cx = p.x < x0 ? x0 : p.x > x1 ? x1 : p.x, cz = p.z < z0 ? z0 : p.z > z1 ? z1 : p.z, dx = p.x - cx, dz = p.z - cz, q = dx * dx + dz * dz; if (q > 0) { if (q >= r * r - 1e-9) return false; const d = Math.sqrt(q); p.x = cx + dx / d * r; p.z = cz + dz / d * r; return true; }
   const a = p.x - x0, b = x1 - p.x, c = p.z - z0, d = z1 - p.z, m = Math.min(a, b, c, d); if (m === a) p.x = x0 - r; else if (m === b) p.x = x1 + r; else if (m === c) p.z = z0 - r; else p.z = z1 + r; return true; }
+
+// How deep two turned boxes {x, z, yaw, hw, hl} are in each other, seen from above; 0 when they are apart. Separating axes: the sides of both.
+export function overlap(a, b) { let m = 1e9; const dx = b.x - a.x, dz = b.z - a.z, as = Math.sin(a.yaw), ac = Math.cos(a.yaw), bs = Math.sin(b.yaw), bc = Math.cos(b.yaw); for (let i = 0; i < 4; i++) { const s = i < 2 ? as : bs, c = i < 2 ? ac : bc, nx = i % 2 ? c : s, nz = i % 2 ? -s : c, r = a.hl * Math.abs(as * nx + ac * nz) + a.hw * Math.abs(ac * nx - as * nz) + b.hl * Math.abs(bs * nx + bc * nz) + b.hw * Math.abs(bc * nx - bs * nz), d = r - Math.abs(dx * nx + dz * nz); if (d <= 0) return 0; if (d < m) m = d; } return m; }
