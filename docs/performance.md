@@ -78,9 +78,10 @@ Vercel's score (Real Experience Score) is made of first paint, largest paint, la
 | Tapping all through the loading, then playing | Before | Now |
 |---|---|---|
 | Longest job, laptop | 5.5 s | 0.3 s |
-| Slowest answer, laptop | up to 5 s | 0.1 s |
-| Slowest answer, phone slowed down twice | 13 s | 0.9 s |
+| Slowest answer, laptop | 0.3 s (up to 5 s while loading) | 0.1 to 0.3 s |
+| Slowest answer, phone | 13 s (slowed down twice) | 0.3 to 3.6 s, differs from run to run |
 
+- The seconds that are left on a phone are the graphics chip preparing materials behind the loading screen; the page itself has answered by then. This is the next thing to improve.
 - `Render.patient()`: a thing whose shader is not ready is left out of the frame instead of holding everything up. Behind the loading screen that goes for everything, later only for things in the world and their shadows.
 - `pacer()` and `breath()` in `util.js`: long building steps pause every 24 ms. Use them for anything new that takes longer than that.
 - Vehicles are worked out on the background thread (`YARD` in `vehicles.js`), people as before.
