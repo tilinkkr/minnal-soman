@@ -111,6 +111,7 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 - Ponds, flooded fields and the whole river mirror palms, houses and hills, and the river flows along its full length, round the piers of both bridges
 - Trees, roofs and people cut the sunlight in the air into beams
 - Spray at the waterfall, smoke over kitchens and tea shops, fireflies at night; windows and the lights on the festoons glow after dark
+- The climbing hills show in the river's reflection again
 
 ## 0.2.1 (2027-01-01)
 
