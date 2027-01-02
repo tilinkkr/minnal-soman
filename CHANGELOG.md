@@ -4,6 +4,9 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 
 ## Unreleased
 
+- Three long missions with their own story, 17 parts together: the flood at Vellippadam, the yakshi of the palm, and the box his father hid in 1958. The game remembers every finished part, and a lost part starts again by itself (`src/story/epics.js`)
+- New things to do in them: steer a boat, follow somebody unseen, pass guards with torches, dodge falling stones, turn rusted wheels, feel for iron under the ground (`src/game/feats.js`)
+- The pause menu can leave a mission
 - Four village missions in chapter one in place of the kettle and the plates: the goat and the love letter, climbing the palm for tender leaves, tug of war, and the snake boat race (`src/story/early.js`)
 - The thirteen missions follow the story: the contractor's plan for the land runs through all of them, and in the story's town the five main ones open after the last scene. The errand of carrying tea across the town is gone.
 - A poster of everybody in the story behind the loading bar, one for wide and one for tall screens, about 60 KB each (`tools/poster.js`)

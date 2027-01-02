@@ -39,6 +39,12 @@ Chapter one has four village missions of its own in `src/story/early.js` (`home`
 
 What ties the open country's missions to the story: the contractor is the third person the lightning touched, and he wants the land cheap. Each side mission has one line about that. In the scene `town` the main missions wait until `scar` has been seen, because they tell how the story ends; in free roam (`nadu`) they are always there.
 
+### Long missions
+
+`src/story/epics.js` holds three long ones: `flood` (6 parts), `yakshi` (6) and `chest` (5, opens in the story after `scar`). Each part is a small mission with its own scene, place and cast. `G.save.mark(id, part)` is written after each part and pays a little; `G.save.part(id)` says where to go on. Who loses a part starts that part again after two seconds, without the talk: `M.cut(fn, end)` then runs only `end()`, so `end()` must put everybody in place. What is special to do in them (boat, water, following, guards, falling stones, wheels, digging, lamps) is in `src/game/feats.js`. Play one part by machine: `(await import('/tools/missionbot.js')).mission('flood', { part: 1 })`.
+
+### Short missions
+
 The missions are in `src/story/missions.js`, one entry each: name, place, points, the villagers it needs (`cast`) and `run(M, G)`, which is read from top to bottom like a script. `src/game/mission.js` is the engine behind `M`.
 
 | | Missions |

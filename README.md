@@ -48,7 +48,7 @@ Add `?scene=` and a name to the address to start there.
 | `follow`, `strike`, `after` | Soman follows Raghavan to the ice factory. Lightning takes both | Lightning on his fingers |
 | `town` | Free play: five side missions, ten vehicles to drive, traffic, suits | Someone calls from the ice factory |
 | `football`, `cricket`, `hall` | Play without missions: football in a harvested paddy field, two-over cricket, and an auditorium with chess, carrom and goats and tigers | The score, then once more or out |
-| `nadu` | Open country: six panchayats, fourteen missions, free roaming | Opened from the title, without the story |
+| `nadu` | Open country: six panchayats, seventeen missions, three of them long ones in five or six parts, free roaming | Opened from the title, without the story |
 | `garage` | Free play, starting at the garage: rent, buy, test drive | |
 | `ember`, `forge` | You become Raghavan, who is told a lie. Three side missions | He goes looking for Soman |
 | `bridge` | They meet, and the lightning dies when they touch | Tomorrow night, alone |

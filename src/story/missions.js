@@ -19,6 +19,8 @@ const burn = (G, p, dt, k = 1) => { if (Math.random() < dt * 60 * k) G.fx.s.put(
 const pair = (M, p, d = 1.9, r = 2.6) => { const c = M.free(p[0], p[1], r), a = M.sun() + PI / 2, s = Math.sin(a) * d / 2, k = Math.cos(a) * d / 2; return [[c[0] - s, c[1] - k], [c[0] + s, c[1] + k], c]; };
 const transformer = (G, id) => { const q = TRAFO(id), p = place(id), [x, z] = P(id, q.u, q.v), y = p.h, back = p.ax === 'x' ? [0, -2.1] : [-2.1, 0]; return { id, name: p.name, at: [x, z], stand: [x + back[0], z + back[1]], top: v(x, y + 3.6, z) }; };
 
+export { over, third, both, glow, sheet, burn, pair, std };
+
 export const MISSIONS = [
   // ============ MAIN ============
   { id: 'blackout', main: 1, name: 'ഇരുട്ടിലായ നാട്', en: 'Blackout: bring the light back to six panchayats', at: [6.3, -110], pay: 150, cast: ['gopalan', 'sathi'], async run(M, G) {
