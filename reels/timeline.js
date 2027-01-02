@@ -273,5 +273,122 @@ export const REELS = {
     { say: 'r18_c', by: 'amma', shots: [talk('home', 1.05, .75, { hands: [.75, 2.0, .1, .6, .05], a0: -.2, a1: -.08, smile: 0 })] },
     { say: 'r18_cta', by: 'amma', cta: 1, tail: .6, shots: [talk('home', 1.45, 1.25, { hands: [.8, 1.5, .1, .6, .25], a0: .15, a1: .05, ly: -.03, smile: .6 })] } ] },
 };
+// ---- Fifth batch: live play. hud: 1 lays the game's own touch controls over the shot. prep = put the running game where the shot begins ----
+const K_ = () => G.churam, off = (a, b, l, f = 48, r = 0) => (k, G) => { const e = ez(k), at = q => { const p = K_().at(...q); return [p.x, p.y, p.z]; }; return { p: at(a.map((v, i) => L(v, b[i], e))), l: at(l), f, r, fill: .5 }; };
+const TAP = (G, t) => { G._tp = (G._tp || 0) + 1; if (G._tp % 5 === 0) G.in.hit.add('KeyE'); }, DRAG = G => { const w = document.querySelector('#warn').classList.contains('on'); w ? G.in.keys.delete('KeyE') : G.in.keys.add('KeyE'); };
+const CLEAR = G => { G.R.setMood('ghat', 0); G.R.aim(G.churam.sun0); }; // filmed on a clear evening: the mist of the real scene hides the bus in a small picture
+// Play grounds: a camera in the ground's own metres, the game's own camera when left out.
+const FACES = G => { G.R.aim([.45, .5, .8]); }; // the sun behind the camera, for a look back at his face
+const NIGHT = b => G => { b?.(G); Object.assign(G.R.mood, { exp: 2.0, env: .26, skyI: .05, sunI: 1.3 }); G.R.applyMood(); }; // night as a phone camera would show it
+const face = (who, ...a) => { const f = close(who, ...a); return (k, G) => { const c = G[who]; c.root.visible = true; c.show(true); return f(k, G); }; };
+const HALL = G => { FACES(G); Object.assign(G.R.mood, { exp: G.R.mood.exp * .82, sunI: G.R.mood.sunI * .35, shaft: 0 }); G.R.applyMood(); };
+const STORM = G => { G.R.setMood('monsoon', 0); };
+const spot = (id, p0, p1, l0, l1 = l0, f = 50, r = 0) => (k, G) => { const o = G.play.at(G.play.spot(id)), e = ez(k), q = (a, b) => [o.x + L(a[0], b[0], e), o.y + L(a[1], b[1], e), o.z + L(a[2], b[2], e)]; return { p: q(p0, p1), l: q(l0, l1), f, r, fill: .6 }; };
+const enter = async (G, H, id) => { await H.go(id); await H.until(() => G.play.cur && G.ctl === true); G.R.fade = 1; G.fadeTo = null; return G.play.cur; };
+// Last ball of the match, six to win.
+let CR = { hitAt: .15 }; const LASTBALL = async (G, H) => { CR = (await import('../src/play/cricket-sim.js')).C || CR; const g = await enter(G, H, 'cricket'); g.start('bowl'); G.play.hud.end(null); const s = g.sim; Object.assign(s.inn[0], { runs: 17, wickets: 1, balls: 12 }); s.next(); Object.assign(s.now, { runs: 12, wickets: 1, balls: 11, log: ['1', '4', '0', '1', '0', '2', '1', '0', '2', '0', '1'] }); s.ready(.4, true); s.take(); s.P.forEach((p, i) => g.C[i].place(g.at.x + p.x, g.at.y, g.at.z + p.z, p.yaw)); g.cut = true; await H.run(.35); };
+const BAT = G => { const s = G.play.cur?.sim, I = G.in; if (s?.phase === 'runup' && s.plan) Object.assign(s.plan, { x: -.05, z: -3.2, turn: 0 }); if (!s || s.phase !== 'ball' || s.swing) return; I.keys.add('KeyW'); if (s.t >= s.deliver.tc - CR.hitAt - .012) I.hit.add('KeyF'); };
+// Ten seconds left, two all, the ball at his feet.
+export const _ = () => ({ LASTKICK, KICK, LASTBALL, BAT });
+const LASTKICK = async (G, H) => { const g = await enter(G, H, 'football'); g.start(); const s = g.sim; s.left = 9.9; s.score = [2, 2]; s.phase = 'play'; s.t = 0; const P = s.P, set = (i, x, z, yaw) => Object.assign(P[i], { x, z, vx: 0, vz: 0, yaw }); set(0, 1.2, -4.6, 0); set(1, -5, 8, 0); set(2, 6, 6, 0); set(4, 4.2, 2, Math.PI); set(5, -4.5, 6, Math.PI); set(6, 4.5, 13, Math.PI); s.give(P[0]); G._kick = 0; Object.assign(s.ball, { x: 1.2, z: -4.1 }); s.take(); g.fresh = true; G.play.hud.msg(null); await H.run(.2); G.play.hud.msg(null); };
+const SOLO = async (G, H) => { await LASTKICK(G, H); const s = G.play.cur.sim; [4, 5, 6].forEach((i, n) => Object.assign(s.P[i], { x: -6 + n * 6, z: 17 })); G.play.cur.fresh = true; };
+const KICK = G => { const s = G.play.cur?.sim, I = G.in; if (!s) return; for (const k of ['KeyW', 'KeyA', 'KeyS', 'KeyD']) I.keys.delete(k); const p = s.P[0]; if (s.owner !== 0) { I.keys.delete('KeyE'); return; } G._ow = s.owner; I.keys.add('KeyW'); if (s.charge < 0) for (const q of s.P) if (q.team && !q.keeper && Math.hypot(q.x - p.x, q.z - p.z) < 2.2) q.stun = Math.max(q.stun, .25); if (p.z > 10 && s.charge < 0 && !G._kick) { G._kick = 1; I.hit.add('KeyE'); I.keys.add('KeyE'); } else if (s.charge > .58) I.keys.delete('KeyE'); };
+// Goats and tigers: a real game between two players who think, replayed to the move before a goat is taken.
+let tg = null; const TIGER = back => async (G, H) => { const g = await enter(G, H, 'hall'), t = g.T.find(q => q.id === 'tigers'); if (!tg) { const T = await import('../src/play/tigers.js'); for (let k = 0; k < 30 && !tg; k++) { const q = new T.Tigers(), M = []; let n = 0; while (!q.state() && n++ < 60) { const m = T.think(q, q.turn === 1 ? 0 : 1); q.play(m); M.push(m); if (m.x >= 0 && M.length > 12) { tg = M; break; } if (m.x >= 0) break; } } if (!tg) throw new Error('no tiger jump'); } g.take(t); G.play.hud.end(null); t.me = 1; t.lay(); t.level = 1; let i = 0; t.think = () => { t.busy = true; t.after(.45, () => i < tg.length && t.move(tg[i++])); }; t.start(1); while (i < tg.length - back) { if (!t.busy) t.move(tg[i++]); t.fly.forEach(f => f.t = 1); t.timers.forEach(q => q.t = 0); t.update(.5); } G._tg = { t, next: () => { if (!t.busy && t.c.turn === 1 && i < tg.length) t.move(tg[i++]); } }; await H.until(() => !t.busy || t.c.turn === 2, null, 200); G.play.hud.msg(null); G.play.hud.help(null); };
+const GOAT = G => { G._gt = (G._gt || 0) + 1; if (G._gt > 12) G._tg.next(); };
+const board = (d0, d1, a0, a1, h0, h1, f = 42) => (k, G) => { const t = G._tg.t, o = G.play.cur.root.position, e = ez(k), a = L(a0, a1, e), d = L(d0, d1, e), c = [o.x + t.x, o.y + t.top, o.z + t.z]; return { p: [c[0] + Math.sin(a) * d, c[1] + L(h0, h1, e), c[2] + Math.cos(a) * d], l: [c[0], c[1] + .03, c[2]], f, fill: .7 }; };
+// The open country, seen from the air or from the saddle.
+const LAND = (x, z, mood = 'golden') => async (G, H) => { await H.go('nadu'); G.after = null; G.ui.card(null); G.R.setMood(mood, 0); G.land.ready(x, z); G.hero.place(x, G.floor(x, z), z, 0); await H.run(2.5); G.ui.card(null); G.ui.prompt(null); G.R.fade = 1; G.fadeTo = null; };
+const RIDE = (kind, x, z, yaw, vel, o = {}) => async (G, H) => { if (!o.stay) await LAND(x, z, o.mood)(G, H); for (const q of G.traffic.list) if (Math.hypot(q.g.position.x - x, q.g.position.z - z) < 130) q.s += 260; if (G.life) G.life.quiet = 1e9; const w = G.wheels.list.find(q => q.kind === kind); G.wheels.list.forEach((q, i) => { if (q !== w && Math.hypot(q.g.position.x - x, q.g.position.z - z) < 140) G.wheels.park(q, 420 + i * 6, 420, 0); }); G.wheels.park(w, x, z, yaw); G.wheels.enter(w); w.v = vel; w.yaw = yaw; G.in.yaw = yaw; G.eye.reset(); G.save.d.seen ??= {}; await H.run(o.warm ?? .5, W1); w.v = Math.max(w.v, vel); };
+// A mission played up to its n-th scene; skip = the player has skipped that scene.
+const meet = (who, n) => { let seen = 0, last = 0; return (G, c) => { if (c < last) seen = last = 0; if (c !== last && G.mission.C[who]?.on) { last = c; seen++; } return seen === n; }; };
+const MISSION = (id, n, skip, then) => async (G, H) => { const B = await import('/tools/missionbot.js'), STOP_ = new Error('here'); await H.go('nadu'); await H.run(.3); for (const k of ['con', 'vasu', 'ga', 'gb']) G[k].on = false; const sim = window.__sim; if (n.fight) window.__sim = (...a) => { if (G.fight.on && G.fight.foes.some(f => f.c === G[n.fight])) throw STOP_; return sim(...a); }; try { await B.mission(id, { max: 2000, wall: 1e9, shot: (i, c) => { if (n.fight) return; if (typeof n === 'number' ? c === n : n(G, c)) throw STOP_; } }); } catch (e) { if (e !== STOP_) throw e; } finally { window.__sim = sim; } G.R.fade = 1; G.fadeTo = null; if (skip) { for (let i = 0; i < 90 && G.mission.cutting; i++) { G.in.hit.add('Enter'); await H.run(1 / 30); } await H.run(.2); G.R.fade = 1; } await then?.(G, H); };
+const FIGHT = G => { G.fight.hp = 6; for (const f of G.fight.foes) f.hp = Math.max(f.hp, f.top * .55); duelBot(); };
+const melee = (d0, d1, t0, t1, s = 1, o = {}) => { let A = null; return (k, G) => { const a = G.hero.pos, b = (G.fight.focus || G.fight.foes[0]?.c || G.hero).pos || G.hero.pos; let w = Math.atan2(b.x - a.x, b.z - a.z) + s * Math.PI / 2; if (!k || A === null) A = w; A += Math.atan2(Math.sin(w - A), Math.cos(w - A)) * .06; const h = A + L(t0, t1, k), d = L(d0, d1, ez(k)), X = (a.x + b.x) / 2, Z = (a.z + b.z) / 2; return { p: [X + Math.sin(h) * d, a.y + (o.h ?? 1.1), Z + Math.cos(h) * d], l: [X, a.y + 1.1, Z], f: o.f || 54, r: o.r || 0, fill: o.fill ?? 1.2 }; }; };
+const TOWER = { x: 0, y: 0, z: 0 }, redsky = at => { let n = 0; return G => { if (n++ % 24 === 0) { const t = at(G); G.bolts.strike(v(t.x + 10, t.y + 55, t.z), v(t.x, t.y, t.z), { life: .55, w: .7, red: true }); G.R.flash = .9; G.audio.thunder(1); } }; }, KARI = G => { const p = G.land.towns.find(q => q.p.id === 'karimbana').p; return { x: p.x + 26, y: p.h + 16.4, z: p.z + 24 }; };
+const num = (n, t, c) => [`${n} · ${t}`, c];
+const S_ = (file, at, bpm) => ({ file, at, beat: 60 / bpm });
+Object.assign(REELS, {
+  r19: { name: '19_ninth_bend', mood: 'fight', song: S_('318', 20.0, 95), beats: [
+    { say: 'r19_hook', hook: 1, shots: [{ go: 'lift', init: CLEAR, t: .8, cam: off([13, 15, -2.5], [10.5, 12.5, -1], [0, 0, 1], 52) }] },
+    { say: 'r19_q', hook: 1, shots: [{ go: 'kokka', after: 'kokka_3', t: .1, speed: .5, fx: 'zoom' }] },
+    { line: 'kokka_3', shots: [{ go: 'kokka', line: 'kokka_3' }] },
+    { bars: 2, drop: 1, beat: 1, shots: [{ go: 'kokka', until: G => G.churam.v === 0, back: .25, fx: 'boom' }] },
+    { bars: 6, hud: 1, shots: [{ go: 'brake', bot: DRAG, t: 1.2, fx: 'flash', w: 2.5 }, { go: 'lift', init: CLEAR, bot: TAP, t: 1.0, fx: 'flash', w: 3.5 }] },
+    { say: 'r19_b', hud: 1, shots: [{ cont: 1, bot: TAP }] },
+    { say: 'r19_cta', cta: 'dm', tail: 1.6, shots: [{ go: 'lift', init: CLEAR, t: 1.2, cam: off([11, 13, -1.2], [9.5, 11.5, -.5], [0, 0, 1], 50) }] } ] },
+
+  r20: { name: '20_six_to_win', mood: 'fight', song: S_('460', 16.26, 120), beats: [
+    { say: 'r20_hook', hook: 1, shots: [{ prep: LASTBALL, init: FACES, cam: spot('cricket', [2.3, 1.15, -4.9], [1.7, 1.2, -5.7], [.1, 1.25, -8]), w: 1.2 }, { prep: LASTBALL, t: .2, down: .2, fx: 'flash', cam: spot('cricket', [-.2, .5, -11.4], [-.1, .6, -11.0], [.9, 1.25, -2], undefined, 46), w: 1 }] },
+    { say: 'r20_q', hook: 1, shots: [{ prep: LASTBALL, init: FACES, down: .24, t: .1, fx: 'zoom', speed: .5, cam: spot('cricket', [1.1, 1.5, -6.6], [.9, 1.55, -6.9], [.2, 1.35, -8], undefined, 40) }] },
+    { bars: 8, drop: 1, beat: 1, hud: 1, shots: [{ prep: LASTBALL, bot: BAT, t: .3, fx: 'boom' }] },
+    { say: 'r20_b', hud: 1, shots: [{ cont: 1, bot: BAT, speed: .2 }] },
+    { bars: 1, black: 1, shots: [{ cont: 1, freeze: 1 }] },
+    { say: 'r20_cta', cta: 'dm', tail: 1.6, shots: [{ prep: LASTBALL, init: FACES, speed: .5, cam: spot('cricket', [2.2, 1.2, -5.4], [1.8, 1.25, -6.0], [.1, 1.3, -8]) }] } ] },
+
+  r21: { name: '21_not_a_drone_shot', mood: 'wonder', song: S_('126', 48.1, 173.7), beats: [
+    { say: 'r21_hook', hook: 1, shots: [{ prep: LAND(20, 10, 'day'), init: FACES, cam: fly([-34, 24, 52], [-16, 19, 26], [2, 3, -40], [4, 4, -60], 56) }] },
+    { say: 'r21_q', hook: 1, shots: [{ prep: LAND(146, 96, 'day'), init: FACES, fx: 'flash', cam: fly([176, 26, 150], [160, 20, 128], [140, 4, 80], [140, 4, 70], 58) }] },
+    { bars: 16, drop: 1, beat: 1, hud: 1, shots: [{ prep: RIDE('jeep', 1.8, -84, Math.PI, 11), bot: W1, fx: 'boom' }, { prep: RIDE('bullet', 1.8, -84, Math.PI, 12), bot: W1, fx: 'flash', cam: car(k => [L(3.6, 4.4, k), L(1.9, 1.4, k), L(.7, 1.1, k), .95], 56, .04) }, { prep: RIDE('auto', 1.8, -84, Math.PI, 9), bot: W1, fx: 'flash' }] },
+    { say: 'r21_b', shots: [{ prep: LAND(-130, 20, 'night'), bot: redsky(KARI), fx: 'boom', cam: (k, G) => { const t = KARI(G); return { p: [t.x - L(46, 38, ez(k)), t.y + 2, t.z + L(44, 36, ez(k))], l: [t.x, t.y + 8, t.z], f: 58 }; } }] },
+    { say: 'r21_cta', cta: 'dm', tail: 1.6, shots: [{ prep: LAND(20, 10, 'day'), init: FACES, cam: fly([-30, 34, 60], [-20, 30, 44], [0, 4, -40], [0, 4, -40], 58) }] } ] },
+
+  r22: { name: '22_last_ten_seconds', mood: 'fight', song: S_('1222', 15.3, 125), beats: [
+    { say: 'r22_hook', hook: 1, shots: [{ prep: SOLO, init: FACES, down: .25, speed: .5, cam: (k, G) => { const p = G.home.pos; return { p: [p.x + 1.5, p.y + .5, p.z + L(3.2, 2.4, k)], l: [p.x, p.y + 1.0, p.z], f: 48, fill: .9 }; }, w: 1 }, { prep: SOLO, init: FACES, fx: 'flash', cam: spot('football', [0, .7, 23.5], [0, .9, 22.6], [0, 1, 0], undefined, 48), w: 1 }] },
+    { say: 'r22_q', hook: 1, shots: [{ prep: SOLO, init: FACES, fx: 'zoom', speed: .5, cam: (k, G) => { const p = G.home.pos; return { p: [p.x + .9, p.y + .22, p.z + L(1.7, 1.3, k)], l: [p.x, p.y + .3, p.z + .2], f: 44, fill: .9 }; } }] },
+    { bars: 7, drop: 1, beat: 1, hud: 1, shots: [{ prep: LASTKICK, bot: KICK, t: .1, fx: 'boom' }] },
+    { say: 'r22_b', hud: 1, shots: [{ cont: 1, bot: KICK, speed: .24 }] },
+    { bars: 1, black: 1, shots: [{ cont: 1, freeze: 1 }] },
+    { say: 'r22_cta', cta: 'dm', tail: 1.6, shots: [{ prep: SOLO, init: FACES, speed: .4, cam: (k, G) => { const p = G.home.pos, e = ez(k); return { p: [p.x + L(3.4, 2.4, e), p.y + L(2.3, 1.9, e), p.z - L(6, 4.6, e)], l: [p.x, p.y + 1, p.z + 6], f: 50, fill: .6 }; } }] } ] },
+
+  r23: { name: '23_red_lightning', mood: 'mystery', song: S_('871', 49.3, 93), beats: [
+    { say: 'r23_hook', hook: 1, shots: [{ prep: MISSION('second', meet('con', 1)), init: STORM, t: .05, w: .5 }, { prep: MISSION('second', meet('con', 1)), init: STORM, t: 1.9, fx: 'flash', w: 1.1, cam: face('con', 1.7, 1.2, .3, 0, 38) }] },
+    { say: 'r23_q', hook: 1, shots: [{ prep: MISSION('blackout', 1), t: 1.5, fx: 'flash', cam: fly([13, 11, -137], [14, 10.5, -134], [21, 8, -115], [22, 7, -115], 62) }] },
+    { bars: 8, drop: 1, beat: 1, hud: 1, shots: [{ prep: MISSION('second', { fight: 'con' }), bot: NIGHT(FIGHT), t: .3, fx: 'boom' }, { prep: MISSION('second', { fight: 'con' }), bot: NIGHT(FIGHT), t: 3.2, fx: 'flash', cam: melee(3.4, 2.8, .3, 0) }] },
+    { say: 'r23_b', shots: [{ prep: LAND(-130, 20, 'night'), bot: redsky(KARI), fx: 'boom', cam: (k, G) => { const t = KARI(G); return { p: [t.x - L(40, 30, ez(k)), t.y - 6, t.z + L(38, 28, ez(k))], l: [t.x, t.y + 10, t.z], f: 60 }; } }] },
+    { say: 'r23_cta', cta: 'dm', tail: 1.6, shots: [{ prep: MISSION('second', meet('con', 1)), init: STORM, t: 1.9, speed: .4, cam: face('con', 1.9, 1.5, -.3, .05, 40) }] } ] },
+
+  r24: { name: '24_pick_one_vehicle', mood: 'chase', song: S_('706', 41.1, 140), beats: [
+    { say: 'r24_hook', hook: 1, shots: [{ prep: RIDE('bullet', 1.8, -84, Math.PI, 11), bot: W1, cam: car(k => [L(4.2, 3.6, k), L(-1.4, -1.0, k), .75, 1.0], 52) }, { prep: RIDE('jeep', 1.8, -84, Math.PI, 10), bot: W1, fx: 'flash', cam: car(k => [L(6, 5.2, k), L(2.2, 1.6, k), .9, 1.1], 50) }] },
+    { say: 'r24_q', hook: 1, shots: [{ cont: 1, freeze: 1, fx: 'zoom' }] },
+    { bars: 4, drop: 1, beat: 1, hud: 1, badge: num(1, 'ബൈക്ക്', '#9fe07a'), shots: [{ prep: RIDE('bullet', 1.8, -84, Math.PI, 12), bot: W1, fx: 'boom' }] },
+    { bars: 4, hud: 1, badge: num(2, 'ജീപ്പ്', '#48d6c5'), shots: [{ prep: RIDE('jeep', 1.8, -84, Math.PI, 11), bot: W1, fx: 'flash' }] },
+    { bars: 4, hud: 1, badge: num(3, 'അംബാസഡർ', '#8ec7ff'), shots: [{ prep: RIDE('car', 1.8, -84, Math.PI, 11), bot: W1, fx: 'flash' }] },
+    { bars: 4, hud: 1, badge: num(4, 'ഓട്ടോ', '#ffd21f'), shots: [{ prep: RIDE('auto', 1.8, -84, Math.PI, 9), bot: W1, fx: 'flash' }] },
+    { say: 'r24_b', hud: 1, badge: num(5, 'ലോറി', '#ff8674'), shots: [{ prep: RIDE('lorry', 1.8, -84, Math.PI, 9), bot: W1, fx: 'flash' }] },
+    { say: 'r24_cta', cta: 'dm', tail: 1.6, shots: [{ prep: RIDE('bullet', 1.8, -84, Math.PI, 11), bot: W1, speed: .5, cam: car(k => [L(4, 3.4, k), L(-1.6, -1.2, k), .8, 1.0], 52) }] } ] },
+
+  r25: { name: '25_superhero_on_a_bicycle', mood: 'proud', song: S_('466', 43.2, 116), beats: [
+    { say: 'r25_hook', hook: 1, shots: [{ prep: MISSION('chayarun', 1, 1, (G, H) => RIDE('cycle', 1.8, -84, Math.PI, 6, { stay: 1 })(G, H)), bot: W1, cam: car(k => [L(4.6, 3.0, k), L(1.5, .9, k), .8, 1.15], 46) }] },
+    { say: 'r25_q', hook: 1, shots: [{ prep: MISSION('chayarun', 1), t: .1, speed: .5, fx: 'zoom' }] },
+    { bars: 6, drop: 1, beat: 1, hud: 1, shots: [{ prep: MISSION('chayarun', 1, 1, (G, H) => RIDE('cycle', 1.8, -84, Math.PI, 7, { stay: 1 })(G, H)), bot: W1, fx: 'boom' }] },
+    { say: 'r25_b', hud: 1, shots: [{ cont: 1, bot: G => { G.in.keys.add('KeyW'); const w = G.wheels.cur, x = w.g.position.x; G._wb = (G._wb || 0) + 1; for (const c of ['KeyA', 'KeyD']) G.in.keys.delete(c); G.in.keys.add((G._wb % 34 < 17) ? 'KeyD' : 'KeyA'); } }] },
+    { bars: 3, shots: [{ prep: MISSION('chayarun', 1, 1, (G, H) => RIDE('cycle', 1.8, -84, Math.PI, 7, { stay: 1 })(G, H)), bot: W1, fx: 'flash', cam: car(k => [L(1, .4, k), L(3.6, 3.0, k), .9, 1.0], 50) }] },
+    { say: 'r25_cta', cta: 'dm', tail: 1.6, shots: [{ prep: MISSION('chayarun', 1, 1, (G, H) => RIDE('cycle', 1.8, -84, Math.PI, 6, { stay: 1 })(G, H)), bot: W1, speed: .4, cam: car(k => [L(3.6, 2.8, k), L(-1.5, -1.0, k), .85, 1.2], 44) }] } ] },
+
+  r26: { name: '26_goats_and_tigers', mood: 'mystery', song: S_('736', 16.0, 118), beats: [
+    { say: 'r26_hook', hook: 1, shots: [{ prep: TIGER(6), init: HALL, down: .24, cam: board(1.95, 1.65, .5, .25, .95, .8, 44) }] },
+    { say: 'r26_q', hook: 1, shots: [{ prep: TIGER(6), init: HALL, fx: 'zoom', cam: board(.55, .42, -.6, -.2, .22, .16, 40) }] },
+    { bars: 7, drop: 1, beat: 1, hud: 1, shots: [{ prep: TIGER(6), bot: GOAT, fx: 'boom' }] },
+    { say: 'r26_b', shots: [{ prep: TIGER(1), init: HALL, bot: GOAT, speed: .35, fx: 'flash', cam: board(.52, .42, .7, .4, .2, .17, 42) }] },
+    { bars: 2, hud: 1, shots: [{ cont: 1, bot: GOAT, cam: board(.9, .9, 0, 0, .8, .8, 40) }] },
+    { say: 'r26_cta', cta: 'dm', tail: 1.6, shots: [{ prep: TIGER(6), init: HALL, cam: board(.6, .5, .4, .2, .28, .24, 42) }] } ] },
+
+  r27: { name: '27_festival_fight', mood: 'fight', song: S_('686', 81.1, 145), beats: [
+    { say: 'r27_hook', hook: 1, shots: [{ prep: MISSION('festival', 1, 1), bot: NIGHT(FIGHT), t: 2.0, cam: melee(3.6, 3.0, .3, 0), w: 1 }, { prep: MISSION('festival', 1), bot: NIGHT(), t: .05, fx: 'flash', cam: (k, G) => { const A = G.hero.pos, e = ez(k); return { p: [A.x + L(-4, -2, e), A.y + 1.7, A.z + L(15, 11.5, e)], l: [A.x + 1, A.y + 3.1, A.z], f: 56 }; }, w: 1.2 }] },
+    { say: 'r27_q', hook: 1, shots: [{ prep: MISSION('festival', 1), bot: NIGHT(), t: .05, cam: (k, G) => { const A = G.hero.pos, e = ez(k); return { p: [A.x + L(-4, -2, e), A.y + 1.7, A.z + L(15, 11.5, e)], l: [A.x + 1, A.y + 3.1, A.z], f: 56 }; }, fx: 'flash' }] },
+    { bars: 8, drop: 1, beat: 1, hud: 1, shots: [{ prep: MISSION('festival', 1, 1), bot: NIGHT(FIGHT), t: .6, fx: 'boom' }] },
+    { bars: 6, shots: [{ prep: MISSION('festival', 1, 1), bot: NIGHT(FIGHT), t: 3.4, fx: 'flash', cam: melee(3.4, 2.8, -.3, .1) }, { prep: MISSION('festival', 1, 1), bot: NIGHT(FIGHT), t: 5.0, fx: 'flash', cam: melee(3.6, 3.0, .3, 0, -1) }] },
+    { say: 'r27_b', shots: [{ prep: MISSION('festival', { fight: 'vasu' }), bot: NIGHT(), t: .4, fx: 'flash', cam: face('vasu', 1.4, 1.05, .25, 0, 38) }] },
+    { say: 'r27_cta', cta: 'dm', tail: 1.6, shots: [{ prep: MISSION('festival', 1), bot: NIGHT(), t: .05, cam: (k, G) => { const A = G.hero.pos, e = ez(k); return { p: [A.x + L(-4, -2, e), A.y + 1.7, A.z + L(15, 11.5, e)], l: [A.x + 1, A.y + 3.1, A.z], f: 56 }; }, speed: .5 }] } ] },
+
+  r28: { name: '28_be_the_villain', mood: 'fight', song: S_('846', 31.1, 170), beats: [
+    { say: 'r28_hook', hook: 1, shots: [talk('forge', 1.35, .95, { hands: [.3, 1.0, .3, 1.0, .12], a0: .5, a1: .3, smile: -.1 })] },
+    { say: 'r28_q', hook: 1, shots: [{ go: 'clash', bot: VB, until: G => G.court.hot === 1, t: 1.0, cam: push('rag'), fx: 'zoom' }] },
+    { bars: 18, drop: 1, beat: 1, duel: 1, shots: [SKY(COMBO, -1.5, air(3.0, .3, 0, 1), { s: { fx: 'boom' } }), SKY(nth('deflects', 1), .3, airPush('suit', 2.3, 2.0, { s: -1 }), { s: { ...BACK, fx: 'flash' } }), { go: 'bout1', bot: BB, t: 5.0, fx: 'flash', cam: ring(3.3, 2.7, .3, 0, -1) }] },
+    { say: 'r28_b', shots: [{ ...lift, fx: 'flash', w: 1 }, { ...drop, speed: .6, w: 1.2 }] },
+    { bars: 3, black: 1, shots: [{ cont: 1, freeze: 1 }] },
+    { say: 'r28_cta', cta: 'dm', tail: 1.6, shots: [talk('forge', 1.5, 1.25, { hands: [.6, 1.4, .1, .5, .2], a0: .15, a1: .05, ly: -.03, smile: 0 })] } ] },
+});
 // Hook shots keep the face low, under the big text; every other talking shot keeps the mouth above the caption.
 for (const r of Object.values(REELS)) for (const b of r.beats) if (b.hook) for (const s of b.shots) s.hk = 1;

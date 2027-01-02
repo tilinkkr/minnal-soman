@@ -78,8 +78,8 @@ add(fx,riser(1.2),cta-1.2,.4); add(fx,BOOM,cta,.8); add(fx,ding(),cta+.05,.35)
 # --- a real song under the reel: muffled while the hook is spoken, one half beat of air, then wide open exactly on the drop ---
 SONG=E.get('song')
 if SONG:
-    raw=subprocess.run(['ffmpeg','-v','error','-i','reels/music/song.mp3','-vn','-f','f32le','-ac','2','-ar',str(SR),'-'],capture_output=True).stdout; s=np.frombuffer(raw,np.float32).astype(float).reshape(-1,2).T; drop=SONG['f']/FPS; a=int((SONG['at']-drop)*SR); assert a>=0,'song starts too late'
-    s=s[:,a:a+N]; music[:,:s.shape[1]]=s; music/=np.sqrt((music[:,int(drop*SR):int((drop+4)*SR)]**2).mean()); music*=.20; d=int(drop*SR); low=np.stack([filt(c,hi=750,o=2)*1.25+c*.10 for c in music]); x=np.zeros(N); x[d:]=1.; music=low*(1-x)+music*x; g=np.ones(N); h=int(.2155*SR); g[d-h:d-int(.01*SR)]=.12; r=int(.02*SR); g=fftconvolve(g,np.ones(r)/r,'same'); music*=g; i=int(T*SR); f=int(.7*SR); music[:,i-f:i]*=np.linspace(1,0,f)**1.5; music[:,i:]=0; add(fx,riser(1.3),drop-1.3,.35)
+    raw=subprocess.run(['ffmpeg','-v','error','-i',f"reels/music/{SONG.get('file','song')}.mp3",'-vn','-f','f32le','-ac','2','-ar',str(SR),'-'],capture_output=True).stdout; s=np.frombuffer(raw,np.float32).astype(float).reshape(-1,2).T; drop=SONG['f']/FPS; a=int((SONG['at']-drop)*SR); assert a>=0,'song starts too late'
+    s=s[:,a:a+N]; music[:,:s.shape[1]]=s; music/=np.sqrt((music[:,int(drop*SR):int((drop+4)*SR)]**2).mean()); music*=.20; d=int(drop*SR); low=np.stack([filt(c,hi=750,o=2)*1.25+c*.10 for c in music]); x=np.zeros(N); x[d:]=1.; music=low*(1-x)+music*x; g=np.ones(N); h=int(SONG.get('beat',.4311)/2*SR); g[d-h:d-int(.01*SR)]=.12; r=int(.02*SR); g=fftconvolve(g,np.ones(r)/r,'same'); music*=g; i=int(T*SR); f=int(.7*SR); music[:,i-f:i]*=np.linspace(1,0,f)**1.5; music[:,i:]=0; add(fx,riser(1.3),drop-1.3,.35)
 last={}
 for f,k,v in E['ev']:
     t=f/FPS
@@ -101,9 +101,19 @@ if eng.any():
     from scipy.ndimage import uniform_filter1d as uf
     e=uf(eng,SR//6); ph=np.cumsum(38+34*e)/SR; x=filt(np.tanh(3*np.sin(2*np.pi*ph)+1.5*np.sin(2*np.pi*2*ph+1))+.25*R.standard_normal(N),60,1400)*np.minimum(1,e*2); fx+=x*.10
 # --- voices ---
+def bright(x): x=filt(x,85); x=x+.55*filt(x,2600); act=x[np.abs(x)>.02]; x=x/(np.sqrt((act**2).mean())+1e-6)*.17; return np.tanh(x*1.25)/1.1
+# Smooth narrator: a little chest, less nose, softened s-sounds, even loudness, then a touch of tape warmth and no harsh top.
+def smooth(x):
+    from scipy.ndimage import uniform_filter1d as uf
+    env=lambda y,ms: np.sqrt(uf(y**2,int(ms*SR/1000))+1e-12)
+    x=filt(x,75); x=x/(np.sqrt((x[np.abs(x)>.02]**2).mean())+1e-9)*.17
+    x=x+.28*filt(x,110,260)-.16*filt(x,800,1400)+.18*filt(x,2600,5200)
+    s=filt(x,5200,10500); ratio=env(s,6)/(env(x,30)+1e-4); x=x-s*(1-np.minimum(1,.20/np.maximum(ratio,1e-3)))*.8
+    e=uf(env(x,20),int(.03*SR)); x=x*np.minimum(1,(.14/np.maximum(e,1e-4)))**.5
+    x=np.tanh(1.5*x+.06)-np.tanh(.06); x=filt(filt(x,40),hi=14000); return x/(np.sqrt((x[np.abs(x)>.02]**2).mean())+1e-9)*.17
 for b in B:
     if not(b.get('say') or b.get('line')): continue
-    x=load(f"reels/voice/{b['say']}.wav" if b.get('say') else f"public/voices/{b['line']}.mp3"); x=filt(x,85); x=x+.55*filt(x,2600); a=np.abs(x); act=x[a>.02]; x=x/(np.sqrt((act**2).mean())+1e-6)*.17; x=np.tanh(x*1.25)/1.1; add(vox,x,b['f0']/FPS,1.)
+    x=load(f"reels/voice/{b['say']}.wav" if b.get('say') else f"public/voices/{b['line']}.mp3"); x=smooth(x) if SONG and SONG.get('file') else bright(x); add(vox,x,b['f0']/FPS,1.)
 FEEL={'tense':(.5,1.),'soft':(.45,.88),'warm':(.25,.96),'hot':(.18,1.06),'cta':(.18,1.04)}   # room echo and loudness for each feeling
 send=vox*.22
 for b in B:
