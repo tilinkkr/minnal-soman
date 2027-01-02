@@ -16,7 +16,7 @@ Then open http://localhost:5199. `npm run build` makes the finished site in `dis
 | Key | Action |
 |---|---|
 | W A S D | walk, ride, steer |
-| Shift | run (do not run with a full kettle) |
+| Shift | run |
 | E | pick up, put down, punch |
 | F | dodge |
 | Space | jump, brake a vehicle |
@@ -38,10 +38,11 @@ Add `?scene=` and a name to the address to start there.
 
 | Name | What happens | How it closes |
 |---|---|---|
-| `wake`, `home`, `eat` | Amma calls him to eat. He carries the kettle, steadies the table, brings the plates and finds a letter | A scooter with no brakes |
+| `wake`, `home`, `palm`, `eat` | The goat steals his love letter to Meera; from the top of a palm he sees strangers measuring the land; breakfast and another letter | A scooter with no brakes |
 | `cousins`, `ride` | Shaji and Unni arrive. He drives down to the junction | Half a bridge, in mid air |
 | `junction` | Meera at the post office. Bullies at Raghavan's forge | He gives his name for the first time |
 | `brawl`, `lucky` | The fist fight, then Vasu and the iron rod | A win he cannot explain |
+| `vadam`, `vallam` | The festival: tug of war with Raghavan as anchor, then the snake boat race. The love letter stays in his pocket | "Tell me tomorrow" |
 | `walk`, `cliff` | The walk home under a strange sky. He turns back with a letter for Meera, and sees her with the contractor | His face in the rain |
 | `hook` | Opens the game: the last seconds before the duel | Cut to black, "three days earlier" |
 | `kunnu`, `minnal_s` | Soman climbs Karimpara alone, to cry over Meera and the letter he never gave her. Half a bolt finds him | The other half falls on the town |
@@ -49,7 +50,7 @@ Add `?scene=` and a name to the address to start there.
 | `town` | Free play: five side missions, ten vehicles to drive, traffic, suits | Someone calls from the ice factory |
 | `football`, `cricket`, `hall` | Play without missions: football in a harvested paddy field, two-over cricket, and an auditorium with chess, carrom and goats and tigers | The score, then once more or out |
 | `badminton`, `kabaddi`, `fishing`, `balloon` | More to play without missions: singles to seven points, ten raids, six casts from a jetty, fifteen shots at a festival stall | The score, then once more or out |
-| `nadu` | Open country: six panchayats, fourteen missions, free roaming | Opened from the title, without the story |
+| `nadu` | Open country: six panchayats, seventeen missions, three of them long ones in five or six parts, free roaming | Opened from the title, without the story |
 | `garage` | Free play, starting at the garage: rent, buy, test drive | |
 | `ember`, `forge` | You become Raghavan, who is told a lie. Three side missions | He goes looking for Soman |
 | `bridge` | They meet, and the lightning dies when they touch | Tomorrow night, alone |

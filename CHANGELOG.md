@@ -11,6 +11,11 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 - Amma, Meera, Shaji, Unni, Vasu and the contractor with his men have faces made in Blender; the townspeople, Karate Biji and Josemon appear as themselves in the missions
 - Karate Biji and Josemon also stand in the town and can be talked to, and the older missions use the fuller characters
 - Four more places to play: badminton against Suresh, kabaddi in teams, fishing from a jetty at Vanchikkara, and a balloon shooting stall on a festival ground. All are on the map, in the കളിസ്ഥലം list, and pay Minnal Points
+- Three long missions with their own story, 17 parts together: the flood at Vellippadam, the yakshi of the palm, and the box his father hid in 1958. The game remembers every finished part, and a lost part starts again by itself (`src/story/epics.js`)
+- New things to do in them: steer a boat, follow somebody unseen, pass guards with torches, dodge falling stones, turn rusted wheels, feel for iron under the ground (`src/game/feats.js`)
+- The pause menu can leave a mission
+- Four village missions in chapter one in place of the kettle and the plates: the goat and the love letter, climbing the palm for tender leaves, tug of war, and the snake boat race (`src/story/early.js`)
+- The thirteen missions follow the story: the contractor's plan for the land runs through all of them, and in the story's town the five main ones open after the last scene. The errand of carrying tea across the town is gone.
 - A poster of everybody in the story behind the loading bar, one for wide and one for tall screens, about 60 KB each (`tools/poster.js`)
 - Much less work per frame: lighter shapes for everything far away, in shadow or in a puddle; people and things behind the camera are left out; materials no longer change their shader again and again
 - The weakest phones get two more, lighter steps before the game stutters; shadows, fog and light always stay
@@ -26,9 +31,11 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 - Livelier villages: walled yards and bamboo fences, coloured houses, a banyan with its platform, reading rooms, washing, drying copra and fish, carts, paper flags, footpaths, and cows, goats, hens, ducks, egrets and dogs made in Blender
 - Trees near the player have real branches and leaves, palms have every leaflet, and grass and wild flowers grow in the open country
 - Every spoken line in the missions and town tasks has a voice (170 recordings, loaded one mission at a time)
+- New mission "കനലും ഇടിവാളും" at Deepakkavu with Joy the tailor, Idival Joy, Divakaran and Kanal Divakaran. Joy, Divakaran, Karate Biji and Josemon also stand in the town and can be talked to, and the older missions use the fuller characters
+- Spoken lines in the missions and town tasks have voices, loaded one mission at a time. The lines that changed with the story, and the new village missions, wait for `npm run voices3`; until then they have subtitles
 - Fixed: the hero and vehicles could pass inside the hill beside the town, and vehicles sank into the country road
 - A life bar: hitting things with a vehicle or being hit by one costs a little, and it comes back by itself. The river slows him, and deep water carries him back to the bank
-- Fixed: his hands did not reach the kettle and plates when lifting them, and in the tea task the kettle appeared from nowhere
+- Fixed: his hands did not reach the kettle and plates when lifting them
 - Main and side missions are numbered and led in order, one at a time, with a list on the big map (`മിഷനുകൾ`)
 - Loading shows a percentage
 - The title opens after a shorter load (about 5 seconds instead of 13 on phone settings, measured on one laptop): people are sculpted in background threads, and townspeople and far scenery follow in small steps while playing

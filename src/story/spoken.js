@@ -1,7 +1,6 @@
 // Lines spoken outside the written scenes: [who, Malayalam, English]. Their recordings are found by their words (src/audio/lines.js).
 // TASK: what he says when an older side mission starts, and when it is done. CHAT: what the people of the town say when he talks to them.
 export const TASK = {
-  tea: [['soman', 'ചൂടാറും മുൻപ് ഈ ചായ ബസ് സ്റ്റാൻഡിലെത്തിക്കണം. പതുക്കെ... പക്ഷേ വേഗം!', 'This tea must reach the bus stand before it cools. Slowly... but fast!'], ['soman', 'ദാ, ചൂടോടെ ചായ!', 'Here, tea, still hot!']],
   hens: [['soman', 'കോഴികളേ, നിൽക്ക്! മിന്നലിനെ ഓടിത്തോൽപ്പിക്കാൻ നോക്കണ്ട!', 'Hens, stop! Do not try to outrun lightning!'], ['soman', 'മൂന്നും കൂട്ടിലായി!', 'All three are back in the coop!']],
   thief: [['soman', 'ആ പേഴ്സ് തിരിച്ചു കൊടുത്തേക്ക്.', 'Give that purse back.'], ['soman', 'ഇനി ഈ വഴിക്ക് കാണരുത്.', 'Do not let me see you here again.']],
   race: [['soman', 'ടൗൺ ഒന്ന് ചുറ്റി വരാം. സമയം നോക്കിക്കോ!', 'Once round the town. Watch the clock!'], ['soman', 'ഇന്ന് കാറ്റു പോലും എന്റെ പിന്നിലായി!', 'Today even the wind was behind me!']],

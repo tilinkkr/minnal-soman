@@ -3,12 +3,6 @@ export const LINES = {
   // Scene 1: home
   amma_call: ['അമ്മ', 'സോമാ... എടാ സോമാ! പുട്ട് തണുക്കുന്നു! ഞാൻ അങ്ങോട്ട് വരണോ?', 'Soma... hey, Soma! The puttu is getting cold! Must I come out there?'],
   soman_wake: ['സോമൻ', 'ആ... ദാ വരുന്നമ്മേ! ഒരു അഞ്ച് മിനിറ്റ്...', 'Ah... coming, Amma! Just five minutes...'],
-  amma_kettle: ['അമ്മ', 'ആ ചായക്കെറ്റിൽ ഇങ്ങെടുത്തേ. സൂക്ഷിച്ച്... തിളച്ച വെള്ളമാ.', 'Bring me that kettle. Careful... the water is boiling.'],
-  amma_good: ['അമ്മ', 'കണ്ടോ, എന്റെ മോന് സൂക്ഷിക്കാനറിയാം.', 'See? My son knows how to be careful.'],
-  amma_spill: ['അമ്മ', 'അയ്യോ, പകുതിയും പോയല്ലോ! സാരമില്ല മോനേ.', 'Oh no, half of it is gone! Never mind, son.'],
-  amma_table: ['അമ്മ', 'ഈ മേശ പിന്നേം ആടുന്നു. ആ കാലിനടിയിൽ ഒരു ചീള് വച്ചേ.', 'This table is wobbling again. Put a chip of wood under that leg.'],
-  amma_plates: ['അമ്മ', 'ഇനി ആ പ്ലേറ്റുകൾ. അമ്മൂമ്മയുടെ കാലത്തേതാ... പൊട്ടിക്കല്ലേ.', 'Now those plates. They are from your grandmother\'s time... do not break them.'],
-  amma_break: ['അമ്മ', 'അയ്യോ, എന്റെ പ്ലേറ്റ്! പതുക്കെ നടക്കെടാ!', 'Oh no, my plates! Walk slowly, boy!'],
   soman_eat: ['സോമൻ', 'അമ്മേടെ പുട്ടും കടലേം ഉണ്ടെങ്കിൽ, ഈ ലോകത്ത് വേറൊന്നും വേണ്ട.', 'With Amma\'s puttu and kadala, I need nothing else in this world.'],
   amma_suit: ['അമ്മ', 'ഉത്സവത്തിനുള്ള നിന്റെ മിന്നൽ കുപ്പായം തയ്ച്ചു തീർത്തു. ഇതിട്ട് ചാടാനൊന്നും നിൽക്കരുത് കേട്ടോ!', 'I finished stitching your lightning costume for the festival. No jumping around in it, you hear!'],
   soman_letter: ['സോമൻ', 'അമ്മേ... ഈ കത്തെന്താ?', 'Amma... what is this letter?'],
