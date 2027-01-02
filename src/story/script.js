@@ -43,11 +43,23 @@ export const LINES = {
   hook_2: ['സോമൻ', 'ഇന്ന് ഒരാളേ ജീവനോടെ പോകൂ.', 'Tonight only one of us walks away.'],
   hook_3: ['രാഘവൻ', 'വാ... മിന്നലേ!', 'Come on... Lightning!'],
   // Chapter 2
-  follow_1: ['സോമൻ', 'ഈ മഴയത്ത് രാഘവൻ എങ്ങോട്ടാ ഒറ്റയ്ക്ക്?', 'Where is Raghavan going alone in this rain?'],
-  follow_2: ['സോമൻ', 'ഐസ് ഫാക്ടറിയിൽ വെളിച്ചം! അവൻ അവിടെയുണ്ട്.', 'A light in the ice factory! He is there.'],
+  // The night of the bolt, Soman's half: Karimpara.
+  cliff_1: ['സോമൻ', 'അയ്യോ, ഈ കത്ത് കൊടുക്കാൻ മറന്നു!', 'Ayyo, I forgot to give her this letter!'],
+  cliff_2: ['സോമൻ', 'മീര...?', 'Meera...?'],
+  kunnu_1: ['സോമൻ', 'എനിക്ക് ആരെയും കാണണ്ട. ആരെയും.', 'I do not want to see anyone. No one.'],
+  kunnu_2: ['സോമൻ', 'അവളുടെ ചിരി... എല്ലാം കള്ളമായിരുന്നു.', 'That smile of hers... all of it was a lie.'],
+  minnal_s1: ['സോമൻ', 'നാട് മുഴുവൻ ഉറങ്ങി. ഉറക്കമില്ലാത്തത് എനിക്ക് മാത്രം.', 'The whole village is asleep. Only I cannot sleep.'],
+  minnal_s2: ['സോമൻ', 'മീരേ... ഒരു വാക്ക് പറയാമായിരുന്നില്ലേ?', 'Meera... could you not have told me? One word?'],
+  minnal_s3: ['സോമൻ', 'ഈ കത്തെഴുതാൻ മൂന്നു രാത്രിയാ ഞാൻ ഉറക്കമിളച്ചത്.', 'I sat up three nights to write this letter.'],
+  minnal_s4: ['സോമൻ', 'ഇനി എന്താ ബാക്കി? ഒരു ഇടിവെട്ടോ? എന്നാൽ അതും വരട്ടെ!', 'What is left now? A thunderbolt? Then let that come too!'],
+  // The same hour, Raghavan's half: the ice factory and his own yard.
   strike_1: ['രാഘവൻ', 'ലക്ഷ്മീ, ഒരു രാത്രി കൂടി. ഈ മരുന്ന് തണുപ്പിൽ ഇരിക്കട്ടെ.', 'Lakshmi, one more night. Let this medicine stay cold.'],
-  strike_2: ['സോമൻ', 'രാഘവേട്ടാ! വേഗം വാ, ഇടി അടുത്തു വരുന്നു!', 'Raghavan chetta! Come quickly, the thunder is getting close!'],
-  strike_3: ['രാഘവൻ', 'സോമാ... നിന്റെ മുടി എന്താ പൊങ്ങി നിൽക്കുന്നത്?', 'Soman... why is your hair standing up?'],
+  marunnu_1: ['രാഘവൻ', 'ഇടി അടുത്തു വരുന്നു. ഐസ് ഉരുകും മുൻപ് വീട്ടിലെത്തണം.', 'The thunder is coming closer. I must get home before the ice melts.'],
+  marunnu_2: ['രാഘവൻ', 'ലക്ഷ്മീ, ഏട്ടൻ ഇതാ വരുന്നു. ഉറങ്ങല്ലേ.', 'Lakshmi, your brother is coming. Do not fall asleep.'],
+  minnal_r1: ['രാഘവൻ', 'ലക്ഷ്മീ! മരുന്ന് കിട്ടി മോളേ!', 'Lakshmi! I have the medicine, dear girl!'],
+  laksh_1: ['ലക്ഷ്മി', 'ഏട്ടാ... വന്നോ?', 'Brother... are you home?'],
+  minnal_r2: ['രാഘവൻ', 'ദാ, എത്തിപ്പോയി!', 'Here, I am at the door!'],
+  laksh_2: ['ലക്ഷ്മി', 'ഏട്ടാ! ഏട്ടാ!', 'Brother! Brother!'],
   after_1: ['അമ്മ', 'രണ്ടു ദിവസമായി നീ മിണ്ടിയിട്ട്! എന്താ പറ്റിയത് മോനേ?', 'You have not spoken for two days! What happened, son?'],
   after_2: ['സോമൻ', 'അമ്മേ... എന്റെ വിരലിൽ... മിന്നൽ!', 'Amma... on my fingers... lightning!'],
   after_3: ['അമ്മ', 'ആരോടും പറയരുത്. ആരോടും!', 'Tell no one. No one!'],
@@ -128,3 +140,5 @@ export const LINES = {
   scar_3: ['സോമൻ', 'അമ്മേ... അമ്മയുടെ കയ്യിലും?', 'Amma... on your arm too?'],
   scar_4: ['അമ്മ', 'അമ്പത്തിയെട്ടിൽ, പാലം പണിത രാത്രി... മിന്നൽ മൂന്നുപേരെ തൊട്ടു.', 'In fifty-eight, the night they built the bridge... the lightning touched three people.'],
 };
+// Lines still waiting for a recording. They play as subtitles with moving lips until `npm run voices2` has made them.
+export const UNVOICED = ['cliff_1', 'cliff_2', 'kunnu_1', 'kunnu_2', 'minnal_s1', 'minnal_s2', 'minnal_s3', 'minnal_s4', 'marunnu_1', 'marunnu_2', 'minnal_r1', 'laksh_1', 'minnal_r2', 'laksh_2'];

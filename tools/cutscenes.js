@@ -6,7 +6,7 @@
 // the lens inside something or somebody, somebody standing in front of the face we look at, a face out of the frame, and hard cuts.
 import * as THREE from 'three';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), sim = (s, d = 1 / 30) => __sim(s, d, false);
-export const STORY = ['hook', 'wake', 'eat', 'cousins', 'junction', 'lucky', 'cliff', 'strike', 'after', 'bus', 'ticket', 'kokka', 'gym', 'rain', 'swing', 'loft', 'ember', 'bridge', 'duel', 'clash', 'rise', 'fall', 'last', 'outro', 'scar'];
+export const STORY = ['hook', 'wake', 'eat', 'cousins', 'junction', 'lucky', 'cliff', 'minnal_s', 'minnal_r', 'after', 'bus', 'ticket', 'kokka', 'gym', 'rain', 'swing', 'loft', 'ember', 'bridge', 'duel', 'clash', 'rise', 'fall', 'last', 'outro', 'scar'];
 export const MISSIONS = ['blackout', 'bus', 'second', 'festival', 'scar', 'chayarun', 'auto', 'ticket', 'josemon', 'basket', 'posters', 'sajan', 'banana', 'kanal'];
 // ---- triangles round a place, hashed in cells of half a metre
 const C = .5, key = (i, j, k) => (i + 4096) * 8192 * 1024 + (j + 512) * 8192 + k + 4096;

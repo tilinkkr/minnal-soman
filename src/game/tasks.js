@@ -16,7 +16,7 @@ export const TASKS = {
   raghavan: [
     { id: 'scrap', kind: 'collect', at: [-5.8, -130.2], items: [[-5.6, -139.5], [6.2, -147], [12.5, -127.6], [-13, -116.4], [6, -108.5]], pay: 40, name: 'പഴയ ഇരുമ്പ്', en: 'Gather iron for the forge' },
     { id: 'men', kind: 'fight', at: [18.6, -84.0], arena: { x: 24, z: -91, rx: 5.5, rz: 5.5 }, foes: [['ga', 60, ['haymaker', 'shove']], ['gb', 60, ['haymaker']], ['vasu', 90, ['haymaker', 'shove']]], pay: 80, name: 'കോൺട്രാക്ടറുടെ ആളുകൾ', en: 'Teach the contractor\'s men a lesson' },
-    { id: 'medicine', kind: 'race', at: [15.6, -127.4], gates: [[10, -122], [0, -114], [0, -96], [0, -80], [0, -66], [0, -52]], pay: 60, sec: 58, name: 'ലക്ഷ്മിയുടെ മരുന്ന്', en: 'Get the medicine across the bridge before it warms. Take a vehicle.' },
+    { id: 'medicine', kind: 'race', at: [15.6, -127.4], gates: [[10, -122], [0, -114], [0, -96], [0, -80], [0, -66], [0, -52]], pay: 60, sec: 58, name: 'ലക്ഷ്മിയുടെ മരുന്ന്', en: 'Lakshmi is in the hospital across the bridge now. Bring her new medicine before it warms. Take a vehicle.' },
   ],
 };
 // The order the game leads through them: a main mission, then a side one or two to catch breath.

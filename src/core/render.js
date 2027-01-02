@@ -98,6 +98,8 @@ MOODS.ghat = { ...MOODS.day, sky: .45, skyI: .58, env: .64, sun: [1.0, .87, .68]
 MOODS.mist = { ...MOODS.ghat, skyI: .50, env: .74, sunI: .7, density: .085, fog: [.50, .56, .60], fogSun: [.06, .05, .04], sat: .92, wet: .6 };
 MOODS.night = { ...MOODS.storm, skyI: .026, env: .14, sun: [.40, .58, 1.0], sunI: .62, lift: [-.008, .003, .018], gain: [1.05, 1.0, .97], sat: 1.12, fog: [.022, .030, .046], fogSun: [.03, .05, .08], density: .010, exp: 1.4, wind: .9, rain: 0, wet: .55, storm: .35, night: 1 };
 MOODS.monsoon = { ...MOODS.storm, skyI: .022, env: .13, sun: [.36, .54, 1.0], sunI: .55, fog: [.012, .019, .030], fogSun: [.02, .03, .05], density: .013, exp: 1.35, lift: [-.010, .003, .020], gain: [1.05, 1.0, .97], sat: 1.12, wind: 1.7, night: 1, storm: .75 };
+// The storm seen from a hilltop at night: the same dark, but the air is clear enough to see the lamps of the valley.
+MOODS.peak = { ...MOODS.monsoon, skyI: .045, env: .20, sunI: .8, density: .0032, wind: 1.9 };
 MOODS.dawn = { ...MOODS.golden, sky: .4, skyI: .36, env: .5, sun: [1.0, .66, .46], sunI: 2.6, density: .009, exp: 1.3, wet: .8, night: .15 };
 // The storm is over: one low sun under the cloud, and every grain of dust in the yard holding its light.
 MOODS.rain = { ...MOODS.storm, skyI: .30, env: .62, sun: [.72, .84, .96], sunI: 1.1, fog: [.17, .205, .215], fogSun: [.06, .08, .09], density: .0105, exp: 1.42, lift: [-.004, .004, .010], gain: [1.02, 1.0, .99], sat: 1.10, wind: .9, rain: .8, wet: .9, storm: .35, night: 0 };

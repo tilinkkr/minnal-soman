@@ -4,6 +4,9 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 
 ## Unreleased
 
+- The lightning strikes the two men in two places, and each half is told through that man's own eyes, one after the other. Soman climbs Karimpara at night to cry over Meera and is struck on the top; in the same hour Raghavan runs home with Lakshmi's medicine and is struck in his own yard. It is still one bolt that splits in the cloud, so the bridge and the duel keep their meaning
+- Soman now sees Meera with the contractor before he climbs, and the player sees who put his hat beside Raghavan and crushed the medicine
+- The scene where both were struck together in the ice factory is gone, with four recorded lines that only fitted it. Old saves left there open on the hill. Fourteen new lines wait for a recording (`UNVOICED` in `src/story/script.js`); `npm run voices2` makes them
 - A poster of everybody in the story behind the loading bar, one for wide and one for tall screens, about 60 KB each (`tools/poster.js`)
 - Much less work per frame: lighter shapes for everything far away, in shadow or in a puddle; people and things behind the camera are left out; materials no longer change their shader again and again
 - The weakest phones get two more, lighter steps before the game stutters; shadows, fog and light always stay

@@ -100,7 +100,7 @@ For anything new: give it a light shape (`light`, `lighten` in `src/core/passes.
 | Movement, saving, boss choices, crates, voices, no leaked key | `npm test` |
 | The whole game: every scene, mission and job, a player who presses anything at any time, collisions, the camera, modules that break, memory, buttons; laptop and phone size | `npm run test:all`, or one part such as `npm run test:all -- phone drive` |
 | Speed in the four heaviest places | `(await import('/tools/perf.js')).sweep()` in the browser console, with `?q=0`, `1` or `2` |
-| All of Chapter 2, by its own transitions | `(await import('/tools/bots2.js')).chapter('follow')` |
+| All of Chapter 2, by its own transitions | `(await import('/tools/bots2.js')).chapter('kunnu')` |
 | Every side mission | `.tasks('town')` and `.tasks('forge')` from the same file |
 | Every vehicle | `.drive()` from the same file |
 | Controls that overlap or leave the screen | `(await import('/tools/phone.js')).clash()` |

@@ -42,9 +42,10 @@ Add `?scene=` and a name to the address to start there.
 | `cousins`, `ride` | Shaji and Unni arrive. He drives down to the junction | Half a bridge, in mid air |
 | `junction` | Meera at the post office. Bullies at Raghavan's forge | He gives his name for the first time |
 | `brawl`, `lucky` | The fist fight, then Vasu and the iron rod | A win he cannot explain |
-| `walk`, `cliff` | The walk home under a strange sky. Meera gets into a black car | A spark between his fingers |
+| `walk`, `cliff` | The walk home under a strange sky. He turns back with a letter for Meera, and sees her with the contractor | His face in the rain |
 | `hook` | Opens the game: the last seconds before the duel | Cut to black, "three days earlier" |
-| `follow`, `strike`, `after` | Soman follows Raghavan to the ice factory. Lightning takes both | Lightning on his fingers |
+| `kunnu`, `minnal_s` | Soman climbs Karimpara alone, to cry over Meera and the letter he never gave her. Half a bolt finds him | The other half falls on the town |
+| `marunnu`, `minnal_r`, `after` | The same hour as Raghavan: he runs home with Lakshmi's medicine and the red half finds him in his own yard. Somebody leaves Soman's hat there | Lightning on Soman's fingers |
 | `town` | Free play: five side missions, ten vehicles to drive, traffic, suits | Someone calls from the ice factory |
 | `football`, `cricket`, `hall` | Play without missions: football in a harvested paddy field, two-over cricket, and an auditorium with chess, carrom and goats and tigers | The score, then once more or out |
 | `nadu` | Open country: six panchayats, fourteen missions, free roaming | Opened from the title, without the story |
