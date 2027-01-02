@@ -91,6 +91,7 @@ Put the username in `src/config.js`. Until then the button says the link is comi
 | `src/story` | lines, cutscene director, Chapters 1 and 2, story map |
 | `docs/performance.md` | speed on weak devices, measured, and the test checklist |
 | `docs/play-grounds.md` | all the games: rules, controls, how to add one |
+| `docs/shop.md` | the other things Minnal points buy: snacks, things for the yard, fireworks, suits, paint |
 | `docs/garage.md` | the garage: prices, rules, and how games pay Minnal points |
 | `docs/vehicles.md` | the ten vehicles: how they are modelled and how to look at one |
 | `tools` | tests, voice maker, and helpers that play the game by themselves |
