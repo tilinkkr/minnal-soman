@@ -7,6 +7,9 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 - The lightning strikes the two men in two places, and each half is told through that man's own eyes, one after the other. Soman climbs Karimpara at night to cry over Meera and is struck on the top; in the same hour Raghavan runs home with Lakshmi's medicine and is struck in his own yard. It is still one bolt that splits in the cloud, so the bridge and the duel keep their meaning
 - Soman now sees Meera with the contractor before he climbs, and the player sees who put his hat beside Raghavan and crushed the medicine
 - The scene where both were struck together in the ice factory is gone, with four recorded lines that only fitted it. Old saves left there open on the hill. Fourteen new lines wait for a recording (`UNVOICED` in `src/story/script.js`); `npm run voices2` makes them
+- Soman and Raghavan have the looks drawn for them on the concept sheets: Soman the tailor, in costume green and gold with a sun crest; Raghavan the smith, and Kanal Raghavan in ash grey once the lightning has him. The tea man is Vasu Chettan. Names and voices in the story are unchanged. The old looks are gone
+- Amma, Meera, Shaji, Unni, Vasu and the contractor with his men have faces made in Blender; the townspeople, Karate Biji and Josemon appear as themselves in the missions
+- Karate Biji and Josemon also stand in the town and can be talked to, and the older missions use the fuller characters
 - A poster of everybody in the story behind the loading bar, one for wide and one for tall screens, about 60 KB each (`tools/poster.js`)
 - Much less work per frame: lighter shapes for everything far away, in shadow or in a puddle; people and things behind the camera are left out; materials no longer change their shader again and again
 - The weakest phones get two more, lighter steps before the game stutters; shadows, fog and light always stay
@@ -21,7 +24,6 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 - Two hills to climb, Karimpara and Pulimala, with a path to each top, a waterfall, boulders and blue mountains all round the map, carved in Blender
 - Livelier villages: walled yards and bamboo fences, coloured houses, a banyan with its platform, reading rooms, washing, drying copra and fish, carts, paper flags, footpaths, and cows, goats, hens, ducks, egrets and dogs made in Blender
 - Trees near the player have real branches and leaves, palms have every leaflet, and grass and wild flowers grow in the open country
-- New mission "കനലും ഇടിവാളും" at Deepakkavu with Joy the tailor, Idival Joy, Divakaran and Kanal Divakaran. Joy, Divakaran, Karate Biji and Josemon also stand in the town and can be talked to, and the older missions use the fuller characters
 - Every spoken line in the missions and town tasks has a voice (170 recordings, loaded one mission at a time)
 - Fixed: the hero and vehicles could pass inside the hill beside the town, and vehicles sank into the country road
 - A life bar: hitting things with a vehicle or being hit by one costs a little, and it comes back by itself. The river slows him, and deep water carries him back to the bank
@@ -35,7 +37,7 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 - Starting, stopping and standing still look natural, and everyone has their own way of walking, from Amma's short steps to Vasu's wide ones
 - Vehicle engines, starts, horns, skids, doors, air brakes and the wet road are now real recordings (Freesound, CC0; listed in `docs/vehicles.md`), 0.7 MB in all, fetched one vehicle at a time
 - Fixed: leaving the ghat road while it was still loading left the screen black
-- Film names replaced with our own: Joy the tailor and Idival Joy (green and gold, a sun crest), Divakaran and Kanal Divakaran (ash grey, ember-red lightning), Karate Biji; boards and vehicles now say Nellikkavu
+- Film names replaced with our own: Soman, Raghavan, Karate Biji; boards and vehicles now say Nellikkavu
 - Much better picture on phones: about twice the pixels, smooth edges, contact shadows on every level and full-size textures in a packed form. The sharpness now follows what each phone manages, up as well as down
 - A richer level for strong desktop graphics cards: 4K, finer shadows and fog
 - Wet roads no longer glitter

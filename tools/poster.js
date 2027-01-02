@@ -5,7 +5,7 @@ const PI = Math.PI;
 // x, step (how high this row stands), z (back is larger), turn
 const WIDE = { suit: [0, 0, 0, 0], meera: [-.74, -.02, .62, .2], unni: [.72, -.06, .6, -.2], amma: [-1.42, .04, 1.15, .28], shaji: [1.40, .04, 1.15, -.28], home: [-.50, .34, 1.7, .1], rag: [.52, .46, 1.8, -.1], contractor: [-1.16, .42, 2.2, .2], vasu: [1.24, .46, 2.2, -.2], goonA: [2.0, .36, 2.2, -.3], goonB: [-1.95, .36, 2.2, .3] };
 const TALL = { suit: [0, 0, 0, 0], meera: [-.50, .04, .6, .18], unni: [.50, 0, .6, -.18], amma: [-.80, .42, 1.4, .22], shaji: [.80, .42, 1.4, -.22], home: [-.27, .62, 1.7, .06], rag: [.30, .70, 1.8, -.06], contractor: [-.80, 1.02, 2.6, .2], vasu: [.80, 1.02, 2.6, -.2], goonA: [.28, 1.30, 3, 0], goonB: [-.28, 1.28, 3, 0] };
-const key = c => c === G.suit ? 'suit' : c === G.cast.find(q => q.key === 'soman') ? 'home' : c.key === 'raghavan' ? 'rag' : c.key;
+const key = c => c === G.suit ? 'suit' : c === G.cast.find(q => q.key === 'soman') ? 'home' : c.key === 'kanal' ? 'rag' : c.key; // Raghavan as the lightning left him
 let extra = null;
 // A forked bolt: a jagged line halved again and again, each half pushed sideways.
 function bolt(a, b, r, seed, w = .05) { let s = seed; const R = () => (s = (s * 16807) % 2147483647) / 2147483647 - .5; let L = [a, b]; for (let k = 0, d = a.distanceTo(b) * .16; k < 6; k++, d *= .52) { const M = [L[0]]; for (let i = 1; i < L.length; i++) { const m = L[i - 1].clone().lerp(L[i], .5); m.x += R() * d * 2; m.y += R() * d * .6; M.push(m, L[i]); } L = M; }

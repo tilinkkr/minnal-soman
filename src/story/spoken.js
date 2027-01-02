@@ -11,8 +11,6 @@ export const TASK = {
   medicine: [['raghavan', 'ലക്ഷ്മീ, ഞാൻ വരുന്നു. മരുന്ന് ഇപ്പോൾ എത്തിക്കാം.', 'Lakshmi, I am coming. The medicine will be there soon.'], ['raghavan', 'എത്തി. ഇനി എല്ലാം ശരിയാകും.', 'I made it. Everything will be all right now.']],
 };
 export const CHAT = {
-  joy: [['joy', 'ജോയി ടെയ്‌ലേഴ്സ്! നിന്റെ കേപ്പിന്റെ തുന്നൽ എനിക്ക് ഇഷ്ടപ്പെട്ടു സോമാ.', 'Joy Tailors! I like the stitching on your cape, Soman.'], ['joy', 'പകൽ സൂചിയും നൂലും. രാത്രി... അത് വേറൊരു കഥയാ.', 'Needle and thread by day. By night... that is another story.']],
-  divakaran: [['divakaran', 'എന്നെ കണ്ടാൽ എല്ലാവരും വഴിമാറും. നീ മാത്രം നിന്നു.', 'Everybody crosses the road when they see me. Only you stopped.'], ['divakaran', 'തീയിൽ വീണാൽ ചിലർ ചാരമാകും. ചിലർ കനലും.', 'Some who fall in the fire turn to ash. Some turn to embers.']],
   biji: [['biji', 'മുഷ്ടി മുറുക്ക്, നിവർന്നു നിൽക്ക്. നാളെ ഏഴു മണിക്ക് ക്ലാസിനു വാ!', 'Fists tight, back straight. Come to class at seven tomorrow!'], ['biji', 'മിന്നലൊക്കെ കൊള്ളാം. പക്ഷേ നല്ലൊരു ചവിട്ട് ഒരിക്കലും കെടില്ല.', 'Lightning is fine. But a good kick never goes out.']],
   josemon: [['josemon', 'സോമേട്ടാ, ഞാനും പറക്കും! ഈ കേപ്പ് അമ്മയുടെ സാരിയാ.', 'Soman chetta, I will fly too! This cape is my mother\'s sari.'], ['josemon', 'കൺട്രോൾ റൂം എപ്പോഴും റെഡി. ഓവർ!', 'The control room is always ready. Over!']],
 };

@@ -6,12 +6,12 @@ import { stage, cut, endCut, play, hang, face, lose, walkers } from './chapter1.
 const v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), PI = Math.PI, R = (x, y, z) => [OFF.x + x, OFF.y + y, OFF.z + z], RV = (...a) => v(...R(...a)); // R: a place inside the standing bus
 const FULL = ['conductor', 'josemon', 'biji', 'pappachan', 'sumathi', 'kattappan', 'narayanan', 'aneesha', 'dasan', 'sathi'];
 const SEATS = { pappachan: [-.95, 1.42], sumathi: [.60, -.18], biji: [.98, .62], kattappan: [-.50, -.98], narayanan: [-.95, -.18], aneesha: [.98, -.98], dasan: [-.95, -1.78], sathi: [.62, -1.78], josemon: [.84, 2.78] };
-const crew = G => G.qi === 2 ? FULL.slice(0, 6) : FULL, F = G => G.folk.by;
+const crew = G => G.qi === 2 ? FULL.slice(0, 6) : FULL, F = G => Object.fromEntries(crew(G).map(k => [k, G.folk.by[G.folk.best(k)]])); // the fullest version of each
 // The hills and the people arrive a piece at a time. A scene that needs them waits behind a black screen, and never starts half built.
-export const warm = G => Promise.all([G.churam.build(), G.folk.call(crew(G))]);
+export const warm = G => Promise.all([G.churam.build(), G.folk.call(crew(G).map(k => G.folk.best(k)))]);
 function need(G, name) { if (G.churam.done && crew(G).every(k => F(G)[k])) return false; G.R.fade = 0; G.ctl = false; G.ui.cine(true); G.ui.card('ചുരം', 'മലയിലേക്ക്... · To the hills'); const id = G.waiting = G.fsm.name; warm(G).then(() => { if (G.waiting === id) G.waiting = null; if (G.fsm.name === id) { G.ui.card(null); G.fsm.go(name, 'retry'); } }).catch(e => { console.error(e); if (G.fsm.name === id) G.fsm.go('town'); }); return true; }
 // Everyone in their seats, Soman in his everyday clothes, nobody the wiser.
-function hill(G, mood, who = crew(G)) { const K = G.churam, h = G.home, P = F(G); stage(G, h, who.map(k => P[k])); G.who = 'soman'; G.powers = false; G.world('churam'); G.R.setMood(mood); G.indoor = false; G.boss.show(false); G.after = null; G.zap = null; G.step = 0; K.lane = 1.55; K.v = 0; K.fixed = null; K.bus.swing(0); for (const k of who) { const c = P[k]; G.folk.ease(c); c.shut = .3; } return [K, h, P]; }
+function hill(G, mood, who = crew(G)) { const K = G.churam, h = G.home, P = F(G); stage(G, h, who.map(k => P[k])); G.who = 'soman'; G.powers = false; G.world('churam'); G.R.setMood(mood); G.indoor = false; G.boss.show(false); G.after = null; G.zap = null; G.step = 0; K.lane = 1.55; K.v = 0; K.fixed = null; K.bus.swing(0); for (const k of who) { const c = P[k]; G.folk.ease(c); G.folk.loose(c); c.shut = .3; } return [K, h, P]; }
 const sitAll = (G, K, P, skip = []) => { for (const k of crew(G)) if (SEATS[k] && !skip.includes(k)) K.seat(P[k], ...SEATS[k]); };
 const sky = (G, name, sec) => { G.R.setMood(name, sec); const K = G.churam; G.R.aim(K.sun0); };
 const room = (G, K) => { K.setMode('room'); G.traffic.aboard = K.fake ??= { g: K.bus, yaw: 0, pit: 0 }; }, road = (G, K) => { G.traffic.aboard = null; K.setMode('road'); };
