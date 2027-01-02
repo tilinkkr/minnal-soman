@@ -3,7 +3,7 @@
 // `npm run files` uploads them. Import this before anything that loads.
 import * as THREE from 'three';
 
-const HOME = 'https://minnal-soman.tilinbijoykkr1.workers.dev/', WAIT = 6000, MOST = 3, DIRS = /^(textures|people|hdri|pack|voices|faces|lite|peaks|sfx|nadan|flex|relief|basis)\//;
+const HOME = 'https://minnal-soman.pages.dev/', WAIT = 6000, MOST = 3, DIRS = /^(textures|people|hdri|pack|voices|faces|lite|peaks|sfx|nadan|flex|relief|basis)\//;
 // A background thread does not know where it came from: studio.js sends it all of this.
 // Every setting is named by itself: the whole of import.meta.env would differ on Vercel, and with it the name of the built file.
 export const far = { here: import.meta.env?.PROD && globalThis.document ? new URL(import.meta.env?.BASE_URL, location.href).href : '', home: import.meta.env?.VITE_FILES || (/\.vercel\.app$/.test(globalThis.location?.hostname) ? HOME : ''), lost: globalThis.noFar ? MOST : 0, got: 0 };
