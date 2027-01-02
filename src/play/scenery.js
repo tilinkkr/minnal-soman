@@ -1,5 +1,5 @@
 // Shared pieces for the play grounds: a painted ground, people who watch, flags, and balls.
-import * as THREE from 'three'; import { tier } from '../core/tier.js'; import { rng } from '../core/util.js'; import { Batch, M, maps, canvasTex } from '../world/kit.js';
+import * as THREE from 'three'; import { tier } from '../core/tier.js'; import { rng } from '../core/util.js'; import { Batch, M, maps, canvasTex } from '../world/kit.js'; import { tuftGeo } from '../world/flora.js';
 export const FONT = '"Baloo Chettan 2"';
 // Ground mixed in the shader from two earth textures; `paint` is GLSL that may change vec3 c at p (metres from the middle).
 export function groundMat(key, a, b, paint, tintA = 'vec3(1.)', tintB = 'vec3(1.)') {
@@ -23,3 +23,11 @@ export class Trail { constructor(root, r, color, n = 14) { this.n = n; this.P = 
 export const ring = (r0, r1, color, o = .8) => { const m = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: o, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); m.layers.set(1); m.renderOrder = 2; return m; };
 // A strip of cloth round the head says whose side he is on.
 export function band(c, color) { if (!c.band) { c.band = new THREE.Mesh(new THREE.TorusGeometry(.086, .013, 7, 22).scale(1, 1.16, 1.5).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ roughness: .9 })); c.band.position.set(0, .125, .002); c.bones.head.add(c.band); } c.band.material.color.set(color); c.band.visible = true; }
+
+// Sounds every ground needs.
+export const whistle = (A, n = 1) => { for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) A.tone(2250 + k % 2 * 130, 2300, .07 + (i === n - 1 ? .03 : 0), .05, 'square', i * .42 + k * .06); };
+export const roar = (A, v = 1) => { A.burst(900, .5, 1.9, .5 * v, 'bandpass', 620); A.burst(1700, .8, 1.3, .22 * v, 'bandpass', 1200); };
+// Little flags on a string between two points, hanging a bit in the middle.
+export function bunting(B, a, b, n = 12, sag = .35) { const p = i => { const t = i / n; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]; }, ry = Math.atan2(-(b[2] - a[2]), b[0] - a[0]); B.tube(M.cloth, [a, p(n / 2), b], .008, 0xd8ccb0, 12, 4); for (let i = 1; i < n; i++) { const g = new THREE.BufferGeometry(), w = .11, h = .24; g.setAttribute('position', new THREE.Float32BufferAttribute([-w, 0, 0, w, 0, 0, 0, -h, 0, w, 0, .002, -w, 0, .002, 0, -h, .002], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, .5, 0, 1, 1, 0, 1, .5, 0], 2)); g.setIndex([0, 2, 1, 3, 5, 4]); g.computeVertexNormals(); g.rotateY(ry).translate(...p(i)); B.add(M.cloth, g, [0xd8452e, 0xf0b13f, 0x2c7a50, 0xf3ead2, 0x2f6fb0][i % 5]); } }
+// Short grass at the edge of a ground. free(x, z): true where none may grow.
+export function tufts(root, hx, hz, n, free, seed = 9) { const R = rng(seed), q = new THREE.InstancedMesh(tuftGeo(tier.i === 2 ? 4 : 6, .17, .012, .07, .14, seed), new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .9 }), n), O = new THREE.Object3D(), C = new THREE.Color(); let k = 0; for (let i = 0; i < n * 5 && k < n; i++) { const x = (R() * 2 - 1) * hx, z = (R() * 2 - 1) * hz; if (free(x, z)) continue; O.position.set(x, 0, z); O.rotation.y = R() * 6.28; O.scale.setScalar(.6 + R() * .8); O.updateMatrix(); q.setMatrixAt(k, O.matrix); const v = .8 + R() * .5; q.setColorAt(k++, C.setRGB(v * .55, v, v * .42)); } q.count = k; q.layers.set(1); q.receiveShadow = true; root.add(q); return q; }

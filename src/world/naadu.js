@@ -29,6 +29,10 @@ export const GROUNDS = [
   { id: 'cricket', name: 'ക്രിക്കറ്റ് ഗ്രൗണ്ട്', en: 'Cricket ground', x: -142, z: 114, hx: 34, hz: 34, round: 1, h: 8, ax: 'z', gate: [-142, 150], color: '#7fae4e' },
   { id: 'auditorium', name: 'ഓഡിറ്റോറിയം', en: 'Auditorium: chess, carrom', x: -150, z: -101, hx: 13, hz: 17.5, h: 5.5, ax: 'z', gate: [-150, -121], color: '#c9a25a' },
   { id: 'garage', name: 'ഗാരേജ്', en: 'Garage: rent, buy, test drive', x: 116, z: -104, hx: 18, hz: 14, h: 3.6, ax: 'z', gate: [116, -122], color: '#9aa4a8' },
+  { id: 'badminton', name: 'ബാഡ്മിന്റൺ കോർട്ട്', en: 'Badminton court', x: -22, z: 104, hx: 8, hz: 11, h: 3.6, ax: 'x', gate: [-10.6, 104], color: '#b0603c' },
+  { id: 'kabaddi', name: 'കബഡി കളം', en: 'Kabaddi court', x: 116, z: -153, hx: 11, hz: 10, h: 5.4, ax: 'z', gate: [116, -140.6], color: '#9a7a4c' },
+  { id: 'parambu', name: 'ഉത്സവപ്പറമ്പ്', en: 'Festival ground: balloon shooting', x: 100, z: 193, hx: 9, hz: 7, h: 6.8, ax: 'z', gate: [100, 183.4], color: '#c9813c' },
+  { id: 'kadavu', name: 'ചൂണ്ടക്കടവ്', en: 'Fishing jetty', x: -178, z: -84.6, hx: 7, hz: 6, h: 2.2, ax: 'x', gate: [-187.4, -84.6], color: '#6f9a8a' },
 ];
 // How many metres outside a play ground a point is; 0 or less is inside.
 export const beyond = (p, x, z) => p.round ? Math.hypot(x - p.x, z - p.z) - p.hx : Math.max(Math.abs(x - p.x) - p.hx, Math.abs(z - p.z) - p.hz);

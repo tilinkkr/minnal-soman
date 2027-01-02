@@ -47,6 +47,7 @@ Add `?scene=` and a name to the address to start there.
 | `follow`, `strike`, `after` | Soman follows Raghavan to the ice factory. Lightning takes both | Lightning on his fingers |
 | `town` | Free play: five side missions, ten vehicles to drive, traffic, suits | Someone calls from the ice factory |
 | `football`, `cricket`, `hall` | Play without missions: football in a harvested paddy field, two-over cricket, and an auditorium with chess, carrom and goats and tigers | The score, then once more or out |
+| `badminton`, `kabaddi`, `fishing`, `balloon` | More to play without missions: singles to seven points, ten raids, six casts from a jetty, fifteen shots at a festival stall | The score, then once more or out |
 | `nadu` | Open country: six panchayats, fourteen missions, free roaming | Opened from the title, without the story |
 | `garage` | Free play, starting at the garage: rent, buy, test drive | |
 | `ember`, `forge` | You become Raghavan, who is told a lie. Three side missions | He goes looking for Soman |
@@ -82,10 +83,10 @@ Put the username in `src/config.js`. Until then the button says the link is comi
 | `src/game` | camera, fight, scooter, careful carrying |
 | `src/actors` | sculpted characters, layered skin, hair, clothes |
 | `src/world`, `src/core` | village, weather, water, rendering |
-| `src/play` | the play grounds: football, cricket, chess, carrom, goats and tigers |
+| `src/play` | the play grounds: football, cricket, badminton, kabaddi, fishing, balloon shooting, chess, carrom, goats and tigers |
 | `src/story` | lines, cutscene director, Chapters 1 and 2, story map |
 | `docs/performance.md` | speed on weak devices, measured, and the test checklist |
-| `docs/play-grounds.md` | football, cricket and the board games: rules, controls, how to add one |
+| `docs/play-grounds.md` | all the games: rules, controls, how to add one |
 | `docs/garage.md` | the garage: prices, rules, and how games pay Minnal points |
 | `docs/vehicles.md` | the ten vehicles: how they are modelled and how to look at one |
 | `tools` | tests, voice maker, and helpers that play the game by themselves |
