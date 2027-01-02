@@ -1,6 +1,6 @@
 // The sound of everything on wheels. Each running machine near the listener gets a voice: its own engine, recorded (public/sfx, docs/vehicles.md), blended between speeds,
 // a gearbox, tyres on a dry or wet road, and a place to the left or right that fades and drops in pitch as it passes.
-import REC from './recorded.json'; import { ENGINES, HORNS, RATE, engineLoop, hornSound } from './engines.js'; import { wind } from '../world/kit.js'; import { clamp, damp, lerp, smooth } from '../core/util.js';
+import { grab } from '../core/far.js'; import REC from './recorded.json'; import { ENGINES, HORNS, RATE, engineLoop, hornSound } from './engines.js'; import { wind } from '../world/kit.js'; import { clamp, damp, lerp, smooth } from '../core/util.js';
 // top: speed in top gear, m/s. up: the share of full turns where the gear is changed. loud: at one metre. tyre: how much road is heard. spin: how fast the engine gathers, per second.
 const BOX = { auto: { top: 10.8, up: .84, loud: .95, tyre: .35, spin: 9 }, scooter: { top: 12.4, up: .84, loud: .80, tyre: .25, spin: 9 }, bullet: { top: 15.4, up: .74, loud: 1.0, tyre: .3, spin: 6 }, car: { top: 14.4, up: .76, loud: .70, tyre: .7, spin: 5 }, hatch: { top: 14.9, up: .78, loud: .62, tyre: .65, spin: 7 }, jeep: { top: 14.9, up: .84, loud: .90, tyre: .9, spin: 5 }, goods: { top: 11.8, up: .86, loud: .95, tyre: .8, spin: 5 }, lorry: { top: 11.5, up: .88, loud: 1.1, tyre: 1.1, spin: 3.2 }, bus: { top: 10.5, up: .86, loud: 1.0, tyre: 1.0, spin: 3.4 }, cycle: { top: 7, loud: .5, tyre: .6 } };
 const GEARS = [.24, .45, .71, 1], r = n => (Math.random() - .5) * 2 * n;
@@ -12,7 +12,7 @@ export class Motors {
     const S = this.kit[k]; if (S) return S.ready ? S : null; const K = this.kit[k] = { ready: false }, c = this.ctx, D = REC[k], up = () => { K.ready = true; if (K.then && c.currentTime - K.at < 1) K.then(); K.then = null; };
     this.fetch(k).then(b => { for (const q in D) if (Array.isArray(D[q]?.[0])) K[q] = D[q].map(([from, len]) => ({ b, from, len })); K.horn = K.horn?.[0]; K.start = K.start?.[0]; K.f = D.f; K.range = D.range; up(); }).catch(() => k === 'road' ? 0 : this.make(k, K, up)); return null;
   }
-  async fetch(k) { const r = await fetch(`${import.meta.env?.BASE_URL || '/'}sfx/${k}.mp3`); if (!r.ok || /html/.test(r.headers.get('content-type') || '')) throw 0; return this.ctx.decodeAudioData(await r.arrayBuffer()); }
+  async fetch(k) { const r = await grab(`${import.meta.env?.BASE_URL || '/'}sfx/${k}.mp3`); if (!r.ok || /html/.test(r.headers.get('content-type') || '')) throw 0; return this.ctx.decodeAudioData(await r.arrayBuffer()); }
   make(k, K, up) {
     const c = this.ctx, buf = a => { const b = c.createBuffer(1, a.length, RATE); b.copyToChannel(a, 0); return { b, from: 0, len: b.duration }; };
     const take = ({ loops, horn }) => { K.loops = loops.map(buf); K.horn = buf(horn); up(); }, here = () => take({ loops: (ENGINES[k]?.at || []).map(q => engineLoop(k, q)), horn: hornSound(k) });

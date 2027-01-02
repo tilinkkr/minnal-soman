@@ -1,5 +1,6 @@
 // What is printed on the flex boards. The pictures are cut from the two model sheets (public/flex/pictures.jpg); all lettering is set here,
 // so it stays sharp and can be changed by editing a line. Everything lands on one sheet, so every board in the game shares one texture.
+import { show } from '../core/far.js';
 import * as THREE from 'three'; import { tier } from '../core/tier.js'; import { rng } from '../core/util.js';
 const ML = '"Baloo Chettan 2"', SANS = '"Arial Narrow","Roboto Condensed",Arial,"Liberation Sans",sans-serif';
 // Where each picture lies in pictures.jpg.
@@ -62,6 +63,6 @@ let sheet;
 export function flexSheet(base) {
   if (sheet) return sheet; const S = tier.lite || tier.small ? .5 : 1, cv = document.createElement('canvas'); cv.width = cv.height = 2048 * S; const c = cv.getContext('2d'), t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; sheet = { t, ready: null };
   const draw = pics => { c.clearRect(0, 0, 2048, 2048); const P = painter(c, pics), at = (n, fn) => { const [x, y, w, h] = ART[n]; c.save(); c.setTransform(S, 0, 0, S, x * S, y * S); c.beginPath(); c.rect(0, 0, w, h); c.clip(); fn(w, h, c); c.restore(); }; for (const n in DRAW) at(n, (w, h) => DRAW[n](P, w, h, c)); decals(c, P, at); t.needsUpdate = true; t.onUpdate = () => { t.onUpdate = null; cv.width = cv.height = 1; }; }; // on the GPU now; let the copy in memory go
-  sheet.ready = new Promise(r => { const im = new Image(); im.onload = () => { draw(im); r(true); }; im.onerror = () => { const blank = document.createElement('canvas'); blank.width = blank.height = 8; PICLESS(blank); draw(blank); r(false); }; im.src = base + 'flex/pictures.jpg'; }); return sheet;
+  sheet.ready = new Promise(r => { const im = new Image(); im.onload = () => { draw(im); r(true); }; im.onerror = () => { const blank = document.createElement('canvas'); blank.width = blank.height = 8; PICLESS(blank); draw(blank); r(false); }; show(im, base + 'flex/pictures.jpg'); }); return sheet;
 }
 const PICLESS = b => { const k = b.getContext('2d'); k.fillStyle = '#fff'; k.fillRect(0, 0, 8, 8); };

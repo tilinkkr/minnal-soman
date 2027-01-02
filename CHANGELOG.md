@@ -4,6 +4,7 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 
 ## Unreleased
 
+- The heavy files (pictures, faces, sky, sounds) come from Cloudflare, about nine tenths of what a visit downloads; the address of the game stays the same. If Cloudflare fails, each file is taken from Vercel (`src/core/far.js`). `npm run files` uploads them
 - iPhones no longer run out of memory soon after the start, which made Safari close the game. It holds less than half of what it did: townspeople are made when the town opens, voices are unpacked when they are spoken, pictures and expressions are kept once instead of two to four times (`src/core/spare.js`)
 - If a phone still closes the game in the middle, the next start uses the lightest form by itself
 - The page answers while it loads. Nothing waits for a shader any more: what needs one is drawn as soon as it is ready. Vehicles are worked out in the background like the people, and the village is built in small steps

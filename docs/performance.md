@@ -86,6 +86,14 @@ Vercel's score (Real Experience Score) is made of first paint, largest paint, la
 - `pacer()` and `breath()` in `util.js`: long building steps pause every 24 ms. Use them for anything new that takes longer than that.
 - Vehicles are worked out on the background thread (`YARD` in `vehicles.js`), people as before.
 
+## Where the files come from
+
+The page and the code come from Vercel, the folders named in `DIRS` of `src/core/far.js` from Cloudflare, where such files cost nothing. All of them also lie on Vercel. What Cloudflare does not have is taken from there; after three errors, or 6 seconds without any answer, the rest of the visit uses Vercel only.
+
+- When a file in those folders changes: `npm run files`, then publish to Vercel. Browsers keep a file for a day, so give a changed file a new name if it must be seen at once.
+- New code that loads such a file uses `grab()` in place of `fetch()`, and `show()` for a picture element. What three.js loads needs nothing.
+- To try it here: `VITE_FILES=<address>/ npx vite build`, then `npx vite preview`. The dev server always uses the files on this computer.
+
 ## Good looking on a small device: the quality levels
 
 The speed work above left phones with a poor picture: Medium drew a sixth of a phone screen's pixels and Low a ninth, Low had jagged edges and no shade where things touch, and both used 512-pixel textures. What a level means now (`LEVELS` in `src/core/tier.js`):
