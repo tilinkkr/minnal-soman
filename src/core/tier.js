@@ -1,6 +1,6 @@
 // How much the device can carry, decided once before anything is loaded: 0 high, 1 medium, 2 low. `i` sets what is loaded and how finely things are
 // modelled, and stays. `start` is the level the picture begins at; that one may change while playing. rich: a desktop card with plenty to spare.
-export const tier = { i: 0, start: 0, lite: false, small: false, touch: false, rich: false, gpu: '' };
+export const tier = { i: 0, start: 0, lite: false, small: false, touch: false, rich: false, tight: false, gpu: '' };
 // Each level: px is the millions of pixels the world is drawn on, from min to max, and good is where it already looks sharp, so below it 30 frames a second are accepted rather than
 // fewer pixels. out: the most the last pass draws, at the screen's own size. ao: slices and steps of contact shade. haze: share of the width fog is worked out on.
 // Every level keeps shadows, contact shade, fog and smooth edges; they only get coarser. That is what makes a place look solid.
@@ -11,7 +11,7 @@ export const LEVELS = {
   1: { px: .8, min: .45, good: .5, max: 1.7, out: 1.8, shadow: 1536, radius: 2.6, ao: [1, 3], samples: 2, haze: .5, fog: 6, beam: 7, lamps: 3 },
   2: { px: .55, min: .33, good: .42, max: .95, out: 1.1, shadow: 1024, radius: 1.6, ao: [1, 2], samples: 2, haze: .5, fog: 4, beam: 5, lamps: 2 },
 };
-export const level = i => i ? LEVELS[i] : { ...LEVELS[0], ...tier.rich ? LEVELS.rich : tier.touch ? LEVELS.phone : {} };
+export const level = i => i ? LEVELS[i] : tier.tight ? { ...LEVELS[0], ...LEVELS.phone, max: 1.5, out: 1.8 } : { ...LEVELS[0], ...tier.rich ? LEVELS.rich : tier.touch ? LEVELS.phone : {} };
 // Which level suits a device. Little memory alone does not make a picture coarse any more: packed textures need a quarter of it. The graphics chip decides.
 export function judge({ gpu = '', mem = 8, cores = 8, touch = false }) {
   if (mem <= 2 || /SwiftShader|llvmpipe|Basic Render|Mali-(4|T|G3|G5[127]|G68)|Adreno \(TM\) ([2-5]\d\d|6[1-4]\d)|PowerVR (SGX|Rogue G|B-Series)/i.test(gpu)) return { i: 2, start: 2 };
@@ -22,9 +22,15 @@ export function judge({ gpu = '', mem = 8, cores = 8, touch = false }) {
 export function detect(gl, saved) {
   const ex = gl.getExtension('WEBGL_debug_renderer_info'), gpu = tier.gpu = ex ? String(gl.getParameter(ex.UNMASKED_RENDERER_WEBGL)) : '', touch = tier.touch = matchMedia('(pointer:coarse)').matches;
   const j = judge({ gpu, touch, mem: navigator.deviceMemory || 8, cores: navigator.hardwareConcurrency || 8 }), set = i => { j.start = i; j.i = touch ? Math.max(1, i) : i; }; // a phone never needs desktop models: the screen cannot show the difference
-  const q = new URLSearchParams(location.search).get('q'); if (q !== null && q !== '') { j.i = j.start = Math.max(0, Math.min(2, q | 0)); } else if (saved >= 0) set(Math.min(2, saved)); try { if (+sessionStorage.low) j.i = j.start = 2; } catch { } // the graphics chip gave up once in this visit: come back in the lightest form
-  Object.assign(tier, { i: j.i, start: j.start, rich: !!j.rich, lite: j.i === 2, small: j.i > 0 });
+  const q = new URLSearchParams(location.search).get('q'); if (q !== null && q !== '') { j.i = j.start = Math.max(0, Math.min(2, q | 0)); } else if (saved >= 0) set(Math.min(2, saved)); try { if (+sessionStorage.low) j.i = j.start = 2; else if (touch && !q && Date.now() - localStorage.soman_closed < 2592e6) j.i = j.start = 2; } catch { } // the graphics chip gave up once in this visit, or the phone closed the game in the last month (see watch): come back in the lightest form
+  Object.assign(tier, { i: j.i, start: j.start, rich: !!j.rich, lite: j.i === 2, small: j.i > 0, tight: touch && !(navigator.deviceMemory > 4) }); // tight: a phone with little memory, or one that does not say (every iPhone): what is not seen is not loaded
   return tier.start;
+}
+// A phone that runs out of memory closes the page without telling it. So while somebody plays there is a mark, taken away whenever the page goes to the background or is
+// left in the usual way. Finding one at the start means that the game was closed in the middle.
+export function watch() {
+  if (!matchMedia('(pointer:coarse)').matches) return; let L; try { L = localStorage; if (L.soman_playing) { L.soman_closed = Date.now(); delete L.soman_playing; } } catch { return; }
+  const on = () => { try { if (document.hidden) delete L.soman_playing; else L.soman_playing = 1; } catch { } }; on(); document.addEventListener('visibilitychange', on); addEventListener('pageshow', on); addEventListener('pagehide', () => { try { delete L.soman_playing; } catch { } });
 }
 // Fits the number of pixels to what the device manages, while playing, both ways. It watches frame TIME, not the average rate: a game that jumps
 // between 10 and 40 ms feels worse than a steady 30. Each answer is a new px, or 'less' when pixels no longer help and a whole level has to go.

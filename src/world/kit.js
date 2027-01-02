@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { tier } from '../core/tier.js'; import { still, hold } from '../core/passes.js'; import { relief } from '../core/relief.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { rng } from '../core/util.js';
+import { rng } from '../core/util.js'; import { once } from '../core/spare.js';
 
 export const wind = { uTime: { value: 0 }, uWind: { value: .5 }, uWet: { value: 0 }, uRoad: { value: .6 }, uHeroPos: { value: new THREE.Vector3() } };
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
@@ -12,8 +12,8 @@ export function release(g) { if (audit) return g; g.computeBoundingSphere(); g.c
 // Phones and small graphics chips get the full-size pictures too, in a form the chip reads as it is (tools/pack): half the memory of the 512 ones they had, at four times the detail.
 // Whatever cannot be read falls back to the small JPEG.
 export async function loadPacked(renderer) {
-  if (!tier.small) return; const B = import.meta.env.BASE_URL, L = new KTX2Loader().setTranscoderPath(B + 'basis/').setWorkerLimit(Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 2) - 1))).detectSupport(renderer);
-  const all = Promise.all(SETS.flatMap(n => KINDS.map(k => L.loadAsync(`${B}pack/polyhaven_${n}/${n}_1k_${k}.ktx2`).then(t => { packed[n + k] = t; }).catch(e => console.warn('packed picture not read:', n, k, e?.message)))));
+  if (!tier.small) return; const B = import.meta.env.BASE_URL, L = new KTX2Loader().setTranscoderPath(B + 'basis/').setWorkerLimit(Math.min(tier.tight ? 2 : 4, Math.max(1, (navigator.hardwareConcurrency || 2) - 1))).detectSupport(renderer);
+  const all = Promise.all(SETS.flatMap(n => KINDS.map(k => L.loadAsync(`${B}pack/polyhaven_${n}/${n}_1k_${k}.ktx2`).then(t => { packed[n + k] = once(t); }).catch(e => console.warn('packed picture not read:', n, k, e?.message)))));
   await Promise.race([all, new Promise(r => setTimeout(r, 25000))]); all.finally(() => L.dispose());
 }
 const tex = (n, k, srgb) => { const t = packed[n + k] || tl.load(`${import.meta.env.BASE_URL}${tier.small ? 'lite/' : ''}textures/polyhaven_${n}/${n}_1k_${k}.jpg`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
@@ -109,4 +109,4 @@ export function hipRoof(B, w, d, y, h, o = .9, inset = 0.5, seed = 1, damage) { 
   for (const s of [-1, 1]) { B.box(M.wood, .05, .2, Z * 2, s * X * .99, lo - .02, 0, 0x6b4630); B.box(M.wood, X * 2, .2, .05, 0, lo - .02, s * Z * .99, 0x6b4630); }
   const slope = Math.atan2(h + .25, X), len = Math.hypot(h + .25, X); for (let z = -i; z <= i; z += .6) for (const s of [-1, 1]) B.box(M.wood, len, .1, .06, s * X / 2, (lo + t) / 2 - .09, z, 0x5b3a26, { rz: -s * slope });
 }
-export function canvasTex(w, h, draw, srgb = true) { if (typeof document === 'undefined') return new THREE.Texture(); /* the sculptor's thread needs no pictures */ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+export function canvasTex(w, h, draw, srgb = true) { if (typeof document === 'undefined') return new THREE.Texture(); /* the sculptor's thread needs no pictures */ const c = document.createElement('canvas'), x = c.getContext('2d'), k = tier.tight && w * h >= 1e6 ? .5 : 1; /* the biggest ones at half size where memory is short */ c.width = w * k; c.height = h * k; x.scale(k, k); draw(x, w, h); const t = new THREE.CanvasTexture(c); if (tier.touch) once(t); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }

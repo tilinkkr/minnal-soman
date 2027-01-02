@@ -1,11 +1,11 @@
-import * as THREE from 'three';
+import { sparing } from './spare.js'; import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { GTAO } from './gtao.js';
-import { lerp } from './util.js'; import { tier, detect, level } from './tier.js'; import { Lamps, VLight } from './lamps.js'; import { thin, settle } from './passes.js'; import { Dof } from './dof.js'; import { Haze, OVER } from './haze.js';
+import { lerp, breath } from './util.js'; import { tier, detect, watch, level } from './tier.js'; import { Lamps, VLight } from './lamps.js'; import { thin, settle } from './passes.js'; import { Dof } from './dof.js'; import { Haze, OVER } from './haze.js';
 
 // Percentage-closer soft shadows (PCSS). The shadow map only answers "is it dark at this depth?", so the blocker search asks four places at three
 // depths: how many still say dark 1.2 m and 4.5 m nearer the sun tells how far away the blocker is, and that sets how wide the edge is filtered.
@@ -120,12 +120,13 @@ const ring = o => { const m = o.material; return (m.alphaTest > 0 || m.alphaToCo
 const nearFirst = (a, b) => a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || ring(a) - ring(b) || a.material.id - b.material.id || a.z - b.z || a.id - b.id;
 class Plain { constructor(R) { this.R = R; this.enabled = true; this.needsSwap = false; this.clear = false; this.renderToScreen = false; } setSize() { } dispose() { } render(r) { const old = r.autoClear; r.autoClear = true; r.setRenderTarget(this.R.ao.beautyRenderTarget); r.render(this.R.scene, this.R.camera); r.autoClear = old; } }
 const m0 = m => .16 * Math.min(.018, m.density + .003 * (m.night || 0));
+sparing();
 export class Render {
   constructor(canvas, opt = {}) {
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     r.toneMapping = THREE.AgXToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.info.autoReset = false;
     if (r.shadowMap.render) { const S = r.shadowMap, draw = S.render; S.render = (...q) => S.needsUpdate || S.autoUpdate ? thin(() => draw.apply(S, q)) : draw.apply(S, q); }
-    this.tier = detect(r.getContext(), opt.quality ?? -1); this.dev = tier; this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false; this.renderer.setOpaqueSort(nearFirst); this.camera = new THREE.PerspectiveCamera(42, 1, .08, 900);
+    this.patient(); watch(); this.tier = detect(r.getContext(), opt.quality ?? -1); this.dev = tier; this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false; this.renderer.setOpaqueSort(nearFirst); this.camera = new THREE.PerspectiveCamera(42, 1, .08, 900);
     this.camera.layers.enable(1); // layer 1: detail the puddle reflections skip
     this.time = 0; this.flash = 0; this.fade = 1; this.ripple = 0; this.shake = 0; this.blur = this.blurTo = this.dash = 0; this.keep = 5; this.vp = new THREE.Matrix4(); this.was = new THREE.Matrix4(); this.eyeWas = new THREE.Vector3();
     this.mood = { ...MOODS.golden }; this.moodFrom = this.moodTo = MOODS.golden; this.moodT = 1; this.moodDur = 1;
@@ -198,7 +199,7 @@ export class Render {
   kinds(list) { const had = this.had ??= new Set(), out = []; for (const o of list) { if (!o.material || !(o.isMesh || o.isPoints || o.isLine || o.isSprite)) continue; const t = `${o.isSkinnedMesh ? 's' : ''}${o.isInstancedMesh ? o.instanceColor ? 'c' : 'i' : ''}${o.receiveShadow ? 'r' : ''}${o.geometry?.morphAttributes?.position ? 'm' : ''}`; let fresh = false; for (const m of Array.isArray(o.material) ? o.material : [o.material]) { const k = m.id + t; if (!had.has(k)) { had.add(k); fresh = true; } } if (fresh) out.push(o); } return out; }
   compile(list) { const r = this.renderer, t = r.getRenderTarget(); r.setRenderTarget(this.ao.beautyRenderTarget); try { return r.compileAsync({ traverse: f => list.forEach(f), traverseVisible() { } }, this.camera, this.scene); } finally { r.setRenderTarget(t); } }
   // Everything that is in view now. tell(k): how many of its shaders are ready, 0 to 1.
-  async warm(tell) { const L = []; this.scene.traverseVisible(o => L.push(o)); const ready = this.compile(this.kinds(L)), P = this.renderer.info.programs, look = setInterval(() => tell?.(P.length ? P.filter(p => p.isReady()).length / P.length : 0), 120); await Promise.race([ready, new Promise(f => setTimeout(f, 8000))]); clearInterval(look); }
+  async warm(tell) { const L = []; this.scene.traverseVisible(o => L.push(o)); const K = this.kinds(L), all = []; while (K.length) { all.push(this.compile(K.splice(0, 8))); await breath(); } const ready = Promise.all(all), P = this.renderer.info.programs, look = setInterval(() => tell?.(P.length ? P.filter(p => p.isReady()).length / P.length : 0), 120); await Promise.race([ready, new Promise(f => setTimeout(f, 8000))]); clearInterval(look); }
   // Draws these things into four points nobody sees, so that their shapes and pictures are on the chip. Only they are drawn (layer 31), with the lights that burn now.
   send(list) { const r = this.renderer, S = this.scene, T = this.ao.beautyRenderTarget, cam = this.camera, lit = [], was = [], open = new Map(), old = r.getRenderTarget(), auto = r.shadowMap.autoUpdate, need = r.shadowMap.needsUpdate, mask = cam.layers.mask;
     S.traverseVisible(o => { if (o.isLight) { lit.push(o, o.layers.mask); } }); for (let i = 0; i < lit.length; i += 2) lit[i].layers.enable(31);
@@ -206,11 +207,20 @@ export class Render {
     cam.layers.set(31); r.shadowMap.autoUpdate = r.shadowMap.needsUpdate = false;
     try { T.scissorTest = true; T.scissor.set(0, 0, 2, 2); r.setRenderTarget(T); r.render(S, cam); }
     finally { T.scissorTest = false; r.setRenderTarget(old); cam.layers.mask = mask; r.shadowMap.autoUpdate = auto; r.shadowMap.needsUpdate = need; for (let i = 0; i < was.length; i += 3) { was[i].layers.mask = was[i + 1]; was[i].frustumCulled = was[i + 2]; } for (const [p, v] of open) p.visible = v; for (let i = 0; i < lit.length; i += 2) lit[i].layers.mask = lit[i + 1]; } }
+  // A shader that the graphics chip is still putting together makes everything wait for it, up to seconds, when it is used. So whatever needs one is left out of the
+  // picture until it is ready, mostly a few frames. skip: 2 = anything (behind the loading screen), 1 = things in the world and their shadows, 0 = wait, as three.js does.
+  patient() {
+    const r = this.renderer, P = r.info.programs, put = P.push, draw = r.renderBufferDirect, LATER = {}; this.skip = this.missed = this.spent = this.firsts = 0; let may = false;
+    P.push = p => { const get = p.getUniforms; p.getUniforms = () => { if (may && !p.isReady()) throw LATER; p.getUniforms = get; this.firsts++; return get.call(p); }; return put.call(P, p); };
+    r.renderBufferDirect = (cam, scene, ...q) => { if (!this.skip) return draw(cam, scene, ...q); if (this.spent > 90 && this.skip === 2) { this.missed++; return; } /* enough new shaders in one go: the rest in the next */ const n = P.length, first = this.firsts, t = performance.now(); may = this.skip === 2 || scene === null || !!cam.isPerspectiveCamera; try { draw(cam, scene, ...q); } catch (e) { if (e !== LATER) throw e; this.missed++; } finally { may = false; if (P.length !== n || this.firsts !== first) this.spent += performance.now() - t; } };
+  }
+  // All shaders asked for so far are there, or the time is up.
+  async linked(tell, most = 12000) { const P = this.renderer.info.programs, t0 = performance.now(); for (let n; (n = P.filter(p => !p.isReady()).length) && performance.now() - t0 < most;) { tell?.(1 - n / P.length); await new Promise(f => setTimeout(f, 30)); } }
   // Times a few whole frames behind the loading screen, at two sizes, and works out how many pixels this device draws in time. So the first street already
   // has the right sharpness, instead of starting wrong and being corrected in view.
-  probe() {
-    const r = this.renderer, L = this.L, gl = r.getContext(), b = new Uint8Array(4), run = (px, n) => { this.px = px; this.resize(); let best = 1e9; for (let i = 0; i < n; i++) { const t = performance.now(); this.render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); if (i) best = Math.min(best, performance.now() - t); } return best; };
-    const a = L.min, z = L.px, ta = run(a, 3); if (ta > 120) { this.px = a; this.resize(); return this.probed = { ta }; } const tz = run(z, 3), k = Math.max(.1, (tz - ta) / (z - a)), fit = (ms) => a + (ms - ta) / k;
+  async probe() {
+    const r = this.renderer, L = this.L, gl = r.getContext(), b = new Uint8Array(4), run = async (px, n) => { this.px = px; this.resize(); let best = 1e9; for (let i = 0; i < n; i++) { await new Promise(f => setTimeout(f)); const t = performance.now(); this.render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); if (i) best = Math.min(best, performance.now() - t); } return best; };
+    const a = L.min, z = L.px, ta = await run(a, 3); if (ta > 120) { this.px = a; this.resize(); return this.probed = { ta }; } const tz = await run(z, 3), k = Math.max(.1, (tz - ta) / (z - a)), fit = (ms) => a + (ms - ta) / k;
     this.px = Math.min(L.max, L.px * 1.3, Math.max(fit(13), Math.min(L.good, fit(27)), L.min)); this.resize(); return this.probed = { ta, tz, px: this.px };
   }
   // Where the sun stands. The sky picture turns with it, so the painted sun and the light agree.
@@ -257,6 +267,6 @@ export class Render {
     g.uFlash.value = this.flash * .12; g.uRipple.value = this.ripple;
     { const L = u.uLc.value, P = u.uLp.value, k = m0(this.mood); for (let i = 0; i < 4; i++) { const s = this.lamps.slots[i]; if (!s || !s.src || s.src === this.fill || s.src.quiet || s.l.intensity < .05) { L[i].set(0, 0, 0); continue; } P[i].copy(s.l.position); L[i].set(s.l.color.r, s.l.color.g, s.l.color.b).multiplyScalar(Math.min(40, s.l.intensity) * k); } }
     { const far = c.far, near = c.near, d = Math.max(.3, this.keep), jump = this.eyeWas.distanceToSquared(u.uCam.value) > 9; this.vp.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); g.tDepth.value = u.tDepth.value; g.uInv.value.copy(u.uInv.value); g.uPrev.value.copy(jump ? this.vp : this.was); g.uBlur.value = this.blur; g.uDash.value = this.qi === 2 ? 0 : this.dash; g.uKeep.value = far * (d - near) / (d * (far - near)); this.was.copy(this.vp); this.eyeWas.copy(u.uCam.value); }
-    this.renderer.info.reset(); this.composer.render();
+    this.renderer.info.reset(); const was = this.skip; if (!was && this.going) this.skip = 1; try { this.composer.render(); } finally { this.skip = was; }
   }
 }

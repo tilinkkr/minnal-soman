@@ -357,6 +357,8 @@ export function lorry() {
 }
 const roller = (r, w, x, z) => { const g = new THREE.Group(), b = new Batch(); wheelInto(b, r, w, 0, 0, 0); for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283; b.box(M.dark, w * .8, r * .13, r * .13, 0, Math.cos(a) * r * .34, Math.sin(a) * r * .34); } g.add(b.build()); g.position.set(x, r, z); g.userData.r = r; return g; };
 export const bus = (route = 'നെല്ലിക്കാവ്') => ksrtc(route, roller);
+// Every kind of vehicle the village needs at the start, one at a time: their shapes are worked out on the background thread (sculptor.js), and nobody waits for all of them at once.
+export const YARD = ['car:13222574', 'scooter', 'bus', 'auto', 'car', 'jeep', 'hatch', 'goods', 'lorry', 'bullet', 'cycle', 'car:329223'], fleet = k => { const [n, c] = k.split(':'); return FLEET[n](c && +c); };
 export const FLEET = { bus, coach, auto, jeep, cycle, goods, car, hatch, bullet, scooter: moped, lorry };
 
 // Two shapes per machine, swapped by distance.

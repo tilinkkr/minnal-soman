@@ -4,6 +4,10 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 
 ## Unreleased
 
+- iPhones no longer run out of memory soon after the start, which made Safari close the game. It holds less than half of what it did: townspeople are made when the town opens, voices are unpacked when they are spoken, pictures and expressions are kept once instead of two to four times (`src/core/spare.js`)
+- If a phone still closes the game in the middle, the next start uses the lightest form by itself
+- The page answers while it loads. Nothing waits for a shader any more: what needs one is drawn as soon as it is ready. Vehicles are worked out in the background like the people, and the village is built in small steps
+- `tools/memory.mjs` counts the memory second by second as an iPhone sees it; `tools/vitals.mjs` measures the four numbers of the speed score
 - The lightning strikes the two men in two places, and each half is told through that man's own eyes, one after the other. Soman climbs Karimpara at night to cry over Meera and is struck on the top; in the same hour Raghavan runs home with Lakshmi's medicine and is struck in his own yard. It is still one bolt that splits in the cloud, so the bridge and the duel keep their meaning
 - Soman now sees Meera with the contractor before he climbs, and the player sees who put his hat beside Raghavan and crushed the medicine
 - The scene where both were struck together in the ice factory is gone, with four recorded lines that only fitted it. Old saves left there open on the hill. Fourteen new lines wait for a recording (`UNVOICED` in `src/story/script.js`); `npm run voices2` makes them

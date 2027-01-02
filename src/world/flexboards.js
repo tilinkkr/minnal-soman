@@ -2,7 +2,7 @@
 // Everything is built in code. A board is at most four meshes: the structure, its small fittings (near only), the printed vinyl, and the decals.
 // Local axes: +z is the printed face, +y is up, the origin is on the ground in the middle of the board.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'; import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { wind, xf, release } from './kit.js'; import { NOISE } from '../actors/surface.js'; import { tier } from '../core/tier.js'; import { rng, noise3, smooth, damp } from '../core/util.js'; import { ART, flexSheet } from './flexart.js'; import { roadX } from './terrain.js';
+import { wind, xf, release } from './kit.js'; import { NOISE } from '../actors/surface.js'; import { tier } from '../core/tier.js'; import { rng, noise3, smooth, damp, pacer } from '../core/util.js'; import { ART, flexSheet } from './flexart.js'; import { roadX } from './terrain.js';
 const PI = Math.PI, V3 = (...a) => new THREE.Vector3(...a), UP = V3(0, 1, 0), night = { value: 0 };
 // Finish: [metalness, roughness, kind, clear coat]. The kind picks the relief and the colour noise in the shader.
 const F = { wood: [0, .82, 1, 0], bamboo: [0, .58, 1, .35], rust: [.55, .7, 2, 0], paint: [.1, .42, 2, .8], rope: [0, .95, 3, 0], stone: [0, .93, 4, 0], sack: [0, .96, 5, 0], steel: [.85, .4, 0, .2], rubber: [0, .6, 0, .3], lamp: [0, .3, 6, 0], cloth: [0, .85, 5, 0] };
@@ -152,11 +152,15 @@ export const PLACES = [
 
 export class Boards {
   constructor(scene, col, ground) {
-    this.list = []; this.k = 0; this.hold = 0; this.at = V3(); const lamps = [], petals = [], m = new THREE.Matrix4(), v = V3();
-    for (const [type, x, z, ry, o = {}] of PLACES) { const g = makeBoard(type, o), u = g.userData, y = o.y ?? ground(x, z); g.position.set(x, y, z); g.rotation.y = ry; g.updateMatrixWorld(true); g.traverse(q => { q.matrixAutoUpdate = false; }); scene.add(g); const s = Math.sin(ry), c = Math.cos(ry), W = (a, b) => [x + a * c + b * s, z - a * s + b * c];
+    this.list = []; this.k = 0; this.hold = 0; this.at = V3(); this.ready = this.build(scene, col, ground);
+  }
+  // One board after the other, with a breath between, so that the loading screen still answers.
+  async build(scene, col, ground) {
+    const lamps = [], petals = [], v = V3(), rest = pacer();
+    for (const [type, x, z, ry, o = {}] of PLACES) { await rest(); const g = makeBoard(type, o), u = g.userData, y = o.y ?? ground(x, z); g.position.set(x, y, z); g.rotation.y = ry; g.updateMatrixWorld(true); g.traverse(q => { q.matrixAutoUpdate = false; }); scene.add(g); const s = Math.sin(ry), c = Math.cos(ry), W = (a, b) => [x + a * c + b * s, z - a * s + b * c];
       for (const q of u.solid) if (Array.isArray(q)) { const [a, b] = W(q[0], q[1]); col.push([a, b, q[2], ...(q[3] ? [y + q[3]] : [])]); } else { const n = Math.max(1, Math.ceil(Math.max(q.hw, q.hl) / .6)), sq = Math.abs(Math.sin(2 * ry)) < .02; if (sq) { const [a, b] = W(q.x, q.z), t = Math.abs(s) > .5, hx = t ? q.hl : q.hw, hz = t ? q.hw : q.hl; col.push({ x0: a - hx, x1: a + hx, z0: b - hz, z1: b + hz, ...(q.top ? { h: y + q.top } : {}) }); } else for (let i = 0; i < n; i++) { const [a, b] = W(q.x + (q.hw > q.hl ? ((i + .5) / n * 2 - 1) * (q.hw - q.hl * .5) : 0), q.z + (q.hl >= q.hw ? ((i + .5) / n * 2 - 1) * (q.hl - q.hw * .5) : 0)); col.push([a, b, Math.min(q.hw, q.hl) * 1.05]); } }
       const big = u.face[1] > 2; if (!big) u.small = 1; /* weak devices leave it out of the water's mirror when it is far */ for (const l of u.lamps) lamps.push(v.set(l[0], l[1], l[2]).applyMatrix4(g.matrixWorld).toArray()); if (u.petals) petals.push([x, y, z, c, -s, ...u.petals]); this.list.push({ g, big, far: big ? 130 : 62, x, z, y: y + u.face[0], n: [s, c], c: W(u.at || 0, 0), both: type === 'pole' || type === 'stand' || type === 'arch', w: u.face[1], h: u.face[2] }); }
-    this.ready = mats.ready; this.air(scene, lamps, petals);
+    this.air(scene, lamps, petals); await mats.ready;
   }
   // Moths round every lamp after dark, petals falling from the arches by day. One draw call, all movement in the shader.
   air(scene, lamps, petals) { const P = [], S = [], R = rng(21), per = [12, 8, 4][tier.i], fall = [46, 30, 14][tier.i]; for (const l of lamps) for (let i = 0; i < per; i++) { P.push(...l); S.push(R(), R(), R(), -1); } for (const [x, y, z, c, s, hw, h] of petals) for (let i = 0; i < fall; i++) { const t = (R() * 2 - 1) * hw; P.push(x + t * c, y, z + t * s); S.push(R(), R(), R(), h * (.9 + .1 * R())); }

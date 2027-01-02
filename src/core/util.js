@@ -13,3 +13,6 @@ export function noise3(x, y, z) {
   return lerp(a, b, w);
 }
 export const fbm = (x, y, z = 0, o = 4) => { let s = 0, a = .5; for (let i = 0; i < o; i++) { s += a * noise3(x, y, z); x = x * 2.03 + 7.1; y = y * 2.03 + 3.7; z = z * 2.03 + 1.3; a *= .5; } return s; };
+// Lets the page answer touches and draw. breath(): a pause now. pacer(ms): a pause only when that much work was done since the last one.
+export const breath = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
+export const pacer = (ms = 24) => { let t = performance.now(); return async () => { if (performance.now() - t < ms) return; await breath(); t = performance.now(); }; };

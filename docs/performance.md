@@ -54,6 +54,37 @@ What changed, and why running felt like it lagged:
 - 120 Hz phones draw every second frame, to stay cool.
 - **Sculpting skips the parts that cannot reach.** Same shapes to the last digit in half the time (`src/actors/sculpt.js`).
 
+## Memory, January 2027
+
+Safari closes a page that holds too much, without a message. An iPhone counts the graphics chip's share as well, and it does not say how much memory it has, so the game took every iPhone for a big phone. `tier.tight` is now on for every phone with 4 GB or less and for those that do not say.
+
+| As an iPhone, page and graphics chip together | Before | Now |
+|---|---|---|
+| Highest in the first minute | 2.4 GB | 1.5 GB |
+| Still held after a clean-up, lightest form | | 0.85 GB |
+
+Measured with desktop Chrome made to look like an iPhone, which itself needs a good part of it. The numbers are for comparing, not what a real iPhone shows.
+
+- Nobody of the town is made before the town opens; then four, one after the other.
+- Expressions: 16-bit instead of 32-bit, shared by the four shapes of a face, and not kept in ordinary memory once the chip has them (`sparing()`).
+- Pictures that never change keep only their size after they are sent (`once()`). Do not read `texture.image` of such a picture later.
+- Voices stay MP3 in memory; a line is unpacked when it is spoken.
+- `watch()` in `tier.js` leaves a mark while somebody plays. If it is still there at the next start, the phone closed the game, and the next month begins with level 2.
+
+## Answering at once: the speed score
+
+Vercel's score (Real Experience Score) is made of first paint, largest paint, layout shift and the time until the page answers a touch or a key. Frames per second are not in it. The first three were good; a tap while the game loaded could wait for seconds.
+
+| Tapping all through the loading, then playing | Before | Now |
+|---|---|---|
+| Longest job, laptop | 5.5 s | 0.3 s |
+| Slowest answer, laptop | up to 5 s | 0.1 s |
+| Slowest answer, phone slowed down twice | 13 s | 0.9 s |
+
+- `Render.patient()`: a thing whose shader is not ready is left out of the frame instead of holding everything up. Behind the loading screen that goes for everything, later only for things in the world and their shadows.
+- `pacer()` and `breath()` in `util.js`: long building steps pause every 24 ms. Use them for anything new that takes longer than that.
+- Vehicles are worked out on the background thread (`YARD` in `vehicles.js`), people as before.
+
 ## Good looking on a small device: the quality levels
 
 The speed work above left phones with a poor picture: Medium drew a sixth of a phone screen's pixels and Low a ninth, Low had jagged edges and no shade where things touch, and both used 512-pixel textures. What a level means now (`LEVELS` in `src/core/tier.js`):
