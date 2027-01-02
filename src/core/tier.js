@@ -5,11 +5,11 @@ export const tier = { i: 0, start: 0, lite: false, small: false, touch: false, r
 // fewer pixels. out: the most the last pass draws, at the screen's own size. ao: slices and steps of contact shade. haze: share of the width fog is worked out on.
 // Every level keeps shadows, contact shade, fog and smooth edges; they only get coarser. That is what makes a place look solid.
 export const LEVELS = {
-  0: { px: 2.6, min: 1.3, good: 2, max: 4.2, out: 5, shadow: 2048, radius: 3, ao: [2, 5], samples: 4, haze: 1, fog: 10, lamps: 4 },
-  rich: { px: 3.7, min: 2, good: 2.8, max: 8.3, out: 8.3, shadow: 4096, radius: 4.5, ao: [3, 6], fog: 14 },
-  phone: { px: 1.1, min: .5, good: .6, max: 2.2, out: 2.2, shadow: 1536, radius: 2.6, ao: [2, 3], samples: 2, haze: .5, fog: 8 }, // high, on a phone
-  1: { px: .8, min: .45, good: .5, max: 1.7, out: 1.8, shadow: 1536, radius: 2.6, ao: [1, 3], samples: 2, haze: .5, fog: 6, lamps: 3 },
-  2: { px: .55, min: .33, good: .42, max: .95, out: 1.1, shadow: 1024, radius: 1.6, ao: [1, 2], samples: 2, haze: .5, fog: 4, lamps: 2 },
+  0: { px: 2.6, min: 1.3, good: 2, max: 4.2, out: 5, shadow: 2048, radius: 3, ao: [2, 5], samples: 4, haze: 1, fog: 10, beam: 11, lamps: 4 },
+  rich: { px: 3.7, min: 2, good: 2.8, max: 8.3, out: 8.3, shadow: 4096, radius: 4.5, ao: [3, 6], fog: 14, beam: 14 },
+  phone: { px: 1.1, min: .5, good: .6, max: 2.2, out: 2.2, shadow: 1536, radius: 2.6, ao: [2, 3], samples: 2, haze: .5, fog: 8, beam: 8 }, // high, on a phone
+  1: { px: .8, min: .45, good: .5, max: 1.7, out: 1.8, shadow: 1536, radius: 2.6, ao: [1, 3], samples: 2, haze: .5, fog: 6, beam: 7, lamps: 3 },
+  2: { px: .55, min: .33, good: .42, max: .95, out: 1.1, shadow: 1024, radius: 1.6, ao: [1, 2], samples: 2, haze: .5, fog: 4, beam: 5, lamps: 2 },
 };
 export const level = i => i ? LEVELS[i] : { ...LEVELS[0], ...tier.rich ? LEVELS.rich : tier.touch ? LEVELS.phone : {} };
 // Which level suits a device. Little memory alone does not make a picture coarse any more: packed textures need a quarter of it. The graphics chip decides.

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { tier } from '../core/tier.js'; import { still, hold } from '../core/passes.js';
+import { tier } from '../core/tier.js'; import { still, hold } from '../core/passes.js'; import { relief } from '../core/relief.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from '../core/util.js';
 
@@ -37,7 +37,9 @@ export function initMaterials() {
     s.fragmentShader = 'varying vec3 vTP;\n' + s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       { vec3 gT=normalize(cross(dFdx(vTP),dFdy(vTP))); if(gT.y<0.) gT=-gT; if(gT.y>.3&&dot(gT,cameraPosition-vTP)<0.){ reflectedLight.indirectDiffuse*=.20; reflectedLight.indirectSpecular*=.08; reflectedLight.directDiffuse*=.7; reflectedLight.directSpecular*=.2; } }`); }; }
   M.wood = std({ ...maps('weathered_brown_planks'), color: 0xffffff }, .7); M.bark = std({ ...maps('bark_brown_02') }); M.palmBark = std({ ...maps('palm_tree_bark') });
-  M.laterite = std({ ...maps('red_laterite_soil_stones'), color: 0xffffff });
+  M.laterite = relief(std({ ...maps('red_laterite_soil_stones'), color: 0xffffff }), 'r', .04);
+  relief(M.mossy, 'g', .022, 8); relief(M.bark, 'b', .035, 9);
+  M.pane = new THREE.MeshStandardMaterial({ color: 0x1c2a2c, roughness: .12, emissive: 0xff9a3c, emissiveIntensity: 0, vertexColors: true }); // window glass: dark by day, lamp light after sunset
   M.oxide = new THREE.MeshPhysicalMaterial({ color: 0x6b2418, roughness: .42, clearcoat: .25, clearcoatRoughness: .3, envMapIntensity: .45, vertexColors: true, normalMap: maps('white_plaster_rough_01').normalMap, normalScale: new THREE.Vector2(.25, .25) });
   M.paint = std({ roughness: .55 }); M.cloth = std({ roughness: .95, side: THREE.DoubleSide });
   M.metal = std({ roughness: .42, metalness: .9 }, .4); M.brass = new THREE.MeshStandardMaterial({ color: 0xd9a441, metalness: 1, roughness: .24, vertexColors: true });

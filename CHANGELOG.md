@@ -88,6 +88,11 @@ Version numbers: `0.chapter.fix`. The middle number goes up with each finished c
 - The camera stays further back when he runs, and no longer ends up inside a bus or a wall ahead
 - Runners lean about half as much in a turn
 - Townspeople walk properly: knees bend on the forward step, feet stay where they land, arms swing, mundus and skirts hang whole, and bodies face the way they move
+- Trees, palms, grass and animals no longer stand on the roads and footpaths
+- Ground, paths, road tar, laterite walls and bark have real depth near the player: stones stand out, cover each other and throw small shadows (`src/core/relief.js`)
+- Ponds, flooded fields and the whole river mirror palms, houses and hills, and the river flows along its full length, round the piers of both bridges
+- Trees, roofs and people cut the sunlight in the air into beams
+- Spray at the waterfall, smoke over kitchens and tea shops, fireflies at night; windows and the lights on the festoons glow after dark
 
 ## 0.2.1 (2027-01-01)
 

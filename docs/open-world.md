@@ -70,3 +70,12 @@ python3 tools/nadan/animals.py public/nadan
 ```
 
 Village things are kept off the roads, off each other and off the mission spots by their numbers in `MORE`; `walks(p)` in `gramam.js` finds where people can stroll. Most triangles in view are measured standing in each place and looking four ways, against the version before: phone settings (`?q=2`) 1 to 9% more, medium 7 to 14%, high 9 to 16%.
+
+## Surface depth, water, beams and air
+
+- **Displacement** (`src/core/relief.js`): the eye's ray is followed into a height picture (`public/relief`, one surface per colour channel, remade with `python3 tools/relief.py`), then once more towards the sun for the small shadows. It costs pixels, never triangles, and fades out 11 to 13 m away. Steps by level: 14, 9, 5. For a new material: `relief(material, 'r', depth)`. Road tar uses the same pictures for its chippings and works out its cracks.
+- **Mirror**: one `Reflection` for the whole map. `Land.mirror(camera)` says how high it lies: the river, the nearest pool, or the ground of a wet village; `null` means nothing near mirrors and it is not drawn. What shall show in the water of the open country is on layer 2.
+- **River**: one flow map for its whole length. New bridge piers belong in `DECKS`.
+- **Beams** (`uBeam` in `src/core/render.js`): the haze asks the sun's shadow picture along the first 30 m. Steps by level in `LEVELS.beam`. They only reach as far as the shadow box round the hero.
+- **Air** (`src/world/airs.js`): spray, smoke, fireflies. Each grain is placed by the vertex shader from the clock.
+- **Light after dark**: windows use `M.pane`, lit by `mood.night`.

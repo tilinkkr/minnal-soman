@@ -11,7 +11,7 @@ const grime = (c, w, h, n = 260) => { const R = rng(w + h); for (let i = 0; i < 
 export const HOUSE = { x: 14.5, z: 20 }, SHOP = { x: 8.6, z: -34 }, PUDDLE = { x: roadX(-14), z: -14 };
 
 function windowAt(B, x, y, z, w = 1, h = 1.15, open = 0) { // wall faces -x
-  if (!open) B.box(M.dark, .06, h, w, x + .1, y, z); const fr = 0x4a2f1f; for (const s of [-1, 1]) { B.box(M.wood, .12, h + .16, .08, x - .02, y, z + s * (w / 2 + .03), fr); B.box(M.wood, .12, .08, w + .16, x - .02, y + s * (h / 2 + .03), z, fr); }
+  if (!open) B.box(M.pane, .06, h, w, x + .1, y, z); const fr = 0x4a2f1f; for (const s of [-1, 1]) { B.box(M.wood, .12, h + .16, .08, x - .02, y, z + s * (w / 2 + .03), fr); B.box(M.wood, .12, .08, w + .16, x - .02, y + s * (h / 2 + .03), z, fr); }
   for (let i = 1; i < 7; i++) B.cyl(M.metal, .009, .009, h, x - .01, y, z - w / 2 + i * w / 7, 0x2a2a2a, { n: 6 });
   for (const s of [-1, 1]) { const c = 0x2f6a5c; B.box(M.paint, .035, h, w / 2, x - .16, y, z + s * (w / 2 + .18), c, { ry: s * .55 }); for (const q of [-.27, .27]) B.box(M.paint, .05, h * .4, w * .34, x - .175, y + q * h, z + s * (w / 2 + .18), 0x275a4e, { ry: s * .55 }); }
 }
