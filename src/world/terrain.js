@@ -115,7 +115,7 @@ export class Ripples {
 export class Reflection {
   constructor(render, terrain) {
     this.h = 0; this.wide = false; this.R = render; this.T = terrain; this.cam = new THREE.PerspectiveCamera(); this.cam.layers.set(0); this.scale = .5;
-    this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); terrain.refl.value = this.rt.texture; this.before = null; this.after = null;
+    this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); terrain.refl.value = this.rt.texture; this.none = new THREE.DataTexture(new Uint8Array(4), 1, 1); this.none.needsUpdate = true; this.before = null; this.after = null;
     this.bias = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1); this.pl = new THREE.Plane(); this.cp = new THREE.Vector4(); this.q = new THREE.Vector4(); this.v = new THREE.Vector2(); this.t = new THREE.Vector3(); this.u = new THREE.Vector3();
   }
   render() {
@@ -128,6 +128,6 @@ export class Reflection {
     const p = k.projectionMatrix, q = this.q; q.set((Math.sign(this.cp.x) + p.elements[8]) / p.elements[0], (Math.sign(this.cp.y) + p.elements[9]) / p.elements[5], -1, (1 + p.elements[10]) / p.elements[14]); this.cp.multiplyScalar(2 / this.cp.dot(q));
     p.elements[2] = this.cp.x; p.elements[6] = this.cp.y; p.elements[10] = this.cp.z + 1; p.elements[14] = this.cp.w; k.projectionMatrixInverse.copy(p).invert();
     const { mesh, water, river } = this.T; mesh.visible = water.visible = river.visible = false; this.before?.();
-    const au = r.shadowMap.autoUpdate, nu = r.shadowMap.needsUpdate; r.shadowMap.autoUpdate = r.shadowMap.needsUpdate = false; r.setRenderTarget(this.rt); r.clear(); thin(() => r.render(scene, k)); r.setRenderTarget(null); r.shadowMap.autoUpdate = au; r.shadowMap.needsUpdate = nu; this.after?.(); mesh.visible = water.visible = river.visible = true;
+    const au = r.shadowMap.autoUpdate, nu = r.shadowMap.needsUpdate; r.shadowMap.autoUpdate = r.shadowMap.needsUpdate = false; r.setRenderTarget(this.rt); r.clear(); /* the hills wear the ground's material, which reads the mirror: while it is drawn they get a blank one, or the graphics chip drops them */ this.T.refl.value = this.none; thin(() => r.render(scene, k)); this.T.refl.value = this.rt.texture; r.setRenderTarget(null); r.shadowMap.autoUpdate = au; r.shadowMap.needsUpdate = nu; this.after?.(); mesh.visible = water.visible = river.visible = true;
   }
 }
